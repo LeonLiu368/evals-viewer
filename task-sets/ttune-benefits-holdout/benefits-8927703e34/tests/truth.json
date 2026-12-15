@@ -1,0 +1,48 @@
+{
+ "missing_information": [
+  {
+   "document": "childcare_receipt",
+   "member": null
+  }
+ ],
+ "names": {
+  "p1": "Naomi",
+  "p2": "Elena",
+  "p3": "Keisha",
+  "p4": "Rosa"
+ },
+ "truth": {
+  "chip": {
+   "eligible_members": [],
+   "unknown_members": []
+  },
+  "eitc": {
+   "annual_amount": 0.0,
+   "eligible": false
+  },
+  "medicaid": {
+   "eligible_members": [
+    "p2",
+    "p3",
+    "p4"
+   ],
+   "unknown_members": []
+  },
+  "missing_information": [
+   "Childcare invoice or receipt showing the monthly cost"
+  ],
+  "snap": {
+   "eligible": "unknown",
+   "monthly_benefit": null
+  },
+  "wic": {
+   "eligible_members": [
+    "p2",
+    "p3",
+    "p4"
+   ],
+   "monthly_value": 432.45,
+   "unknown_members": []
+  }
+ }
+}

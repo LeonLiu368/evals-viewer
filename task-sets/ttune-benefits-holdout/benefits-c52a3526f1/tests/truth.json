@@ -1,0 +1,54 @@
+{
+ "missing_information": [
+  {
+   "document": "pay_stubs",
+   "member": "Naomi"
+  }
+ ],
+ "names": {
+  "p1": "Naomi",
+  "p2": "Kevin",
+  "p3": "Ivan",
+  "p4": "Kofi",
+  "p5": "Isabel"
+ },
+ "truth": {
+  "chip": {
+   "eligible_members": [],
+   "unknown_members": [
+    "p3",
+    "p4",
+    "p5"
+   ]
+  },
+  "eitc": {
+   "annual_amount": null,
+   "eligible": "unknown"
+  },
+  "medicaid": {
+   "eligible_members": [],
+   "unknown_members": [
+    "p1",
+    "p2",
+    "p3",
+    "p4",
+    "p5"
+   ]
+  },
+  "missing_information": [
+   "Pay stubs for Naomi Nguyen"
+  ],
+  "snap": {
+   "eligible": "unknown",
+   "monthly_benefit": null
+  },
+  "wic": {
+   "eligible_members": [],
+   "monthly_value": null,
+   "unknown_members": [
+    "p4",
+    "p5"
+   ]
+  }
+ }
+}

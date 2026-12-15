@@ -1,0 +1,45 @@
+{
+ "missing_information": [],
+ "names": {
+  "p1": "Yesenia",
+  "p2": "Nia",
+  "p3": "Ivan",
+  "p4": "Pedro",
+  "p5": "Emily",
+  "p6": "Leilani",
+  "p7": "Andres"
+ },
+ "truth": {
+  "chip": {
+   "eligible_members": [],
+   "unknown_members": []
+  },
+  "eitc": {
+   "annual_amount": 4164.31,
+   "eligible": true
+  },
+  "medicaid": {
+   "eligible_members": [
+    "p1",
+    "p2",
+    "p3",
+    "p4",
+    "p5",
+    "p7"
+   ],
+   "unknown_members": []
+  },
+  "missing_information": [],
+  "snap": {
+   "eligible": false,
+   "monthly_benefit": 0.0
+  },
+  "wic": {
+   "eligible_members": [
+    "p4"
+   ],
+   "monthly_value": 186.02,
+   "unknown_members": []
+  }
+ }
+}
