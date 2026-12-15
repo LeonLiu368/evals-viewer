@@ -62,22 +62,25 @@ function day(iso) {
 }
 const clock = (iso) => (iso ? String(iso).slice(11, 19) : "");
 const size = (n) => (n === null || n === undefined ? "" : n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : n >= 1024 ? `${(n / 1024).toFixed(1)} KB` : `${n} B`);
+// Data files change with every build; ask the server each time (a cheap check when nothing changed), so a
+// browser never shows an old build. Files under blobs/ are named by their contents and can be cached.
+const fresh = (url) => (url.startsWith("data/") ? { cache: "no-cache" } : {});
 async function getJSON(path) {
   if (!cache.has(path)) {
-    cache.set(path, fetch(path).then((r) => { if (!r.ok) throw new Error(`${path} (HTTP ${r.status})`); return r.json(); })
+    cache.set(path, fetch(path, fresh(path)).then((r) => { if (!r.ok) throw new Error(`${path} (HTTP ${r.status})`); return r.json(); })
       .catch((e) => { cache.delete(path); throw e; }));
   }
   return cache.get(path);
 }
 async function getText(url) {
-  const r = await fetch(url);
+  const r = await fetch(url, fresh(url));
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.text();
 }
 async function getGz(url) {
   if (!cache.has(url)) {
     const p = (async () => {
-      const r = await fetch(url);
+      const r = await fetch(url, fresh(url));
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const bytes = new Uint8Array(await r.arrayBuffer());
       if (bytes[0] === 0x1f && bytes[1] === 0x8b) {

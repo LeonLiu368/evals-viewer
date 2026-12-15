@@ -224,6 +224,11 @@ def build(repo: Path, out: Path, *, repo_slug: str | None = None, token: str | N
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(STATIC, out)
+    # Tag the page's script and styles with this version so browsers fetch the new ones after an update.
+    version = hashlib.sha256((STATIC / "app.js").read_bytes() + (STATIC / "style.css").read_bytes()).hexdigest()[:12]
+    index = out / "index.html"
+    index.write_text(index.read_text().replace('href="style.css"', f'href="style.css?v={version}"')
+                     .replace('src="app.js"', f'src="app.js?v={version}"'))
     (out / ".nojekyll").write_text("")
     blobs = Blobs(out)
     data = out / "data"
