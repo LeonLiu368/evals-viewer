@@ -1,0 +1,11 @@
+{"detail": true, "id": "abundant-jira-clone", "note": "2/7 gating", "reward": 0.2857, "status": "partial", "task": "abundant-jira-clone"}
+{"detail": true, "id": "abundant-logfire-clone", "note": "2/6 gating", "reward": 0.3333, "status": "partial", "task": "abundant-logfire-clone"}
+{"id": "abundant-slack-clone", "note": "no round 1 recorded", "status": "skipped", "task": "abundant-slack-clone"}
+{"detail": true, "id": "aws-clone", "note": "1/6 gating", "reward": 0.1667, "status": "partial", "task": "aws-clone"}
+{"id": "discord-clone", "note": "no round 1 recorded", "status": "skipped", "task": "discord-clone"}
+{"detail": true, "id": "figma-clone", "note": "4/6 gating", "reward": 0.6667, "status": "partial", "task": "figma-clone"}
+{"id": "gh-cli-clone", "note": "no round 1 recorded", "status": "skipped", "task": "gh-cli-clone"}
+{"detail": true, "id": "google-workspace-clone", "note": "4/6 gating", "reward": 0.6667, "status": "partial", "task": "google-workspace-clone"}
+{"id": "grafana-clone", "note": "no round 1 recorded", "status": "skipped", "task": "grafana-clone"}
+{"detail": true, "id": "notion-clone", "note": "6/7 gating", "reward": 0.8571, "status": "partial", "task": "notion-clone"}
+{"detail": true, "id": "sentry-clone", "note": "4/6 gating", "reward": 0.6667, "status": "partial", "task": "sentry-clone"}

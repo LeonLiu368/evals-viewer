@@ -1,0 +1,386 @@
+schema: 1
+id: multiverse-clone-audits
+type: generic
+title: Clone Standard v1 audits
+description: 'Eleven clones of developer tools (Slack, Jira, Figma, Grafana and more), each audited against Clone Standard
+  v1: runnable Harbor task, sealed agent image, CLI and MCP parity, coverage matrix, writes, tests. Round 2 re-audited each
+  clone after fixes.'
+source:
+  name: multiverse-clones
+  url: https://github.com/LeonLiu368/multiverse-clones
+tasks:
+  fields:
+  - key: product
+    name: Product
+  - key: tier
+    name: Fidelity tier
+  list:
+  - id: abundant-jira-clone
+    title: Jira clone
+    fields:
+      product: Jira
+      tier: T2
+    prompt: '# abundant-jira-clone
+
+
+      A self-contained **Jira clone** for agent-eval tasks, mirroring the
+
+      [Slack clone](../abundant-slack-clone-mattermost/) infrastructure but backed by the
+
+      **ticketvector** issue service + the **`jira` CLI**.
+
+
+      The model is identical to the Slack clone''s: a task is two containers — a **thin agent** (tools
+
+      only, no data) plus a **service sidecar** holding the issue data — and the agent reaches the data
+
+      **only over HTTP via the `jira`/`linear` CLI**, never off disk. A verifier reads the agent''s answer
+
+      and recomputes ground truth through the same tool.
+
+
+      ## The three images
+
+
+      Built on `ghcr.io/abundant-ai/ticketvector-service:latest` (the published ticketvector service;
+
+      currently **linux/amd64** — see "Architecture note"). Build them with
+
+      `selfcontained/base/build.sh`.
+
+
+      | Image | What it is | Slack analogue |
+
+      |---|---|---|
+
+      | **`jira-gateway:prod-v1`** | ticketvector service with the real **ENG** Jira corpus (8040 issues / 14997 comments
+      / 22 users) BAKED in at `/var/lib/ticketvector/state.json`. Served on `:8765`. | `slack-gateway:prod-v1` |
+
+      | **`jira-gateway:empty`** | ticketvector service with **no data** (the stock image''s demo `PAY` state is deleted).
+      A task MOUNTS its own `state.json` at `/var/lib/ticketvector/state.json:ro`. | `slack-gateway:empty` |
+
+      | **`jira-agent:latest`** | the THIN AGENT base: `jira` + `linear` CLI **and** the `jira-mcp` MCP server, **no service,
+      no data, no state.json, and no gateway API/seed source**. Tasks build their `main` FROM this + their codebase. Both
+      surfaces run in `WORLD_ISSUES_BACKEND=remote` mode and POST to the sidecar at `PLANE_BASE_URL=http://jira:8765`. | `slack-agent`
+      |
+
+
+      The agent never receives a gateway image — only HTTP access to one.'
+  - id: abundant-logfire-clone
+    title: Logfire clone
+    fields:
+      product: Logfire
+      tier: T2
+    prompt: "# abundant-logfire-clone\n\nA thin, **faithful Logfire clone** for agent-eval: serves Logfire's Query API\n(`POST\
+      \ /v2/query` — SQL over a `records` table) backed by DuckDB, so an agent debugs the\nway an Abundant SWE actually does\
+      \ — `SELECT … FROM records WHERE …`, with real\n**traces/spans** (`trace_id/span_id/parent_span_id/duration`), **exceptions**\n\
+      (`exception_type/message/stacktrace`), and **http** columns.\n\n- Same endpoint + `{schema,data}` response + required\
+      \ body (`sql` + `min_timestamp`,\n  optional `max_timestamp`/`limit`) + time-window scoping as the real Logfire Query\
+      \ API.\n- Read-only (SELECT/WITH only), Bearer read token, offline, data sealed behind the API.\n- Operated through\
+      \ a **`logfire` CLI** and a **`logfire-mcp` server**, both thin clients of\n  the one HTTP API and in parity (see `docs/COVERAGE.md`).\n\
+      \n## Architecture (agent + gateway, canon image trio)\n\nTwo containers per Harbor task:\n\n- **agent** (`main`) — neutral\
+      \ `python:slim`, ships only `logfire` + `logfire-mcp`,\n  **no data, no `server.py`**; reaches state only over HTTP\
+      \ at `$LOGFIRE_URL`.\n- **gateway** — the Query API + DuckDB store. Realized as the canon trio:\n  - `logfire-service:latest`\
+      \ — base, data-free\n  - `logfire-service:empty` — mount target (`/data/records.json`)\n  - `logfire-service:prod-v1`\
+      \ — incident corpus **baked** (`corpus/records.json.gz`),\n    served **mount-free**\n\nSwitching a task `empty ↔ prod-v1`\
+      \ is the **image tag alone**."
+  - id: abundant-slack-clone
+    title: Slack clone
+    fields:
+      product: Slack
+      tier: T2
+    prompt: "# Slack-observability + codebase tasks (isolated, for Harbor / Oddish)\n\n> The agent operates a realistic **Slack\
+      \ Web API** served by a small gateway over a **SQLite\n> store seeded from a real Slack export** — packaged as a **two-container\
+      \ agent + gateway**\n> artifact. Harbor force-builds the thin `main` agent `FROM ghcr.io/abundant-ai/slack-agent`\n\
+      > (a data-free image carrying ONLY the agent tools: our **`slack` CLI** and the off-the-shelf\n> **[korotovsky `slack-mcp`](https://github.com/korotovsky/slack-mcp-server)**\
+      \ server) + the\n> codebase; the workspace lives in a separate **`slack` gateway sidecar** the agent reaches only\n\
+      > over HTTP — so the seeded export, the SQLite DB, and the importer are never on the agent's disk.\n\nThese are **APEX-SWE-style\
+      \ observability tasks**: the agent is dropped into a workspace with\n**heavy, noisy Slack history** *and* a **codebase\
+      \ whose tests fail**, and must use its tools to\nrecover information that is **only** available in the chat — then fix\
+      \ the code so the suite\npasses. One task also requires **posting a postmortem back to Slack**.\n\nIt directly measures\
+      \ the benchmark's core question:\n\n> *Does the model effectively and creatively discover and use the tools at its disposal\n\
+      > (MCP / CLI / API / codebase / local env) to gather information and complete difficult tasks,\n> including action beyond\
+      \ coding (verification, deployment, communication)?*\n\nTwo properties are engineered in: **(a) the chat tool is critical**\
+      \ (the fix is impossible\nwithout it) and **(b) using it is non-trivial** (the fact is buried among distractors and\n\
+      *superseded* values, so a naive search returns the wrong answers).\n\n---\n\n## Architecture (two containers: agent\
+      \ + gateway)\n\n```\n   ┌──────────────────────────── one Harbor task ────────────────────────────────────┐\n   │  \
+      \ ┌─────────────────────────────────┐      ┌──────────────────────────────────┐  │\n   │   │  main  (the AGENT — thin)\
+      \       │      │  slack  (the GATEWAY sidecar)    │  │\n   │   │                                 │      │          \
+      \                        │  │\n   │   │  slack CLI ─┐                   │ HTTP │  import_export.py:               │\
+      \  │\n   │   │  slack-mcp ─┴──► http://slack/api/<method> ──►  /data/slack-export ► SQLite │\n   │   │  python3 + pytest\
+      \               │      │  slackgw gateway (:80) ◄─ SQLite  │  │\n   │   │  /workspace = repo whose        │      │ \
+      \                                 │  │\n   │   │  tests FAIL                     │      │  NO agent code; NO codebase\
+      \      │  │\n   │   │  NO data, NO slackgw, NO import │      │                                  │  │\n   │   └────────────────┬────────────────┘\
+      \      └──────────────────────────────────┘  │\n   │                    ▼ verifier: pytest (hidden grader) + comms check\
+      \ via gateway   │\n   │                      /logs/verifier/reward.txt                                    │\n   └─────────────────────────────────────────────────────────────────────────────────┘\n\
+      ```\n\n- **`main`** (the thing under test) — Harbor force-builds it `FROM ghcr.io/abundant-ai/slack-agent`\n  (a **thin,\
+      \ data-free** image: only the **`slack` CLI** + the korotovsky **`slack-mcp`** binary +\n  `python3`/`pytest` on a neutral\
+      \ `python:slim` base) and adds the codebase at `/workspace`. It holds\n  **no Slack data, no gateway source (`slackgw`),\
+      \ no importer (`import_export.py`)** — it reaches the\n  workspace only over HTTP at `$SLACK_API_URL` (`http://slack`).\
+      \ This is what keeps the answer key off\n  the agent's disk.\n- **`slack`** (the gateway sidecar) — Harbor does **not**\
+      \ build it; it's a pulled\n  `slack-gateway:{empty|prod-v1}` image (with a `build:`+`image:` dual so it also builds\
+      \ + tags\n  locally with no registry creds, R1.5). The **importer** loads the **mounted** `/data/slack-export`\n  (a\
+      \ real export) into **SQLite**; the **Slack Web API gateway** (`slackgw`, FastAPI) on `:80` serves\n  faithful Slack\
+      \ from it (`{\"ok\":...}` envelopes, `C…`/`U…` ids, `ts` strings, threads, reactions,\n  snake_case errors). No Mattermost,\
+      \ no Postgres.\n- **No `networks:` block** (Harbor injects `network_mode`). The agent waits on the gateway\n  healthcheck\
+      \ via `depends_on: service_healthy`.\n\nThe gateway ships as the canonical **image trio**: `slack-service` (base, no\
+      \ data) →\n`slack-gateway:prod-v1` (corpus DB baked in, serves mount-free) + `slack-gateway:empty` (mount\ntarget).\
+      \ Release process: [docs/IMAGE-RELEASE.md](docs/IMAGE-RELEASE.md). Tests:\n[tests/](tests/) (`tests/test.sh`), coverage\
+      \ matrix: [docs/COVERAGE.md](docs/COVERAGE.md).\n\n---"
+  - id: aws-clone
+    title: AWS clone
+    fields:
+      product: AWS
+      tier: T3
+    prompt: "# aws-clone\n\n`aws-clone` is a LocalStack-backed AWS-local task harness for SWE and on-call agent benchmarks.\
+      \ It packages a reusable sidecar service that gives agents realistic AWS CLI workflows without real AWS credentials,\
+      \ internet at runtime, LocalStack Pro, or a from-scratch AWS implementation.\n\nThe service image is:\n\n```text\nghcr.io/abundant-ai/aws-clone-service:main\n\
+      ```\n\nThe gateway is published as an image trio (see `docs/IMAGE-RELEASE.md`):\n\n```text\nghcr.io/abundant-ai/aws-clone-service:main\
+      \      # base API + tools, no data\nghcr.io/abundant-ai/aws-clone-service:prod-v1   # corpus baked in — boots mount-free\n\
+      ghcr.io/abundant-ai/aws-clone-service:empty     # base API — per-task fixture mounted in\n```\n\nThe Python package\
+      \ is `aws_clone`, the service hostname used by task packs should be `aws`, and the agent-facing tools are:\n\n- `/usr/local/bin/aws`\n\
+      - `/usr/local/bin/awslocal`\n- `/usr/local/bin/aws-mcp` — the MCP server (stdio), in **CLI↔MCP parity**: every\n  agent\
+      \ capability reachable from the CLI is also an MCP tool and vice-versa\n  (see `docs/COVERAGE.md`). It is a thin client\
+      \ of the **same** LocalStack endpoint\n  (`AWS_ENDPOINT_URL`) the CLI uses — boto3 calls in `aws_clone/mcp/tools.py`.\n\
+      \nThe admin/debug tool is:\n\n- `/usr/local/bin/aws-clonectl` (mirrored by the operator-only MCP tools\n  `aws_admin_state`\
+      \ / `aws_admin_mutations`)\n\nDo not copy `aws-clonectl` into agent containers. Do not pass `AWS_CLONE_ADMIN_TOKEN`\
+      \ to agents. Do not mount raw AWS clone seed state into agent containers.\n\n## Quick Start\n\n```bash\ndocker build\
+      \ -f Dockerfile.service -t aws-clone-service:local .\ndocker compose -f examples/docker-compose.yaml up -d\ndocker compose\
+      \ -f examples/docker-compose.yaml exec -T aws awslocal s3 ls\nAWS_CLONE_ADMIN_TOKEN=test-admin-token-acme-eval bin/aws-clonectl\
+      \ state\ndocker compose -f examples/docker-compose.yaml down -v\n```\n\nThe example service reads `examples/data/aws-clone/state.json`,\
+      \ copies it to mutable runtime state at `/var/lib/aws-clone/state.json`, seeds LocalStack deterministically, and exposes\
+      \ admin endpoints on `localhost:4580`."
+  - id: discord-clone
+    title: Discord clone
+    fields:
+      product: Discord
+      tier: T2
+    prompt: "# abundant-discord-clone\n\nA faithful, containerized clone of the **Discord REST API v10** for Harbor/Oddish\n\
+      agent-eval environments, built to **Clone Standard v1**.\n\n- **Fidelity:** T2 — a handwritten SQLite gateway + a real\
+      \ `messages/search` param\n  grammar (`content=&channel_id=&author_id=&mentions=&has=&pinned=&before=&after=`)\n  and\
+      \ snowflake message-history pagination.\n- **Runtime:** two containers — a thin **`discord-agent`** (tools only, data-free)\n\
+      \  and a **`discord-service`** gateway (the REST API + `discord` CLI + `discord-mcp`),\n  published as the image trio\
+      \ `discord-service` / `:empty` / `:prod-v1`.\n- **Surfaces (R3):** the `discord` CLI **and** the `discord-mcp` MCP server,\
+      \ both\n  thin clients of one HTTP API via the shared `discordclone.client.DiscordClient`.\n\nSee `docs/COVERAGE.md`\
+      \ for the capability matrix and `clone-spec.yaml` for the\nmachine-readable manifest.\n\n## Quick start (local, no docker)\n\
+      \n```bash\npython -m venv .venv && . .venv/bin/activate\npip install -e \".[dev]\"\ndiscord seed generate --out discord.db\
+      \          # build a corpus (operator only)\nDISCORD_DB=discord.db uvicorn discordclone.api.app:app --port 8080 &\n\
+      export DISCORD_API_URL=http://localhost:8080 DISCORD_BOT_TOKEN=discord-clone-token\ndiscord users me\ndiscord guilds\
+      \ channels <guild_id>\npytest -q\n```\n\nThe agent reaches the gateway only over HTTP (`$DISCORD_API_URL`) with a bot\
+      \ token\n(`Authorization: Bot $DISCORD_BOT_TOKEN`); it never touches the corpus DB on disk."
+  - id: figma-clone
+    title: Figma clone
+    fields:
+      product: Figma
+      tier: T1
+    prompt: "# abundant-figma-clone\n\nA **Figma-faithful service clone** for Harbor/Oddish simulation environments. An agent\
+      \ \"drops\nin\" to a task and operates a realistic Figma file over a **CLI** (`figma-cli`) and an **MCP\nserver** (`figma-mcp`)\
+      \ — the service mirrors a subset of the real **Figma REST API**, is\n**filled with seeded design data** the agent can\
+      \ only reach through the tools, and is\n**verifiable** from tasks.\n\nBuilt with **Python + FastAPI + SQLite**. Inspired\
+      \ by the [abundant-slack-clone] and\n[ticketvector] service clones, but Figma-faithful: the **document node tree** (with\
+      \ `fills`,\n`characters`, `style`, `cornerRadius`, `layoutMode`/`itemSpacing`/`padding*`,\n`absoluteBoundingBox`) is\
+      \ the rich, read-mostly payload an agent must mine to recover a\ndesign spec.\n\n## Architecture\n\n```\nproducer ─▶\
+      \ canonical seed ─▶ SQLite (figma.db) ─▶ FastAPI Figma REST API ◀─ figma-cli / figma-mcp\n  ├─ synthetic: deterministic\
+      \ generator (design system)\n  ├─ import:    real `GET /v1/files/:key` JSON dump\n  └─ authored:  hand-written fixture.json\
+      \   (planted spec + decoys)\n```\n\nThe HTTP **Figma REST API** is the realism core; `figma-cli` and the `figma-mcp`\
+      \ MCP server\nare thin clients of it, so they stay in parity automatically. Auth mirrors Figma's\n`X-Figma-Token` personal-access-token\
+      \ header. The only privileged surface is a token-gated\n`/_control/*` plane for operator reseeding (gated by `FIGMA_CONTROL_TOKEN`;\
+      \ returns 404 when\nunset). The node tree is the source of truth — `GET /v1/images` returns URLs to pre-baked\nplaceholder\
+      \ PNGs; pixels are not graded.\n\n### One image, per-task data\n\nThe clone ships as **one pullable `figma-service`\
+      \ image** containing the API + `figma-cli` +\n`figma-mcp` but **no task data**. A task provides its design data **per\
+      \ task**, either by\nmounting a `fixture.json` into the *service* container only (the agent's container never\nmounts\
+      \ it) or by pushing it through the token-gated `/_control/seed`. Either way the seeded\nspec lives only behind the API\
+      \ — if an agent can `cat` the answer, the task is broken."
+  - id: gh-cli-clone
+    title: GitHub clone
+    fields:
+      product: GitHub
+      tier: T3
+    prompt: "# gh-cli-clone (`ghc`)\n\nA **`gh`-compatible CLI and MCP server backed by a self-hosted [Forgejo](https://forgejo.org)\
+      \ forge.**\nRuns fully offline. Built so an AI agent can do real repo / issue / PR work in a\nsandboxed \"world\" —\
+      \ no `github.com`, no SaaS — using the same `gh` commands it\nalready knows.\n\nThis is the **gh-CLI clone** for the\
+      \ Multiverse/Worlds project: stand up a GitHub\nstand-in, hydrate it from real repos (at a point in time), and let an\
+      \ agent operate\nit. Validated end-to-end with a real model in Harbor (see [Agent validation](#agent-validation)).\n\
+      \n```\nagent ──calls──▶  gh  ─(shim)─▶  ghc CLI  ┐\n                                          ├─▶  ForgejoClient  ──REST──▶\
+      \  Forgejo (Docker, offline)\nagent ──MCP───▶  ghc-mcp tools ───────────┘\nharness ─────▶  ghc-hydrate  (operator only:\
+      \ build/seed the world)\n```\n\nOne translation layer (`ghclone/forge/client.py`) maps gh-shaped operations onto\nForgejo's\
+      \ REST API. The CLI, the MCP server, and the hydration tools are thin\nlayers over it — so parity is structural, not\
+      \ duplicated.\n\n---\n\n## Why Forgejo\nGitHub-shaped forge primitives (repos, issues, PRs, reviews, labels, Actions,\n\
+      auth) with **no SaaS dependency**. The one real mismatch is **no GraphQL** — `ghc`\nre-expresses gh's GraphQL operations\
+      \ as REST. See [Gaps](#known-gaps)."
+  - id: google-workspace-clone
+    title: Google Workspace clone
+    fields:
+      product: Google Workspace
+      tier: T2
+    prompt: '# abundant-gworkspace-clone
+
+
+      A **Google Workspace-faithful service clone** (Drive v3 + Docs v1 + Calendar v3 +
+
+      Gmail v1) for Harbor/Oddish environments, built the same way as `abundant-figma-clone`:
+
+      one HTTP API is the source of truth; `gws-cli` and the `gws-mcp` MCP server are thin
+
+      clients; seeded data lives only behind the API (mounted per task, or baked into the
+
+      `:prod-v1` image). The agent reaches state only over HTTP — it carries no seed and no
+
+      server/seed source (the thin `gworkspace-agent` image strips `api/` and `seed/`).
+
+
+      A Google **Doc** is the Figma-twin: a deeply-nested structural-element tree
+
+      (`body.content` → paragraphs → textRuns) stored as a JSON column and served verbatim
+
+      by `GET /v1/documents/{id}` — gradeable on text/structure, never on pixels.
+
+
+      The full agent-used surface, with the CLI command + MCP tool + envelope + assessment
+
+      grade for each capability, is the machine-checkable matrix in
+
+      **[`docs/COVERAGE.md`](docs/COVERAGE.md)**.
+
+
+      ## Surface
+
+
+      | Method | Endpoint | Notes |
+
+      |---|---|---|
+
+      | GET | `/drive/v3/files` (`?q=`, `?pageSize=`) | `{kind:"drive#fileList", files:[…]}`; real `q` grammar |
+
+      | GET | `/drive/v3/files/{fileId}` (`?alt=media`) | Drive file resource (or text content) |
+
+      | GET | `/drive/v3/files/{fileId}/export` | export a file''s text |
+
+      | GET | `/v1/documents/{documentId}` | a Docs document (`body` = structural tree) |
+
+      | GET | `/calendar/v3/calendars/{calId}/events` (`?q=`, `?timeMin=`, `?timeMax=`) | `{kind:"calendar#events", items:[…]}`
+      |
+
+      | GET | `/calendar/v3/calendars/{calId}/events/{eventId}` | a Calendar event |
+
+      | **POST** | **`/calendar/v3/calendars/{calId}/events`** | **`events.insert` — create an event (WRITE → READ round-trip)**
+      |
+
+      | GET | `/gmail/v1/users/{userId}/messages` (`?q=`) | Gmail search (`from:`/`to:`/`subject:`/`label:` + free-text) |
+
+      | GET | `/gmail/v1/users/{userId}/messages/{id}` | a Gmail message (`payload.headers` + base64url body) |
+
+      | GET | `/gmail/v1/users/{userId}/threads/{id}` | a Gmail thread |
+
+      | GET | `/health` ; token-gated `/_control/*` | operator-only seed/reset/status |
+
+
+      `gws-cli docs text/search` and the matching MCP tools are **client-side derivations**
+
+      over `GET /v1/documents/{id}` (the real Docs API has no such endpoints).'
+  - id: grafana-clone
+    title: Grafana clone
+    fields:
+      product: Grafana
+      tier: T2
+    prompt: '# grafana-clone
+
+
+      grafana-clone is a local Grafana-compatible observability service for agent benchmarks. It gives agents realistic Grafana-style
+      surfaces for dashboards, datasources, Prometheus-like metric queries, Loki-like log queries, alerts, annotations, and
+      deeplinks without requiring real Grafana, Grafana Cloud, Prometheus, Loki, Tempo, cloud credentials, or runtime internet
+      access.
+
+
+      grafana-clone — a Grafana-compatible clone (a benchmark-focused API subset; not affiliated with Grafana Labs).
+
+
+      ## Quick Start
+
+
+      ```bash
+
+      docker compose -f examples/docker-compose.yaml up --build
+
+      curl -sf http://localhost:3000/api/healthz
+
+      GRAFANA_URL=http://localhost:3000 GRAFANA_TOKEN=test-token-acme-eval bin/gcx whoami --json
+
+      GRAFANA_URL=http://localhost:3000 GRAFANA_TOKEN=test-token-acme-eval bin/gcx dashboards search payment --json
+
+      ```
+
+
+      The example service reads `examples/data/grafana/state.json`, listens on port 80 in the container, and is published
+      on `localhost:3000`.
+
+      The seed file is copied into mutable runtime state at `GRAFANA_RUNTIME_STATE_FILE` so task fixtures can stay read-only
+      while annotations and mutation logs persist.'
+  - id: notion-clone
+    title: Notion clone
+    fields:
+      product: Notion
+      tier: T2
+    prompt: "# notion-clone\n\nA **Notion-faithful service clone** for Harbor/Oddish agent-eval environments —\nbuilt to **Clone\
+      \ Standard v1**. It serves the agent-used subset of the\n[Notion API](https://developers.notion.com/reference) (pages,\
+      \ blocks, databases\nwith a real **filter + sort query grammar**, search, comments, users) over one HTTP\nAPI, with\
+      \ a **CLI** (`notion-cli`) and an **MCP server** (`notion-mcp`) in parity as\nthin clients, packaged as a two-container\
+      \ **agent + gateway** Harbor task with\n**GHCR image-DB seeding** (`:prod-v1` bakes the corpus and serves it mount-free).\n\
+      \nFidelity tier: **T2** (handwritten + a real query engine). Notion has no faithful\nself-hostable OSS, so the surface\
+      \ is handwritten — see `docs/architecture.md`.\n\n## Layout\n\n```\nsrc/notionclone/\n  models.py        SQLAlchemy\
+      \ ORM (users, databases, pages, blocks, comments)\n  db.py            engine/session helpers (SQLite from $NOTION_DB)\n\
+      \  ids.py           UUIDv4 ids (dashed, deterministic under a seeded RNG)\n  store.py         THE SEAM: data access\
+      \ + Notion-shaped serialization + the QUERY ENGINE\n  client.py        the shared HTTP client (NotionClient) — CLI and\
+      \ MCP both import it\n  api/app.py       FastAPI; /v1/... routes; real envelopes + error objects\n  api/control.py \
+      \  token-gated /_control/{seed,reset,status}  (operator only)\n  cli/main.py      notion-cli  (typer, over NotionClient)\
+      \ + offline `seed` verbs\n  mcp/server.py    notion-mcp  (FastMCP stdio, over NotionClient)\n  seed/            schema.py\
+      \ (canonical seed) · generator.py (deterministic corpus) · load.py\ndocker/            Dockerfile (base) · Dockerfile.empty\
+      \ · Dockerfile.prod-v1 · Dockerfile.agent · entrypoint.sh\ndocs/              COVERAGE.md (the matrix) · architecture.md\
+      \ · PROD-OVERLAY.md\noddish/tasks/notion-db-triage/   a bundled Harbor task (write->read round-trip)\ntests/       \
+      \      pytest: every endpoint/CLI/MCP + parity + isolation\nclone-spec.yaml    the creator->auditor manifest\nnotion_corpus.db\
+      \   the baked corpus (deterministic; :prod-v1 COPYs it)\n```"
+  - id: sentry-clone
+    title: Sentry clone
+    fields:
+      product: Sentry
+      tier: T2
+    prompt: '# sentry-clone
+
+
+      `sentry-clone` is a local Sentry-compatible error monitoring clone for SWE and on-call agent benchmarks. It provides
+      grouped issues, events, stack traces, breadcrumbs, releases, suspect commits, ownership, comments, status transitions,
+      and verifier-visible mutation logs without requiring Sentry Cloud, external auth, internet access, or a live Sentry
+      service.
+
+
+      This project is not Sentry and is unaffiliated with Sentry. It implements a benchmark-focused API subset with Sentry-shaped
+      JSON where practical.
+
+
+      ## Quick Start
+
+
+      ```sh
+
+      docker compose -f examples/docker-compose.yaml up -d --build
+
+      curl -sf http://localhost:3000/api/healthz
+
+      SENTRY_URL=http://localhost:3000 SENTRY_AUTH_TOKEN=test-token-acme-eval bin/sentry issues list --project payments-api
+      --query ''is:unresolved'' --json
+
+      ```
+
+
+      The service reads a read-only seed from `/data/sentry-clone/state.json`, copies it to `/var/lib/sentry-clone/state.json`
+      on startup, and mutates only the runtime copy.'
+runs:
+- id: round-1
+  name: clone-audit, round 1
+  harness: clone-audit v1
+  note: gating score as stated in each round-2 report
+- id: round-2
+  name: clone-audit, round 2
+  harness: clone-audit v1
+  date: '2026-07-02'
+  note: re-audit after fixes
