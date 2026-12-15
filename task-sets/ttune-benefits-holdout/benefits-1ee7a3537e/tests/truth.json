@@ -1,0 +1,48 @@
+{
+ "missing_information": [
+  {
+   "document": "lease_rent_page",
+   "member": null
+  }
+ ],
+ "names": {
+  "p1": "Miguel",
+  "p2": "Jose",
+  "p3": "Maria",
+  "p4": "Hector"
+ },
+ "truth": {
+  "chip": {
+   "eligible_members": [
+    "p2",
+    "p3"
+   ],
+   "unknown_members": []
+  },
+  "eitc": {
+   "annual_amount": 2471.09,
+   "eligible": true
+  },
+  "medicaid": {
+   "eligible_members": [
+    "p1"
+   ],
+   "unknown_members": []
+  },
+  "missing_information": [
+   "Page 2 of the lease, showing the rent"
+  ],
+  "snap": {
+   "eligible": "unknown",
+   "monthly_benefit": null
+  },
+  "wic": {
+   "eligible_members": [
+    "p1",
+    "p3"
+   ],
+   "monthly_value": 146.14,
+   "unknown_members": []
+  }
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "missing_information": [
+  {
+   "document": "social_security_letter",
+   "member": "Hector"
+  }
+ ],
+ "names": {
+  "p1": "David",
+  "p2": "Hannah",
+  "p3": "Wei",
+  "p4": "Zainab",
+  "p5": "Victor",
+  "p6": "Hector"
+ },
+ "truth": {
+  "chip": {
+   "eligible_members": [],
+   "unknown_members": []
+  },
+  "eitc": {
+   "annual_amount": 0.0,
+   "eligible": false
+  },
+  "medicaid": {
+   "eligible_members": [
+    "p3",
+    "p4"
+   ],
+   "unknown_members": [
+    "p6"
+   ]
+  },
+  "missing_information": [
+   "Social Security benefit letter for Hector Walker"
+  ],
+  "snap": {
+   "eligible": "unknown",
+   "monthly_benefit": null
+  },
+  "wic": {
+   "eligible_members": [
+    "p4"
+   ],
+   "monthly_value": 186.02,
+   "unknown_members": []
+  }
+ }
+}

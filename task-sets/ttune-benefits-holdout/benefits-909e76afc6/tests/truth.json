@@ -1,0 +1,46 @@
+{
+ "missing_information": [
+  {
+   "document": "pay_stubs",
+   "member": "Samuel"
+  }
+ ],
+ "names": {
+  "p1": "Samuel",
+  "p2": "Miguel",
+  "p3": "Jordan"
+ },
+ "truth": {
+  "chip": {
+   "eligible_members": [],
+   "unknown_members": []
+  },
+  "eitc": {
+   "annual_amount": null,
+   "eligible": "unknown"
+  },
+  "medicaid": {
+   "eligible_members": [
+    "p2",
+    "p3"
+   ],
+   "unknown_members": [
+    "p1"
+   ]
+  },
+  "missing_information": [
+   "Pay stubs for Samuel Morales"
+  ],
+  "snap": {
+   "eligible": "unknown",
+   "monthly_benefit": null
+  },
+  "wic": {
+   "eligible_members": [
+    "p3"
+   ],
+   "monthly_value": 60.42,
+   "unknown_members": []
+  }
+ }
+}

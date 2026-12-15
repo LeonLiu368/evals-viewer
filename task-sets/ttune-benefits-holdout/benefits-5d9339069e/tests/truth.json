@@ -1,0 +1,55 @@
+{
+ "missing_information": [
+  {
+   "document": "self_employment_records",
+   "member": "Andres"
+  }
+ ],
+ "names": {
+  "p1": "Andres",
+  "p2": "Keisha",
+  "p3": "Jose",
+  "p4": "Mohammed",
+  "p5": "David"
+ },
+ "truth": {
+  "chip": {
+   "eligible_members": [],
+   "unknown_members": [
+    "p2",
+    "p3",
+    "p4",
+    "p5"
+   ]
+  },
+  "eitc": {
+   "annual_amount": null,
+   "eligible": "unknown"
+  },
+  "medicaid": {
+   "eligible_members": [],
+   "unknown_members": [
+    "p1",
+    "p2",
+    "p3",
+    "p4",
+    "p5"
+   ]
+  },
+  "missing_information": [
+   "Self-employment earnings records for Andres Wright"
+  ],
+  "snap": {
+   "eligible": "unknown",
+   "monthly_benefit": null
+  },
+  "wic": {
+   "eligible_members": [],
+   "monthly_value": null,
+   "unknown_members": [
+    "p1",
+    "p5"
+   ]
+  }
+ }
+}

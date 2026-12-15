@@ -1,0 +1,42 @@
+{
+ "missing_information": [
+  {
+   "document": "childcare_receipt",
+   "member": null
+  }
+ ],
+ "names": {
+  "p1": "Hoa",
+  "p2": "Gloria",
+  "p3": "Priya"
+ },
+ "truth": {
+  "chip": {
+   "eligible_members": [
+    "p2",
+    "p3"
+   ],
+   "unknown_members": []
+  },
+  "eitc": {
+   "annual_amount": 3087.57,
+   "eligible": true
+  },
+  "medicaid": {
+   "eligible_members": [],
+   "unknown_members": []
+  },
+  "missing_information": [
+   "Childcare invoice or receipt showing the monthly cost"
+  ],
+  "snap": {
+   "eligible": false,
+   "monthly_benefit": 0.0
+  },
+  "wic": {
+   "eligible_members": [],
+   "monthly_value": 0.0,
+   "unknown_members": []
+  }
+ }
+}

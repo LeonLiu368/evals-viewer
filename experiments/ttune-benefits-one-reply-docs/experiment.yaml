@@ -1,0 +1,5488 @@
+schema: 1
+id: ttune-benefits-one-reply-docs
+type: harbor
+title: Benefits eligibility from paperwork, in one reply
+description: The same 400 households, but the model gets the documents as text in one prompt and answers in one reply, with
+  no tools.
+source:
+  name: ttune
+  url: https://github.com/LeonLiu368/ttune
+tasks:
+  from: task-sets/ttune-benefits-holdout
+  fields:
+  - key: split
+    name: Split
+  - key: family
+    name: Household type
+  - key: twists
+    name: Twists
+    many: true
+  - key: issues
+    name: Distractors and gaps
+    many: true
+  - key: state
+    name: State
+  - key: people
+    name: People
+  - key: snap
+    name: SNAP answer
+  - key: eitc
+    name: EITC answer
+  file_groups:
+  - path: environment/case/
+    name: Documents
+  list:
+  - id: benefits-9c0048be0f
+    title: id-1-0000
+    summary: WY, 1 person, typical; name written two ways
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - name written two ways
+      state: WY
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-5e5278f3df
+    title: id-1-0001
+    summary: NC, 3 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: NC
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-ca5c448e40
+    title: id-1-0002
+    summary: WA, 1 person, typical; missing pay stubs
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      state: WA
+      people: '1'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-3111a2acb3
+    title: id-1-0003
+    summary: DE, 3 people, typical; partner moved out
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - partner moved out
+      state: DE
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-0d41e51359
+    title: id-1-0004
+    summary: CT, 2 people, typical; partner moved out
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - partner moved out
+      state: CT
+      people: '2'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-42f77bc7a5
+    title: id-1-0005
+    summary: RI, 3 people, typical; name written two ways
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - name written two ways
+      state: RI
+      people: '3'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-e19c582007
+    title: id-1-0006
+    summary: NC, 3 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: NC
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-f4424d2fdc
+    title: id-1-0007
+    summary: GA, 3 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: GA
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-e41833f6c8
+    title: id-1-0008
+    summary: ID, 5 people, typical; missing lease page
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      state: ID
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-7508df223f
+    title: id-1-0009
+    summary: CA, 4 people, typical; missing lease page, name written two ways
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      - name written two ways
+      state: CA
+      people: '4'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-56efc7cca7
+    title: id-1-0010
+    summary: NC, 2 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: NC
+      people: '2'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-ca267f00c7
+    title: id-1-0011
+    summary: DE, 1 person, typical; missing lease page
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      state: DE
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-45429855b1
+    title: id-1-0012
+    summary: KY, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: KY
+      people: '1'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-7ffff06e6b
+    title: id-1-0013
+    summary: CO, 3 people, typical; rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - rent disagrees with the lease
+      state: CO
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-bc91fd51da
+    title: id-1-0014
+    summary: KS, 3 people, typical; missing lease page, stale pay stub
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      - stale pay stub
+      state: KS
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-a28da57fdf
+    title: id-1-0015
+    summary: RI, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: RI
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-9dc3bb49f5
+    title: id-1-0016
+    summary: ID, 1 person, typical; stale pay stub
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - stale pay stub
+      state: ID
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-9a2c97aa37
+    title: id-1-0017
+    summary: WI, 5 people, typical; missing pay stubs
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      state: WI
+      people: '5'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-49953dc563
+    title: id-1-0018
+    summary: OK, 1 person, typical; missing lease page
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      state: OK
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-8a4c1efadf
+    title: id-1-0019
+    summary: LA, 1 person, typical; name written two ways
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - name written two ways
+      state: LA
+      people: '1'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-c6b02c5bbe
+    title: id-1-0020
+    summary: CA, 1 person, typical; missing lease page, name written two ways
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      - name written two ways
+      state: CA
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-823738e833
+    title: id-1-0021
+    summary: OK, 3 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: OK
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-09a1cddcbb
+    title: id-1-0022
+    summary: OH, 5 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: OH
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-1f3fd3ee7d
+    title: id-1-0023
+    summary: AL, 3 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: AL
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-b8ca20602d
+    title: id-1-0024
+    summary: WV, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: WV
+      people: '1'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-0d564ebec9
+    title: id-1-0025
+    summary: NC, 2 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: NC
+      people: '2'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-46073301aa
+    title: id-1-0026
+    summary: CT, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: CT
+      people: '1'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-cf0c0d8dfd
+    title: id-1-0027
+    summary: ID, 4 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: ID
+      people: '4'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-0833a44d5e
+    title: id-1-0028
+    summary: SD, 3 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: SD
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-93f5a331df
+    title: id-1-0029
+    summary: LA, 5 people, typical; missing pay stubs, rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      - rent disagrees with the lease
+      state: LA
+      people: '5'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-6e64df2c02
+    title: id-1-0030
+    summary: CO, 5 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: CO
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-2d6ef51c4f
+    title: id-1-0031
+    summary: CO, 3 people, typical; name written two ways
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - name written two ways
+      state: CO
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-d8d305e5be
+    title: id-1-0032
+    summary: WY, 5 people, typical; missing pay stubs, name written two ways
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      - name written two ways
+      state: WY
+      people: '5'
+      snap: 'no'
+      eitc: unknown
+  - id: benefits-b601dc1a2a
+    title: id-1-0033
+    summary: GA, 3 people, typical; missing pay stubs
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      state: GA
+      people: '3'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-324bbd2b35
+    title: id-1-0034
+    summary: OH, 4 people, typical; name written two ways
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - name written two ways
+      state: OH
+      people: '4'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-583182f403
+    title: id-1-0035
+    summary: MD, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: MD
+      people: '1'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-6093045711
+    title: id-1-0036
+    summary: NE, 1 person, typical; rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - rent disagrees with the lease
+      state: NE
+      people: '1'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-993bca4484
+    title: id-1-0037
+    summary: UT, 1 person, typical; partner moved out
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - partner moved out
+      state: UT
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-28d29f8dbd
+    title: id-1-0038
+    summary: MN, 2 people, typical; missing lease page, name written two ways
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      - name written two ways
+      state: MN
+      people: '2'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-63d023c4e7
+    title: id-1-0039
+    summary: OH, 1 person, typical; missing lease page, stale pay stub
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      - stale pay stub
+      state: OH
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-5644b3ff71
+    title: id-1-0040
+    summary: IL, 2 people, typical; missing pay stubs
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      state: IL
+      people: '2'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-dbd9737947
+    title: id-1-0041
+    summary: TX, 1 person, typical; missing pay stubs
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      state: TX
+      people: '1'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-b1fee3225b
+    title: id-1-0042
+    summary: CO, 1 person, typical; missing lease page, name written two ways
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      - name written two ways
+      state: CO
+      people: '1'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-2e93b0f2dd
+    title: id-1-0043
+    summary: CO, 2 people, typical; missing pay stubs
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      state: CO
+      people: '2'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-60e78f1334
+    title: id-1-0044
+    summary: NH, 5 people, typical; missing lease page
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      state: NH
+      people: '5'
+      snap: unknown
+      eitc: 'no'
+  - id: benefits-7869738a93
+    title: id-1-0045
+    summary: DE, 4 people, typical; stale pay stub
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - stale pay stub
+      state: DE
+      people: '4'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-8c5cd4c15c
+    title: id-1-0046
+    summary: ID, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: ID
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-3810f2751c
+    title: id-1-0047
+    summary: SC, 1 person, typical; missing pay stubs
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      state: SC
+      people: '1'
+      snap: unknown
+      eitc: 'no'
+  - id: benefits-f60ea3f637
+    title: id-1-0048
+    summary: RI, 3 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: RI
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-cf26e16db9
+    title: id-1-0049
+    summary: FL, 5 people, typical; rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - rent disagrees with the lease
+      state: FL
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-e035bad648
+    title: id-1-0050
+    summary: OH, 3 people, typical; missing lease page
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      state: OH
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-cbeeb4f728
+    title: id-1-0051
+    summary: PA, 5 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: PA
+      people: '5'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-882275cea4
+    title: id-1-0052
+    summary: VA, 3 people, typical; missing lease page
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      state: VA
+      people: '3'
+      snap: unknown
+      eitc: 'no'
+  - id: benefits-b081d2fa40
+    title: id-1-0053
+    summary: MA, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: MA
+      people: '1'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-4b77154ae0
+    title: id-1-0054
+    summary: DE, 5 people, typical; partner moved out
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - partner moved out
+      state: DE
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-9a45de4d10
+    title: id-1-0055
+    summary: TX, 1 person, typical; rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - rent disagrees with the lease
+      state: TX
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-39abcdc7b6
+    title: id-1-0056
+    summary: AR, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: AR
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-ce13c0ae7c
+    title: id-1-0057
+    summary: OK, 2 people, typical; missing lease page, stale pay stub
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      - stale pay stub
+      state: OK
+      people: '2'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-ee8eef4445
+    title: id-1-0058
+    summary: KS, 4 people, typical; stale pay stub
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - stale pay stub
+      state: KS
+      people: '4'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-500a16ad29
+    title: id-1-0059
+    summary: PA, 2 people, typical; missing lease page, stale pay stub
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      - stale pay stub
+      state: PA
+      people: '2'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-4730e1e1d0
+    title: id-1-0060
+    summary: WA, 4 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: WA
+      people: '4'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-e85e9f2881
+    title: id-1-0061
+    summary: AZ, 1 person, typical; rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - rent disagrees with the lease
+      state: AZ
+      people: '1'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-560ea008d7
+    title: id-1-0062
+    summary: UT, 4 people, typical; rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - rent disagrees with the lease
+      state: UT
+      people: '4'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-856528911f
+    title: id-1-0063
+    summary: CA, 1 person, typical; partner moved out
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - partner moved out
+      state: CA
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-ab597b2ca9
+    title: id-1-0064
+    summary: MT, 4 people, typical; missing lease page
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      state: MT
+      people: '4'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-7339b7680b
+    title: id-1-0065
+    summary: KS, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: KS
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-d105eee890
+    title: id-1-0066
+    summary: AR, 3 people, typical; missing lease page, stale pay stub
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      - stale pay stub
+      state: AR
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-560fa3436f
+    title: id-1-0067
+    summary: NC, 4 people, typical; missing pay stubs
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      state: NC
+      people: '4'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-f312aae52e
+    title: id-1-0068
+    summary: OK, 4 people, typical; missing lease page
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      state: OK
+      people: '4'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-d0104ce97c
+    title: id-1-0069
+    summary: IN, 1 person, typical; rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - rent disagrees with the lease
+      state: IN
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-02928161db
+    title: id-1-0070
+    summary: CO, 1 person, typical; missing lease page
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      state: CO
+      people: '1'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-d1c811c965
+    title: id-1-0071
+    summary: CA, 5 people, typical; missing pay stubs, name written two ways
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      - name written two ways
+      state: CA
+      people: '5'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-64d2306019
+    title: id-1-0072
+    summary: NH, 2 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: NH
+      people: '2'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-4fa8462d05
+    title: id-1-0073
+    summary: MT, 4 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: MT
+      people: '4'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-bc595f2d3e
+    title: id-1-0074
+    summary: SD, 4 people, typical; name written two ways
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - name written two ways
+      state: SD
+      people: '4'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-2dd9e17509
+    title: id-1-0075
+    summary: CA, 1 person, typical; missing pay stubs, rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      - rent disagrees with the lease
+      state: CA
+      people: '1'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-13ea746177
+    title: id-1-0076
+    summary: WI, 1 person, typical; missing lease page
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      state: WI
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-0a276bd14e
+    title: id-1-0077
+    summary: IA, 1 person, typical; rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - rent disagrees with the lease
+      state: IA
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-ccd40f47ab
+    title: id-1-0078
+    summary: GA, 4 people, typical; rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - rent disagrees with the lease
+      state: GA
+      people: '4'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-ad9f0b012e
+    title: id-1-0079
+    summary: WY, 2 people, typical; missing childcare receipt, rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing childcare receipt
+      - rent disagrees with the lease
+      state: WY
+      people: '2'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-102176e2d0
+    title: id-1-0080
+    summary: MT, 5 people, typical; stale pay stub
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - stale pay stub
+      state: MT
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-fcb1a8c873
+    title: id-1-0081
+    summary: AL, 3 people, typical; stale pay stub
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - stale pay stub
+      state: AL
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-f47e48bd7b
+    title: id-1-0082
+    summary: NC, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: NC
+      people: '1'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-c4637254e1
+    title: id-1-0083
+    summary: NE, 4 people, typical; stale pay stub
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - stale pay stub
+      state: NE
+      people: '4'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-12cc557693
+    title: id-1-0084
+    summary: AZ, 3 people, typical; partner moved out
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - partner moved out
+      state: AZ
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-176a47c3d3
+    title: id-1-0085
+    summary: GA, 2 people, typical; rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - rent disagrees with the lease
+      state: GA
+      people: '2'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-da4889c800
+    title: id-1-0086
+    summary: MN, 2 people, typical; missing pay stubs, rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      - rent disagrees with the lease
+      state: MN
+      people: '2'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-b7947d05a7
+    title: id-1-0087
+    summary: MA, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: MA
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-73ed00514e
+    title: id-1-0088
+    summary: AL, 2 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: AL
+      people: '2'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-98d772a0b0
+    title: id-1-0089
+    summary: SC, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: SC
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-ea463953f8
+    title: id-1-0090
+    summary: IL, 4 people, typical; stale pay stub
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - stale pay stub
+      state: IL
+      people: '4'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-621ac40941
+    title: id-1-0091
+    summary: IA, 3 people, typical; missing pay stubs
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      state: IA
+      people: '3'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-804a28cccc
+    title: id-1-0092
+    summary: WA, 2 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: WA
+      people: '2'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-169b810501
+    title: id-1-0093
+    summary: WI, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: WI
+      people: '1'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-96dc90a9a2
+    title: id-1-0094
+    summary: NV, 2 people, typical; partner moved out
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - partner moved out
+      state: NV
+      people: '2'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-1be8d345c7
+    title: id-1-0095
+    summary: FL, 2 people, typical; missing lease page
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      state: FL
+      people: '2'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-459e7f0d51
+    title: id-1-0096
+    summary: NJ, 2 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: NJ
+      people: '2'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-64ad8cced3
+    title: id-1-0097
+    summary: AL, 3 people, typical; missing pay stubs, rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      - rent disagrees with the lease
+      state: AL
+      people: '3'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-abf7b721a9
+    title: id-1-0098
+    summary: VA, 1 person, typical; partner moved out
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - partner moved out
+      state: VA
+      people: '1'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-9f618346c9
+    title: id-1-0099
+    summary: SC, 5 people, typical; missing pay stubs, rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      - rent disagrees with the lease
+      state: SC
+      people: '5'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-984af75707
+    title: id-1-0100
+    summary: UT, 3 people, typical; missing childcare receipt
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing childcare receipt
+      state: UT
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-f6ca1d2b8b
+    title: id-1-0101
+    summary: GA, 2 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: GA
+      people: '2'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-35c87d39a2
+    title: id-1-0102
+    summary: WV, 4 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: WV
+      people: '4'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-f8eaff86bd
+    title: id-1-0103
+    summary: NH, 1 person, typical; rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - rent disagrees with the lease
+      state: NH
+      people: '1'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-ead4ebc63b
+    title: id-1-0104
+    summary: OH, 1 person, typical; rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - rent disagrees with the lease
+      state: OH
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-6554e40f4d
+    title: id-1-0105
+    summary: MN, 3 people, typical; missing pay stubs
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      state: MN
+      people: '3'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-641c085f4f
+    title: id-1-0106
+    summary: MA, 2 people, typical; name written two ways
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - name written two ways
+      state: MA
+      people: '2'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-409363d38c
+    title: id-1-0107
+    summary: MA, 2 people, typical; missing pay stubs
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      state: MA
+      people: '2'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-e68e08cab8
+    title: id-1-0108
+    summary: UT, 4 people, typical; missing pay stubs, stale pay stub
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      - stale pay stub
+      state: UT
+      people: '4'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-0571abc94d
+    title: id-1-0109
+    summary: WV, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: WV
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-60bffe56e4
+    title: id-1-0110
+    summary: SD, 1 person, typical; missing pay stubs
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      state: SD
+      people: '1'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-cdafc792d7
+    title: id-1-0111
+    summary: KS, 3 people, typical; missing lease page
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      state: KS
+      people: '3'
+      snap: unknown
+      eitc: 'yes'
+  - id: benefits-ff0f47aebc
+    title: id-1-0112
+    summary: KS, 2 people, typical; missing lease page, name written two ways
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      - name written two ways
+      state: KS
+      people: '2'
+      snap: unknown
+      eitc: 'no'
+  - id: benefits-7d76649497
+    title: id-1-0113
+    summary: NV, 3 people, typical; stale pay stub
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - stale pay stub
+      state: NV
+      people: '3'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-67afe5a929
+    title: id-1-0114
+    summary: MD, 3 people, typical; missing pay stubs, rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      - rent disagrees with the lease
+      state: MD
+      people: '3'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-648d822c1f
+    title: id-1-0115
+    summary: DE, 4 people, typical; missing childcare receipt, stale pay stub
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing childcare receipt
+      - stale pay stub
+      state: DE
+      people: '4'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-65fca43a40
+    title: id-1-0116
+    summary: AR, 4 people, typical; missing lease page, stale pay stub
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      - stale pay stub
+      state: AR
+      people: '4'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-444607ce60
+    title: id-1-0117
+    summary: MO, 1 person, typical; missing pay stubs, rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      - rent disagrees with the lease
+      state: MO
+      people: '1'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-338dae31ad
+    title: id-1-0118
+    summary: NC, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: NC
+      people: '1'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-a957b13d3d
+    title: id-1-0119
+    summary: MI, 1 person, typical; missing lease page
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      state: MI
+      people: '1'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-33c2b3180a
+    title: id-1-0120
+    summary: SD, 3 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: SD
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-5293d0ce10
+    title: id-1-0121
+    summary: MI, 1 person, typical; missing lease page, stale pay stub
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      - stale pay stub
+      state: MI
+      people: '1'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-e05bf69bfe
+    title: id-1-0122
+    summary: AL, 5 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: AL
+      people: '5'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-fc76b8fea1
+    title: id-1-0123
+    summary: WY, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: WY
+      people: '1'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-a1961c901a
+    title: id-1-0124
+    summary: NV, 3 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: NV
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-448b007520
+    title: id-1-0125
+    summary: SC, 4 people, typical; name written two ways
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - name written two ways
+      state: SC
+      people: '4'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-d9fddfa5f6
+    title: id-1-0126
+    summary: TX, 3 people, typical; missing lease page, name written two ways
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      - name written two ways
+      state: TX
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-c487fc5b19
+    title: id-1-0127
+    summary: WI, 4 people, typical; missing pay stubs
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      state: WI
+      people: '4'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-bad7543282
+    title: id-1-0128
+    summary: KY, 1 person, typical; missing pay stubs, rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      - rent disagrees with the lease
+      state: KY
+      people: '1'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-e3751d5414
+    title: id-1-0129
+    summary: UT, 1 person, typical; stale pay stub
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - stale pay stub
+      state: UT
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-93d2257828
+    title: id-1-0130
+    summary: MN, 2 people, typical; partner moved out
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - partner moved out
+      state: MN
+      people: '2'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-de23f27cb3
+    title: id-1-0131
+    summary: OK, 3 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: OK
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-dcb324dc2d
+    title: id-1-0132
+    summary: AL, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: AL
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-0c8536d621
+    title: id-1-0133
+    summary: CT, 5 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: CT
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-a0a4de931a
+    title: id-1-0134
+    summary: AL, 1 person, typical; missing lease page, stale pay stub
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      - stale pay stub
+      state: AL
+      people: '1'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-f6957c36b0
+    title: id-1-0135
+    summary: RI, 3 people, typical; missing pay stubs
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      state: RI
+      people: '3'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-c856551ddc
+    title: id-1-0136
+    summary: DE, 4 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: DE
+      people: '4'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-b2384c5ce6
+    title: id-1-0137
+    summary: MT, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: MT
+      people: '1'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-656221ffbe
+    title: id-1-0138
+    summary: FL, 4 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: FL
+      people: '4'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-edbaaac70c
+    title: id-1-0139
+    summary: KS, 1 person, typical; stale pay stub
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - stale pay stub
+      state: KS
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-b111341019
+    title: id-1-0140
+    summary: AZ, 5 people, typical; stale pay stub
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - stale pay stub
+      state: AZ
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-5549666146
+    title: id-1-0141
+    summary: MT, 2 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: MT
+      people: '2'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-27c9e2fbab
+    title: id-1-0142
+    summary: CO, 1 person, typical; rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - rent disagrees with the lease
+      state: CO
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-5ad73094dd
+    title: id-1-0143
+    summary: WA, 1 person, typical; missing lease page
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      state: WA
+      people: '1'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-66843ebdd7
+    title: id-1-0144
+    summary: WI, 2 people, typical; missing pay stubs
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      state: WI
+      people: '2'
+      snap: unknown
+      eitc: 'no'
+  - id: benefits-3e6db00e3b
+    title: id-1-0145
+    summary: ID, 2 people, typical; partner moved out
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - partner moved out
+      state: ID
+      people: '2'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-0e5e2527d2
+    title: id-1-0146
+    summary: NE, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: NE
+      people: '1'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-2ce06900a7
+    title: id-1-0147
+    summary: IA, 3 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: IA
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-909e76afc6
+    title: id-1-0148
+    summary: MD, 3 people, typical; missing pay stubs, rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      - rent disagrees with the lease
+      state: MD
+      people: '3'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-fcd3d8fd28
+    title: id-1-0149
+    summary: TN, 5 people, typical; missing lease page
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      state: TN
+      people: '5'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-e50ac2a650
+    title: id-1-0150
+    summary: UT, 1 person, typical; name written two ways
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - name written two ways
+      state: UT
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-dee6085b33
+    title: id-1-0151
+    summary: RI, 3 people, typical; missing pay stubs, rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      - rent disagrees with the lease
+      state: RI
+      people: '3'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-298c5f7b16
+    title: id-1-0152
+    summary: AR, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: AR
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-d1a468c328
+    title: id-1-0153
+    summary: SC, 4 people, typical; name written two ways
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - name written two ways
+      state: SC
+      people: '4'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-4d39e728cd
+    title: id-1-0154
+    summary: CT, 5 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: CT
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-c8cbbf1fec
+    title: id-1-0155
+    summary: NJ, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: NJ
+      people: '1'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-4ad6493373
+    title: id-1-0156
+    summary: WA, 2 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: WA
+      people: '2'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-0d99ce61bf
+    title: id-1-0157
+    summary: CO, 4 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: CO
+      people: '4'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-9b2ba4c9bb
+    title: id-1-0158
+    summary: MD, 3 people, typical; rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - rent disagrees with the lease
+      state: MD
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-7f67d3cdff
+    title: id-1-0159
+    summary: MI, 1 person, typical; missing lease page, name written two ways
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      - name written two ways
+      state: MI
+      people: '1'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-28db056f16
+    title: id-1-0160
+    summary: CO, 1 person, typical; missing pay stubs, rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      - rent disagrees with the lease
+      state: CO
+      people: '1'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-863a8039ea
+    title: id-1-0161
+    summary: WV, 5 people, typical; missing pay stubs, rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      - rent disagrees with the lease
+      state: WV
+      people: '5'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-d9490ad20c
+    title: id-1-0162
+    summary: WI, 2 people, typical; missing pay stubs
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      state: WI
+      people: '2'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-37b4bff55e
+    title: id-1-0163
+    summary: MI, 5 people, typical; stale pay stub
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - stale pay stub
+      state: MI
+      people: '5'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-c52a3526f1
+    title: id-1-0164
+    summary: UT, 5 people, typical; missing pay stubs
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      state: UT
+      people: '5'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-b0c792e147
+    title: id-1-0165
+    summary: AL, 2 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: AL
+      people: '2'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-053fcbdf92
+    title: id-1-0166
+    summary: CA, 3 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: CA
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-dd3805ee94
+    title: id-1-0167
+    summary: SC, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: SC
+      people: '1'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-2f16602de1
+    title: id-1-0168
+    summary: KY, 3 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: KY
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-c5b908e090
+    title: id-1-0169
+    summary: IA, 3 people, typical; missing pay stubs
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      state: IA
+      people: '3'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-5d394b5a63
+    title: id-1-0170
+    summary: MD, 4 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: MD
+      people: '4'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-1d26356ded
+    title: id-1-0171
+    summary: TX, 1 person, typical; name written two ways
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - name written two ways
+      state: TX
+      people: '1'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-833c8d4a6e
+    title: id-1-0172
+    summary: TX, 1 person, typical; missing pay stubs
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      state: TX
+      people: '1'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-fdb24d7a4c
+    title: id-1-0173
+    summary: AL, 4 people, typical; partner moved out
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - partner moved out
+      state: AL
+      people: '4'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-b645f4b066
+    title: id-1-0174
+    summary: NC, 4 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: NC
+      people: '4'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-c0f12dc349
+    title: id-1-0175
+    summary: TN, 2 people, typical; missing lease page
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      state: TN
+      people: '2'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-e7c7d20e3c
+    title: id-1-0176
+    summary: KS, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: KS
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-76e31d4b6e
+    title: id-1-0177
+    summary: KS, 1 person, typical; stale pay stub
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - stale pay stub
+      state: KS
+      people: '1'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-ce7ffb78e7
+    title: id-1-0178
+    summary: MO, 5 people, typical; missing lease page
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      state: MO
+      people: '5'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-7496309d63
+    title: id-1-0179
+    summary: FL, 2 people, typical; stale pay stub
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - stale pay stub
+      state: FL
+      people: '2'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-72c4a971eb
+    title: id-1-0180
+    summary: RI, 1 person, typical; stale pay stub
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - stale pay stub
+      state: RI
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-6600cfac7e
+    title: id-1-0181
+    summary: IL, 1 person, typical; missing pay stubs
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      state: IL
+      people: '1'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-c89453c70e
+    title: id-1-0182
+    summary: TX, 2 people, typical; stale pay stub
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - stale pay stub
+      state: TX
+      people: '2'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-1757ba7925
+    title: id-1-0183
+    summary: DE, 4 people, typical; missing pay stubs
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      state: DE
+      people: '4'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-9341e28110
+    title: id-1-0184
+    summary: CA, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: CA
+      people: '1'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-df0ff7d394
+    title: id-1-0185
+    summary: OH, 4 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: OH
+      people: '4'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-0c0c0e9399
+    title: id-1-0186
+    summary: ID, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: ID
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-17911bae6c
+    title: id-1-0187
+    summary: MO, 5 people, typical; name written two ways
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - name written two ways
+      state: MO
+      people: '5'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-96fb453a4d
+    title: id-1-0188
+    summary: AR, 2 people, typical; missing lease page
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      state: AR
+      people: '2'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-4284e3829e
+    title: id-1-0189
+    summary: WA, 5 people, typical; missing lease page
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      state: WA
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-a0e5e632f3
+    title: id-1-0190
+    summary: VA, 2 people, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: VA
+      people: '2'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-8c1404424c
+    title: id-1-0191
+    summary: NV, 2 people, typical; missing lease page
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      state: NV
+      people: '2'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-ce40754d32
+    title: id-1-0192
+    summary: IN, 2 people, typical; rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - rent disagrees with the lease
+      state: IN
+      people: '2'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-3e4cce8cdb
+    title: id-1-0193
+    summary: MD, 4 people, typical; rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - rent disagrees with the lease
+      state: MD
+      people: '4'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-4b5d157010
+    title: id-1-0194
+    summary: VA, 1 person, typical; missing pay stubs, rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      - rent disagrees with the lease
+      state: VA
+      people: '1'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-f35a6b1fa5
+    title: id-1-0195
+    summary: KS, 2 people, typical; rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - rent disagrees with the lease
+      state: KS
+      people: '2'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-999ce81138
+    title: id-1-0196
+    summary: SC, 5 people, typical; missing pay stubs, rent disagrees with the lease
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing pay stubs
+      - rent disagrees with the lease
+      state: SC
+      people: '5'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-db34490b8a
+    title: id-1-0197
+    summary: NC, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: NC
+      people: '1'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-f7e875db7b
+    title: id-1-0198
+    summary: ID, 1 person, typical
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - clean packet
+      state: ID
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-171814a2b9
+    title: id-1-0199
+    summary: SC, 1 person, typical; missing lease page
+    fields:
+      split: holdout-id
+      family: typical
+      twists: []
+      issues:
+      - missing lease page
+      state: SC
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-145a2b74d9
+    title: ood-1-0000
+    summary: GA, 3 people, rare shape; stale pay stub
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - multigenerational
+      issues:
+      - stale pay stub
+      state: GA
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-5edd337b8d
+    title: ood-1-0001
+    summary: CA, 3 people, threshold edge; name written two ways
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge snap
+      issues:
+      - name written two ways
+      state: CA
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-c4c941f28b
+    title: ood-1-0002
+    summary: AK, 5 people, held-out state
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - clean packet
+      state: AK
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-2ad887a43f
+    title: ood-1-0003
+    summary: VA, 1 person, rare shape; missing lease page, name written two ways
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - self employment
+      issues:
+      - missing lease page
+      - name written two ways
+      state: VA
+      people: '1'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-eac8701ff2
+    title: ood-1-0004
+    summary: WY, 4 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge eitc
+      issues:
+      - clean packet
+      state: WY
+      people: '4'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-3ca2101e2b
+    title: ood-1-0005
+    summary: HI, 3 people, held-out state; stale pay stub
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - stale pay stub
+      state: HI
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-0258f5c97f
+    title: ood-1-0006
+    summary: IN, 1 person, rare shape; missing lease page
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - self employment
+      - disabled member
+      issues:
+      - missing lease page
+      state: IN
+      people: '1'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-3e3c838ed4
+    title: ood-1-0007
+    summary: RI, 3 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge medicaid
+      issues:
+      - clean packet
+      state: RI
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-a1af5ad5f6
+    title: ood-1-0008
+    summary: NY, 2 people, held-out state; name written two ways
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - name written two ways
+      state: NY
+      people: '2'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-1ee7a3537e
+    title: ood-1-0009
+    summary: AZ, 4 people, rare shape; missing lease page
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - college student
+      - pregnant member
+      issues:
+      - missing lease page
+      state: AZ
+      people: '4'
+      snap: unknown
+      eitc: 'yes'
+  - id: benefits-e4e68c5c2f
+    title: ood-1-0010
+    summary: TX, 2 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge snap
+      issues:
+      - clean packet
+      state: TX
+      people: '2'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-9fad55c13f
+    title: ood-1-0011
+    summary: DC, 2 people, held-out state; stale pay stub
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - stale pay stub
+      state: DC
+      people: '2'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-34f0386cf1
+    title: ood-1-0012
+    summary: WY, 11 people, rare shape
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - college student
+      - large household
+      issues:
+      - clean packet
+      state: WY
+      people: '11'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-a8f961b328
+    title: ood-1-0013
+    summary: MN, 3 people, threshold edge; name written two ways
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge eitc
+      issues:
+      - name written two ways
+      state: MN
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-40473b89a4
+    title: ood-1-0014
+    summary: ME, 5 people, held-out state; stale pay stub
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - stale pay stub
+      state: ME
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-34e9dffd88
+    title: ood-1-0015
+    summary: CO, 2 people, rare shape
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - pregnant member
+      issues:
+      - clean packet
+      state: CO
+      people: '2'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-f8d60e19b5
+    title: ood-1-0016
+    summary: WV, 3 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge medicaid
+      issues:
+      - clean packet
+      state: WV
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-2c59ae748e
+    title: ood-1-0017
+    summary: MS, 2 people, held-out state; missing pay stubs
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - missing pay stubs
+      state: MS
+      people: '2'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-88f937faf8
+    title: ood-1-0018
+    summary: KS, 8 people, rare shape; rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - large household
+      - mixed citizenship
+      issues:
+      - rent disagrees with the lease
+      state: KS
+      people: '8'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-78b58b32a0
+    title: ood-1-0019
+    summary: KS, 4 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge snap
+      issues:
+      - clean packet
+      state: KS
+      people: '4'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-8927703e34
+    title: ood-1-0020
+    summary: ND, 4 people, held-out state; missing childcare receipt
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - missing childcare receipt
+      state: ND
+      people: '4'
+      snap: unknown
+      eitc: 'no'
+  - id: benefits-264d788477
+    title: ood-1-0021
+    summary: PA, 2 people, rare shape
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - multigenerational
+      issues:
+      - clean packet
+      state: PA
+      people: '2'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-350ff235b9
+    title: ood-1-0022
+    summary: RI, 2 people, threshold edge; rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge eitc
+      issues:
+      - rent disagrees with the lease
+      state: RI
+      people: '2'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-456b7b371e
+    title: ood-1-0023
+    summary: NM, 5 people, held-out state; name written two ways
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - name written two ways
+      state: NM
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-1e1daed3c0
+    title: ood-1-0024
+    summary: NC, 3 people, rare shape; missing pay stubs, rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - self employment
+      issues:
+      - missing pay stubs
+      - rent disagrees with the lease
+      state: NC
+      people: '3'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-93d47ab9bb
+    title: ood-1-0025
+    summary: SC, 5 people, threshold edge; partner moved out
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge medicaid
+      issues:
+      - partner moved out
+      state: SC
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-9dc6994e41
+    title: ood-1-0026
+    summary: OR, 1 person, held-out state
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - clean packet
+      state: OR
+      people: '1'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-9a8b0d3b62
+    title: ood-1-0027
+    summary: IN, 2 people, rare shape; missing lease page, name written two ways
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - disabled member
+      issues:
+      - missing lease page
+      - name written two ways
+      state: IN
+      people: '2'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-8ef6b8b572
+    title: ood-1-0028
+    summary: UT, 3 people, threshold edge; name written two ways
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge snap
+      issues:
+      - name written two ways
+      state: UT
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-36a2a95922
+    title: ood-1-0029
+    summary: VT, 5 people, held-out state; missing lease page
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - missing lease page
+      state: VT
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-26096bed09
+    title: ood-1-0030
+    summary: OK, 7 people, rare shape
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - multigenerational
+      - college student
+      issues:
+      - clean packet
+      state: OK
+      people: '7'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-a322195e15
+    title: ood-1-0031
+    summary: GA, 2 people, threshold edge; rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge eitc
+      issues:
+      - rent disagrees with the lease
+      state: GA
+      people: '2'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-2e8c01c189
+    title: ood-1-0032
+    summary: AK, 5 people, held-out state
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - clean packet
+      state: AK
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-a9ce7ac318
+    title: ood-1-0033
+    summary: AR, 8 people, rare shape; name written two ways
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - large household
+      issues:
+      - name written two ways
+      state: AR
+      people: '8'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-b99d9c4d11
+    title: ood-1-0034
+    summary: VA, 5 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge medicaid
+      issues:
+      - clean packet
+      state: VA
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-c42a4566f7
+    title: ood-1-0035
+    summary: HI, 5 people, held-out state
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - clean packet
+      state: HI
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-f356f47745
+    title: ood-1-0036
+    summary: NH, 5 people, rare shape; stale pay stub
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - pregnant member
+      issues:
+      - stale pay stub
+      state: NH
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-9f84acf65c
+    title: ood-1-0037
+    summary: SD, 4 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge snap
+      issues:
+      - clean packet
+      state: SD
+      people: '4'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-10bc03ac18
+    title: ood-1-0038
+    summary: NY, 1 person, held-out state; rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - rent disagrees with the lease
+      state: NY
+      people: '1'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-06a1adc55a
+    title: ood-1-0039
+    summary: OK, 3 people, rare shape
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - mixed citizenship
+      issues:
+      - clean packet
+      state: OK
+      people: '3'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-aafd28a625
+    title: ood-1-0040
+    summary: RI, 2 people, threshold edge; partner moved out
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge eitc
+      issues:
+      - partner moved out
+      state: RI
+      people: '2'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-ce8b5e8130
+    title: ood-1-0041
+    summary: DC, 2 people, held-out state; name written two ways
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - name written two ways
+      state: DC
+      people: '2'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-66627cf81a
+    title: ood-1-0042
+    summary: NJ, 3 people, rare shape; missing pay stubs, name written two ways
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - multigenerational
+      issues:
+      - missing pay stubs
+      - name written two ways
+      state: NJ
+      people: '3'
+      snap: unknown
+      eitc: 'no'
+  - id: benefits-6717a17208
+    title: ood-1-0043
+    summary: IA, 3 people, threshold edge; stale pay stub
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge medicaid
+      issues:
+      - stale pay stub
+      state: IA
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-8fd5b2979b
+    title: ood-1-0044
+    summary: ME, 1 person, held-out state; missing pay stubs, rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - missing pay stubs
+      - rent disagrees with the lease
+      state: ME
+      people: '1'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-0288f5f359
+    title: ood-1-0045
+    summary: KY, 3 people, rare shape
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - self employment
+      issues:
+      - clean packet
+      state: KY
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-14ca604941
+    title: ood-1-0046
+    summary: KS, 4 people, threshold edge; rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge snap
+      issues:
+      - rent disagrees with the lease
+      state: KS
+      people: '4'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-4a47e3cf58
+    title: ood-1-0047
+    summary: MS, 5 people, held-out state; name written two ways
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - name written two ways
+      state: MS
+      people: '5'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-c2765b01ad
+    title: ood-1-0048
+    summary: MA, 2 people, rare shape; rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - disabled member
+      issues:
+      - rent disagrees with the lease
+      state: MA
+      people: '2'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-ccc08942c0
+    title: ood-1-0049
+    summary: MN, 5 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge eitc
+      issues:
+      - clean packet
+      state: MN
+      people: '5'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-1e2285431b
+    title: ood-1-0050
+    summary: ND, 1 person, held-out state; name written two ways
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - name written two ways
+      state: ND
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-3468ada860
+    title: ood-1-0051
+    summary: KY, 5 people, rare shape; stale pay stub
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - college student
+      issues:
+      - stale pay stub
+      state: KY
+      people: '5'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-ade8a9219f
+    title: ood-1-0052
+    summary: NE, 3 people, threshold edge; stale pay stub
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge medicaid
+      issues:
+      - stale pay stub
+      state: NE
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-229faa0426
+    title: ood-1-0053
+    summary: NM, 5 people, held-out state
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - clean packet
+      state: NM
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-c0b764ec16
+    title: ood-1-0054
+    summary: FL, 8 people, rare shape; stale pay stub
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - large household
+      issues:
+      - stale pay stub
+      state: FL
+      people: '8'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-e363e473f0
+    title: ood-1-0055
+    summary: SC, 4 people, threshold edge; name written two ways
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge snap
+      issues:
+      - name written two ways
+      state: SC
+      people: '4'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-2d0c699ae4
+    title: ood-1-0056
+    summary: OR, 1 person, held-out state; missing pay stubs, rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - missing pay stubs
+      - rent disagrees with the lease
+      state: OR
+      people: '1'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-46baa690bd
+    title: ood-1-0057
+    summary: RI, 2 people, rare shape
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - pregnant member
+      issues:
+      - clean packet
+      state: RI
+      people: '2'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-f7dbbaa5ce
+    title: ood-1-0058
+    summary: AR, 5 people, threshold edge; name written two ways
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge eitc
+      issues:
+      - name written two ways
+      state: AR
+      people: '5'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-3f3d457870
+    title: ood-1-0059
+    summary: VT, 1 person, held-out state; missing pay stubs, rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - missing pay stubs
+      - rent disagrees with the lease
+      state: VT
+      people: '1'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-2c25e618d0
+    title: ood-1-0060
+    summary: WI, 5 people, rare shape; missing lease page
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - pregnant member
+      - mixed citizenship
+      issues:
+      - missing lease page
+      state: WI
+      people: '5'
+      snap: unknown
+      eitc: 'no'
+  - id: benefits-c9237050e0
+    title: ood-1-0061
+    summary: TX, 5 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge medicaid
+      issues:
+      - clean packet
+      state: TX
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-5806f5cac8
+    title: ood-1-0062
+    summary: AK, 4 people, held-out state; rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - rent disagrees with the lease
+      state: AK
+      people: '4'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-315004bef3
+    title: ood-1-0063
+    summary: TX, 6 people, rare shape; stale pay stub
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - multigenerational
+      - college student
+      issues:
+      - stale pay stub
+      state: TX
+      people: '6'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-d32f61244e
+    title: ood-1-0064
+    summary: IN, 5 people, threshold edge; stale pay stub
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge snap
+      issues:
+      - stale pay stub
+      state: IN
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-c0caafebe4
+    title: ood-1-0065
+    summary: HI, 1 person, held-out state
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - clean packet
+      state: HI
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-e11afe5fc7
+    title: ood-1-0066
+    summary: MT, 11 people, rare shape; name written two ways
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - self employment
+      - large household
+      issues:
+      - name written two ways
+      state: MT
+      people: '11'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-c2db576fbb
+    title: ood-1-0067
+    summary: SC, 4 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge eitc
+      issues:
+      - clean packet
+      state: SC
+      people: '4'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-16fa43ca1f
+    title: ood-1-0068
+    summary: NY, 5 people, held-out state; missing lease page
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - missing lease page
+      state: NY
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-29b9eba138
+    title: ood-1-0069
+    summary: FL, 2 people, rare shape; stale pay stub
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - disabled member
+      issues:
+      - stale pay stub
+      state: FL
+      people: '2'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-6672c79f00
+    title: ood-1-0070
+    summary: SC, 3 people, threshold edge; name written two ways
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge medicaid
+      issues:
+      - name written two ways
+      state: SC
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-a3e83f1186
+    title: ood-1-0071
+    summary: DC, 2 people, held-out state; missing pay stubs, stale pay stub
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - missing pay stubs
+      - stale pay stub
+      state: DC
+      people: '2'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-5d7b65a4a5
+    title: ood-1-0072
+    summary: NV, 6 people, rare shape; missing lease page
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - college student
+      issues:
+      - missing lease page
+      state: NV
+      people: '6'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-84529df6f0
+    title: ood-1-0073
+    summary: MO, 4 people, threshold edge; rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge snap
+      issues:
+      - rent disagrees with the lease
+      state: MO
+      people: '4'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-8f30217545
+    title: ood-1-0074
+    summary: ME, 4 people, held-out state
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - clean packet
+      state: ME
+      people: '4'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-5413f3bb1d
+    title: ood-1-0075
+    summary: MN, 12 people, rare shape; stale pay stub
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - large household
+      issues:
+      - stale pay stub
+      state: MN
+      people: '12'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-42ffc75c6c
+    title: ood-1-0076
+    summary: OH, 3 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge eitc
+      issues:
+      - clean packet
+      state: OH
+      people: '3'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-442b760503
+    title: ood-1-0077
+    summary: MS, 3 people, held-out state
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - clean packet
+      state: MS
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-e3553088a4
+    title: ood-1-0078
+    summary: AL, 9 people, rare shape; missing pay stubs
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - large household
+      - pregnant member
+      issues:
+      - missing pay stubs
+      state: AL
+      people: '9'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-6285824546
+    title: ood-1-0079
+    summary: MT, 4 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge medicaid
+      issues:
+      - clean packet
+      state: MT
+      people: '4'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-92fb21e87e
+    title: ood-1-0080
+    summary: ND, 1 person, held-out state; partner moved out
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - partner moved out
+      state: ND
+      people: '1'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-5475c62438
+    title: ood-1-0081
+    summary: MN, 5 people, rare shape; stale pay stub
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - mixed citizenship
+      issues:
+      - stale pay stub
+      state: MN
+      people: '5'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-f5b0c4a8f6
+    title: ood-1-0082
+    summary: KY, 3 people, threshold edge; name written two ways
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge snap
+      issues:
+      - name written two ways
+      state: KY
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-51398bfccc
+    title: ood-1-0083
+    summary: NM, 2 people, held-out state
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - clean packet
+      state: NM
+      people: '2'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-3ff0709198
+    title: ood-1-0084
+    summary: GA, 10 people, rare shape; missing pay stubs, rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - multigenerational
+      - large household
+      issues:
+      - missing pay stubs
+      - rent disagrees with the lease
+      state: GA
+      people: '10'
+      snap: unknown
+      eitc: 'no'
+  - id: benefits-d1600d0820
+    title: ood-1-0085
+    summary: UT, 4 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge eitc
+      issues:
+      - clean packet
+      state: UT
+      people: '4'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-18f44e8891
+    title: ood-1-0086
+    summary: OR, 1 person, held-out state; partner moved out
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - partner moved out
+      state: OR
+      people: '1'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-203134e5b7
+    title: ood-1-0087
+    summary: MD, 6 people, rare shape; missing pay stubs, name written two ways
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - multigenerational
+      - self employment
+      issues:
+      - missing pay stubs
+      - name written two ways
+      state: MD
+      people: '6'
+      snap: unknown
+      eitc: 'no'
+  - id: benefits-c4155cf3a0
+    title: ood-1-0088
+    summary: VA, 4 people, threshold edge; name written two ways
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge medicaid
+      issues:
+      - name written two ways
+      state: VA
+      people: '4'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-9b8f38242b
+    title: ood-1-0089
+    summary: VT, 5 people, held-out state
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - clean packet
+      state: VT
+      people: '5'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-546161f0cb
+    title: ood-1-0090
+    summary: OK, 3 people, rare shape; name written two ways
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - disabled member
+      issues:
+      - name written two ways
+      state: OK
+      people: '3'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-84fb6368e5
+    title: ood-1-0091
+    summary: AZ, 3 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge snap
+      issues:
+      - clean packet
+      state: AZ
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-74a948d77c
+    title: ood-1-0092
+    summary: AK, 4 people, held-out state; missing pay stubs, rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - missing pay stubs
+      - rent disagrees with the lease
+      state: AK
+      people: '4'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-4177e7d100
+    title: ood-1-0093
+    summary: CA, 5 people, rare shape; missing pay stubs
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - multigenerational
+      - college student
+      issues:
+      - missing pay stubs
+      state: CA
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-6713c035a1
+    title: ood-1-0094
+    summary: TN, 3 people, threshold edge; rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge eitc
+      issues:
+      - rent disagrees with the lease
+      state: TN
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-bde392f0e0
+    title: ood-1-0095
+    summary: HI, 3 people, held-out state
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - clean packet
+      state: HI
+      people: '3'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-cf3276b6af
+    title: ood-1-0096
+    summary: IL, 11 people, rare shape; stale pay stub
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - self employment
+      - large household
+      issues:
+      - stale pay stub
+      state: IL
+      people: '11'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-fc8480d91a
+    title: ood-1-0097
+    summary: MI, 3 people, threshold edge; rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge medicaid
+      issues:
+      - rent disagrees with the lease
+      state: MI
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-02ffd61558
+    title: ood-1-0098
+    summary: NY, 2 people, held-out state; stale pay stub
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - stale pay stub
+      state: NY
+      people: '2'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-6f644217f4
+    title: ood-1-0099
+    summary: WA, 2 people, rare shape; missing lease page, stale pay stub
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - pregnant member
+      issues:
+      - missing lease page
+      - stale pay stub
+      state: WA
+      people: '2'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-670dd4ec56
+    title: ood-1-0100
+    summary: ID, 3 people, threshold edge; name written two ways
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge snap
+      issues:
+      - name written two ways
+      state: ID
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-e54556fe5b
+    title: ood-1-0101
+    summary: DC, 2 people, held-out state; name written two ways
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - name written two ways
+      state: DC
+      people: '2'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-3390957f8a
+    title: ood-1-0102
+    summary: NC, 4 people, rare shape; missing lease page, name written two ways
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - pregnant member
+      - mixed citizenship
+      issues:
+      - missing lease page
+      - name written two ways
+      state: NC
+      people: '4'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-f1c2e19374
+    title: ood-1-0103
+    summary: WY, 3 people, threshold edge; stale pay stub
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge eitc
+      issues:
+      - stale pay stub
+      state: WY
+      people: '3'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-aef42ad792
+    title: ood-1-0104
+    summary: ME, 5 people, held-out state
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - clean packet
+      state: ME
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-781203ea0e
+    title: ood-1-0105
+    summary: CO, 7 people, rare shape; missing lease page
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - multigenerational
+      issues:
+      - missing lease page
+      state: CO
+      people: '7'
+      snap: unknown
+      eitc: 'yes'
+  - id: benefits-8b6d9b44c1
+    title: ood-1-0106
+    summary: WA, 4 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge medicaid
+      issues:
+      - clean packet
+      state: WA
+      people: '4'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-c7b51c0f79
+    title: ood-1-0107
+    summary: MS, 3 people, held-out state; missing childcare receipt, name written two ways
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - missing childcare receipt
+      - name written two ways
+      state: MS
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-66aa40a3ad
+    title: ood-1-0108
+    summary: NC, 5 people, rare shape; name written two ways
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - self employment
+      - mixed citizenship
+      issues:
+      - name written two ways
+      state: NC
+      people: '5'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-0bfa4a9c43
+    title: ood-1-0109
+    summary: CT, 4 people, threshold edge; rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge snap
+      issues:
+      - rent disagrees with the lease
+      state: CT
+      people: '4'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-50e49e99ff
+    title: ood-1-0110
+    summary: ND, 2 people, held-out state; stale pay stub
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - stale pay stub
+      state: ND
+      people: '2'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-a06b58e23f
+    title: ood-1-0111
+    summary: KS, 5 people, rare shape; missing pay stubs
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - disabled member
+      issues:
+      - missing pay stubs
+      state: KS
+      people: '5'
+      snap: 'no'
+      eitc: unknown
+  - id: benefits-b8d21d693f
+    title: ood-1-0112
+    summary: NE, 3 people, threshold edge; stale pay stub
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge eitc
+      issues:
+      - stale pay stub
+      state: NE
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-17b6c082bb
+    title: ood-1-0113
+    summary: NM, 1 person, held-out state; stale pay stub
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - stale pay stub
+      state: NM
+      people: '1'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-50a6e47681
+    title: ood-1-0114
+    summary: VA, 5 people, rare shape; missing lease page, name written two ways
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - multigenerational
+      - college student
+      issues:
+      - missing lease page
+      - name written two ways
+      state: VA
+      people: '5'
+      snap: unknown
+      eitc: 'yes'
+  - id: benefits-9d06a9aaaf
+    title: ood-1-0115
+    summary: NC, 2 people, threshold edge; stale pay stub
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge medicaid
+      issues:
+      - stale pay stub
+      state: NC
+      people: '2'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-0171c1f09f
+    title: ood-1-0116
+    summary: OR, 5 people, held-out state; missing lease page
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - missing lease page
+      state: OR
+      people: '5'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-c30747c009
+    title: ood-1-0117
+    summary: VA, 11 people, rare shape
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - large household
+      issues:
+      - clean packet
+      state: VA
+      people: '11'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-dde33ab028
+    title: ood-1-0118
+    summary: FL, 3 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge snap
+      issues:
+      - clean packet
+      state: FL
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-635e59be42
+    title: ood-1-0119
+    summary: VT, 1 person, held-out state; missing lease page, name written two ways
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - missing lease page
+      - name written two ways
+      state: VT
+      people: '1'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-4bc633eb4f
+    title: ood-1-0120
+    summary: WV, 10 people, rare shape; missing childcare receipt, name written two ways
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - large household
+      - pregnant member
+      issues:
+      - missing childcare receipt
+      - name written two ways
+      state: WV
+      people: '10'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-6f1de623b3
+    title: ood-1-0121
+    summary: ID, 4 people, threshold edge; name written two ways
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge eitc
+      issues:
+      - name written two ways
+      state: ID
+      people: '4'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-e8a2126ec8
+    title: ood-1-0122
+    summary: AK, 2 people, held-out state
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - clean packet
+      state: AK
+      people: '2'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-e498fe7f92
+    title: ood-1-0123
+    summary: MT, 5 people, rare shape; missing pay stubs
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - multigenerational
+      - mixed citizenship
+      issues:
+      - missing pay stubs
+      state: MT
+      people: '5'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-3dc4ec168d
+    title: ood-1-0124
+    summary: SC, 4 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge medicaid
+      issues:
+      - clean packet
+      state: SC
+      people: '4'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-3905b68e66
+    title: ood-1-0125
+    summary: HI, 1 person, held-out state; rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - rent disagrees with the lease
+      state: HI
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-4121da4d51
+    title: ood-1-0126
+    summary: PA, 5 people, rare shape; name written two ways
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - multigenerational
+      - disabled member
+      issues:
+      - name written two ways
+      state: PA
+      people: '5'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-45d86a5fce
+    title: ood-1-0127
+    summary: GA, 3 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge snap
+      issues:
+      - clean packet
+      state: GA
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-38a1207659
+    title: ood-1-0128
+    summary: NY, 3 people, held-out state; stale pay stub
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - stale pay stub
+      state: NY
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-600fe05148
+    title: ood-1-0129
+    summary: CT, 5 people, rare shape
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - self employment
+      issues:
+      - clean packet
+      state: CT
+      people: '5'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-f6ca7461f9
+    title: ood-1-0130
+    summary: KY, 5 people, threshold edge; name written two ways
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge eitc
+      issues:
+      - name written two ways
+      state: KY
+      people: '5'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-eaab676db7
+    title: ood-1-0131
+    summary: DC, 3 people, held-out state; partner moved out
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - partner moved out
+      state: DC
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-a007f018ff
+    title: ood-1-0132
+    summary: IL, 5 people, rare shape; missing pay stubs, name written two ways
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - multigenerational
+      - disabled member
+      issues:
+      - missing pay stubs
+      - name written two ways
+      state: IL
+      people: '5'
+      snap: unknown
+      eitc: 'yes'
+  - id: benefits-a6ea2eda53
+    title: ood-1-0133
+    summary: WV, 5 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge medicaid
+      issues:
+      - clean packet
+      state: WV
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-7061ba52f9
+    title: ood-1-0134
+    summary: ME, 4 people, held-out state; rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - rent disagrees with the lease
+      state: ME
+      people: '4'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-447d0a44d9
+    title: ood-1-0135
+    summary: RI, 11 people, rare shape
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - college student
+      - large household
+      issues:
+      - clean packet
+      state: RI
+      people: '11'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-e404dd34f7
+    title: ood-1-0136
+    summary: LA, 5 people, threshold edge; rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge snap
+      issues:
+      - rent disagrees with the lease
+      state: LA
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-b93e067124
+    title: ood-1-0137
+    summary: MS, 3 people, held-out state; missing lease page, stale pay stub
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - missing lease page
+      - stale pay stub
+      state: MS
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-3eb718e60a
+    title: ood-1-0138
+    summary: NH, 11 people, rare shape
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - large household
+      issues:
+      - clean packet
+      state: NH
+      people: '11'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-e9e9b9a1be
+    title: ood-1-0139
+    summary: UT, 3 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge eitc
+      issues:
+      - clean packet
+      state: UT
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-e0340c9102
+    title: ood-1-0140
+    summary: ND, 2 people, held-out state; partner moved out
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - partner moved out
+      state: ND
+      people: '2'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-5d9339069e
+    title: ood-1-0141
+    summary: NJ, 5 people, rare shape; missing pay stubs, rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - self employment
+      - pregnant member
+      issues:
+      - missing pay stubs
+      - rent disagrees with the lease
+      state: NJ
+      people: '5'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-b3f73ac75f
+    title: ood-1-0142
+    summary: WY, 3 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge medicaid
+      issues:
+      - clean packet
+      state: WY
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-03a1566aa0
+    title: ood-1-0143
+    summary: NM, 3 people, held-out state
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - clean packet
+      state: NM
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-f791d381a6
+    title: ood-1-0144
+    summary: ID, 5 people, rare shape
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - mixed citizenship
+      issues:
+      - clean packet
+      state: ID
+      people: '5'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-85cda03f4a
+    title: ood-1-0145
+    summary: ID, 5 people, threshold edge; stale pay stub
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge snap
+      issues:
+      - stale pay stub
+      state: ID
+      people: '5'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-384afbaeb3
+    title: ood-1-0146
+    summary: OR, 3 people, held-out state
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - clean packet
+      state: OR
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-dfedf35f35
+    title: ood-1-0147
+    summary: NH, 7 people, rare shape; name written two ways
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - multigenerational
+      - college student
+      issues:
+      - name written two ways
+      state: NH
+      people: '7'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-3e6f3d8033
+    title: ood-1-0148
+    summary: NE, 5 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge eitc
+      issues:
+      - clean packet
+      state: NE
+      people: '5'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-ab9f6ab69e
+    title: ood-1-0149
+    summary: VT, 3 people, held-out state; name written two ways
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - name written two ways
+      state: VT
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-20678aee0b
+    title: ood-1-0150
+    summary: CT, 4 people, rare shape
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - self employment
+      issues:
+      - clean packet
+      state: CT
+      people: '4'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-8e595b37a5
+    title: ood-1-0151
+    summary: NH, 4 people, threshold edge; rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge medicaid
+      issues:
+      - rent disagrees with the lease
+      state: NH
+      people: '4'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-2af0599351
+    title: ood-1-0152
+    summary: AK, 3 people, held-out state; missing pay stubs, rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - missing pay stubs
+      - rent disagrees with the lease
+      state: AK
+      people: '3'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-d08ccc9ac8
+    title: ood-1-0153
+    summary: KY, 4 people, rare shape
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - disabled member
+      issues:
+      - clean packet
+      state: KY
+      people: '4'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-229b53f968
+    title: ood-1-0154
+    summary: PA, 3 people, threshold edge; name written two ways
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge snap
+      issues:
+      - name written two ways
+      state: PA
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-fa5e8d970b
+    title: ood-1-0155
+    summary: HI, 1 person, held-out state
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - clean packet
+      state: HI
+      people: '1'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-5911167c55
+    title: ood-1-0156
+    summary: IL, 5 people, rare shape; missing pay stubs, name written two ways
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - college student
+      issues:
+      - missing pay stubs
+      - name written two ways
+      state: IL
+      people: '5'
+      snap: unknown
+      eitc: unknown
+  - id: benefits-89e8c8aded
+    title: ood-1-0157
+    summary: IN, 3 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge eitc
+      issues:
+      - clean packet
+      state: IN
+      people: '3'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-5bb131a095
+    title: ood-1-0158
+    summary: NY, 2 people, held-out state; missing pay stubs
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - missing pay stubs
+      state: NY
+      people: '2'
+      snap: unknown
+      eitc: 'yes'
+  - id: benefits-5ac1de50d9
+    title: ood-1-0159
+    summary: OK, 9 people, rare shape; missing lease page, name written two ways
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - large household
+      issues:
+      - missing lease page
+      - name written two ways
+      state: OK
+      people: '9'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-538f277276
+    title: ood-1-0160
+    summary: KS, 5 people, threshold edge; name written two ways
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge medicaid
+      issues:
+      - name written two ways
+      state: KS
+      people: '5'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-3c880000a3
+    title: ood-1-0161
+    summary: DC, 5 people, held-out state; missing childcare receipt, rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - missing childcare receipt
+      - rent disagrees with the lease
+      state: DC
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-61e6b7bc37
+    title: ood-1-0162
+    summary: AZ, 2 people, rare shape; stale pay stub
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - pregnant member
+      issues:
+      - stale pay stub
+      state: AZ
+      people: '2'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-2a46b25658
+    title: ood-1-0163
+    summary: PA, 4 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge snap
+      issues:
+      - clean packet
+      state: PA
+      people: '4'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-ee8ba35825
+    title: ood-1-0164
+    summary: ME, 1 person, held-out state; missing lease page, stale pay stub
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - missing lease page
+      - stale pay stub
+      state: ME
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-1a6a6d0a23
+    title: ood-1-0165
+    summary: OK, 4 people, rare shape
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - mixed citizenship
+      issues:
+      - clean packet
+      state: OK
+      people: '4'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-dba8e71549
+    title: ood-1-0166
+    summary: SC, 3 people, threshold edge; rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge eitc
+      issues:
+      - rent disagrees with the lease
+      state: SC
+      people: '3'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-cf38fdf612
+    title: ood-1-0167
+    summary: MS, 1 person, held-out state
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - clean packet
+      state: MS
+      people: '1'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-fe3feafe15
+    title: ood-1-0168
+    summary: OH, 6 people, rare shape; name written two ways
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - multigenerational
+      issues:
+      - name written two ways
+      state: OH
+      people: '6'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-25ecff819e
+    title: ood-1-0169
+    summary: IN, 4 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge medicaid
+      issues:
+      - clean packet
+      state: IN
+      people: '4'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-bd443d0be5
+    title: ood-1-0170
+    summary: ND, 5 people, held-out state; missing lease page
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - missing lease page
+      state: ND
+      people: '5'
+      snap: unknown
+      eitc: 'no'
+  - id: benefits-c5efc86f01
+    title: ood-1-0171
+    summary: VA, 3 people, rare shape; rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - self employment
+      issues:
+      - rent disagrees with the lease
+      state: VA
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-76c95563c5
+    title: ood-1-0172
+    summary: AL, 5 people, threshold edge; stale pay stub
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge snap
+      issues:
+      - stale pay stub
+      state: AL
+      people: '5'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-0b31b513c5
+    title: ood-1-0173
+    summary: NM, 1 person, held-out state; missing lease page, name written two ways
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - missing lease page
+      - name written two ways
+      state: NM
+      people: '1'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-20b512f86a
+    title: ood-1-0174
+    summary: AR, 3 people, rare shape; missing lease page, name written two ways
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - disabled member
+      issues:
+      - missing lease page
+      - name written two ways
+      state: AR
+      people: '3'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-97cbb39599
+    title: ood-1-0175
+    summary: NV, 3 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge eitc
+      issues:
+      - clean packet
+      state: NV
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-210e9d84a2
+    title: ood-1-0176
+    summary: OR, 5 people, held-out state
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - clean packet
+      state: OR
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-752ab87ed2
+    title: ood-1-0177
+    summary: MI, 5 people, rare shape; stale pay stub
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - college student
+      issues:
+      - stale pay stub
+      state: MI
+      people: '5'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-090bf070b6
+    title: ood-1-0178
+    summary: NV, 3 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge medicaid
+      issues:
+      - clean packet
+      state: NV
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-91a814aa97
+    title: ood-1-0179
+    summary: VT, 1 person, held-out state
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - clean packet
+      state: VT
+      people: '1'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-28bc8e59b5
+    title: ood-1-0180
+    summary: DE, 8 people, rare shape; rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - large household
+      issues:
+      - rent disagrees with the lease
+      state: DE
+      people: '8'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-39a5da9b3c
+    title: ood-1-0181
+    summary: IA, 5 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge snap
+      issues:
+      - clean packet
+      state: IA
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-06aae42423
+    title: ood-1-0182
+    summary: AK, 5 people, held-out state; missing lease page
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - missing lease page
+      state: AK
+      people: '5'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-34cf50b9d9
+    title: ood-1-0183
+    summary: WV, 3 people, rare shape
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - disabled member
+      - pregnant member
+      issues:
+      - clean packet
+      state: WV
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-6f3ecf4207
+    title: ood-1-0184
+    summary: OK, 2 people, threshold edge; rent disagrees with the lease
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge eitc
+      issues:
+      - rent disagrees with the lease
+      state: OK
+      people: '2'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-7476c82ca0
+    title: ood-1-0185
+    summary: HI, 4 people, held-out state
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - clean packet
+      state: HI
+      people: '4'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-a303c72c8a
+    title: ood-1-0186
+    summary: OK, 5 people, rare shape; missing lease page
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - disabled member
+      - mixed citizenship
+      issues:
+      - missing lease page
+      state: OK
+      people: '5'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-be19ba51d0
+    title: ood-1-0187
+    summary: SC, 2 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge medicaid
+      issues:
+      - clean packet
+      state: SC
+      people: '2'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-1b7af3630f
+    title: ood-1-0188
+    summary: NY, 4 people, held-out state; name written two ways
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - name written two ways
+      state: NY
+      people: '4'
+      snap: 'no'
+      eitc: 'no'
+  - id: benefits-1fc8fa5bb4
+    title: ood-1-0189
+    summary: OH, 2 people, rare shape
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - multigenerational
+      - self employment
+      issues:
+      - clean packet
+      state: OH
+      people: '2'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-9845c31d12
+    title: ood-1-0190
+    summary: UT, 5 people, threshold edge; stale pay stub
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge snap
+      issues:
+      - stale pay stub
+      state: UT
+      people: '5'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-2c6fb8a1e0
+    title: ood-1-0191
+    summary: DC, 1 person, held-out state; stale pay stub
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - stale pay stub
+      state: DC
+      people: '1'
+      snap: 'yes'
+      eitc: 'no'
+  - id: benefits-f7e339988e
+    title: ood-1-0192
+    summary: WY, 3 people, rare shape
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - self employment
+      - pregnant member
+      issues:
+      - clean packet
+      state: WY
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-8418208570
+    title: ood-1-0193
+    summary: IL, 3 people, threshold edge
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge eitc
+      issues:
+      - clean packet
+      state: IL
+      people: '3'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-19b0037273
+    title: ood-1-0194
+    summary: ME, 5 people, held-out state
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - clean packet
+      state: ME
+      people: '5'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-253cea0b70
+    title: ood-1-0195
+    summary: RI, 6 people, rare shape; missing lease page, name written two ways
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - multigenerational
+      - disabled member
+      issues:
+      - missing lease page
+      - name written two ways
+      state: RI
+      people: '6'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-796634776b
+    title: ood-1-0196
+    summary: FL, 3 people, threshold edge; stale pay stub
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge medicaid
+      issues:
+      - stale pay stub
+      state: FL
+      people: '3'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-51ad4f6775
+    title: ood-1-0197
+    summary: MS, 2 people, held-out state; missing lease page
+    fields:
+      split: holdout-ood
+      family: held-out state
+      twists: []
+      issues:
+      - missing lease page
+      state: MS
+      people: '2'
+      snap: 'yes'
+      eitc: 'yes'
+  - id: benefits-7db8c33e74
+    title: ood-1-0198
+    summary: MD, 4 people, rare shape; missing childcare receipt, stale pay stub
+    fields:
+      split: holdout-ood
+      family: rare shape
+      twists:
+      - disabled member
+      - college student
+      issues:
+      - missing childcare receipt
+      - stale pay stub
+      state: MD
+      people: '4'
+      snap: 'no'
+      eitc: 'yes'
+  - id: benefits-263a8a3675
+    title: ood-1-0199
+    summary: WY, 2 people, threshold edge; partner moved out
+    fields:
+      split: holdout-ood
+      family: threshold edge
+      twists:
+      - edge snap
+      issues:
+      - partner moved out
+      state: WY
+      people: '2'
+      snap: 'no'
+      eitc: 'yes'
+runs:
+- id: 20261030-2220-local-qwen3-4b-instruct-docs-n20
+  name: qwen3-4b-instruct
+  model: local/qwen3-4b-instruct
+  harness: one reply, documents as text
+  date: '2026-10-30'
+  note: 'smoke test: 40 tasks'
+  settings:
+    max_tokens: 6000
+    parameters: 4B
+    weights: unsloth/Qwen3-4B-Instruct-2507-GGUF
+    prompt_version: 1
+  links:
+  - label: Results in ttune
+    url: https://github.com/LeonLiu368/ttune/tree/main/evals/results/20261030-2220-local-qwen3-4b-instruct-docs-n20
+- id: 20261031-0030-local-qwen3-4b-instruct-docs
+  name: qwen3-4b-instruct
+  model: local/qwen3-4b-instruct
+  harness: one reply, documents as text
+  date: '2026-10-31'
+  settings:
+    max_tokens: 6000
+    parameters: 4B
+    weights: unsloth/Qwen3-4B-Instruct-2507-GGUF
+    prompt_version: 1
+  links:
+  - label: Results in ttune
+    url: https://github.com/LeonLiu368/ttune/tree/main/evals/results/20261031-0030-local-qwen3-4b-instruct-docs

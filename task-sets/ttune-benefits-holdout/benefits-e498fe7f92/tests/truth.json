@@ -1,0 +1,47 @@
+{
+ "missing_information": [
+  {
+   "document": "social_security_letter",
+   "member": "Diego"
+  }
+ ],
+ "names": {
+  "p1": "Grace",
+  "p2": "Isabel",
+  "p3": "Fatima",
+  "p4": "Diego",
+  "p5": "Wei"
+ },
+ "truth": {
+  "chip": {
+   "eligible_members": [
+    "p3"
+   ],
+   "unknown_members": []
+  },
+  "eitc": {
+   "annual_amount": 0.0,
+   "eligible": false
+  },
+  "medicaid": {
+   "eligible_members": [
+    "p5"
+   ],
+   "unknown_members": [
+    "p4"
+   ]
+  },
+  "missing_information": [
+   "Social Security benefit letter for Diego Ramirez"
+  ],
+  "snap": {
+   "eligible": false,
+   "monthly_benefit": 0.0
+  },
+  "wic": {
+   "eligible_members": [],
+   "monthly_value": 0.0,
+   "unknown_members": []
+  }
+ }
+}

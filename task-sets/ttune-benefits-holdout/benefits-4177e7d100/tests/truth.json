@@ -1,0 +1,48 @@
+{
+ "missing_information": [
+  {
+   "document": "pay_stubs",
+   "member": "Victor"
+  }
+ ],
+ "names": {
+  "p1": "Omar",
+  "p2": "Ahmed",
+  "p3": "Jasmine",
+  "p4": "Esperanza",
+  "p5": "Victor"
+ },
+ "truth": {
+  "chip": {
+   "eligible_members": [],
+   "unknown_members": []
+  },
+  "eitc": {
+   "annual_amount": 7316.0,
+   "eligible": true
+  },
+  "medicaid": {
+   "eligible_members": [
+    "p4"
+   ],
+   "unknown_members": [
+    "p1",
+    "p2",
+    "p3",
+    "p5"
+   ]
+  },
+  "missing_information": [
+   "Pay stubs for Victor Singh"
+  ],
+  "snap": {
+   "eligible": true,
+   "monthly_benefit": 338.0
+  },
+  "wic": {
+   "eligible_members": [],
+   "monthly_value": 0.0,
+   "unknown_members": []
+  }
+ }
+}

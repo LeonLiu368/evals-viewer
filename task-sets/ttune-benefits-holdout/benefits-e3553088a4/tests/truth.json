@@ -1,0 +1,66 @@
+{
+ "missing_information": [
+  {
+   "document": "pay_stubs",
+   "member": "Hoa"
+  }
+ ],
+ "names": {
+  "p1": "Ana",
+  "p2": "Hoa",
+  "p3": "Lucia",
+  "p4": "Tomas",
+  "p5": "Amara",
+  "p6": "Wei",
+  "p7": "Linh",
+  "p8": "Mateo",
+  "p9": "James"
+ },
+ "truth": {
+  "chip": {
+   "eligible_members": [],
+   "unknown_members": [
+    "p1",
+    "p3",
+    "p4",
+    "p5",
+    "p6",
+    "p7",
+    "p8",
+    "p9"
+   ]
+  },
+  "eitc": {
+   "annual_amount": null,
+   "eligible": "unknown"
+  },
+  "medicaid": {
+   "eligible_members": [],
+   "unknown_members": [
+    "p1",
+    "p3",
+    "p4",
+    "p5",
+    "p6",
+    "p7",
+    "p8",
+    "p9"
+   ]
+  },
+  "missing_information": [
+   "Pay stubs for Hoa Williams"
+  ],
+  "snap": {
+   "eligible": "unknown",
+   "monthly_benefit": null
+  },
+  "wic": {
+   "eligible_members": [],
+   "monthly_value": null,
+   "unknown_members": [
+    "p1",
+    "p9"
+   ]
+  }
+ }
+}
