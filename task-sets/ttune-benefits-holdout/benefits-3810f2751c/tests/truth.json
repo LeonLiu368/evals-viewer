@@ -1,0 +1,37 @@
+{
+ "missing_information": [
+  {
+   "document": "pay_stubs",
+   "member": "Miguel"
+  }
+ ],
+ "names": {
+  "p1": "Miguel"
+ },
+ "truth": {
+  "chip": {
+   "eligible_members": [],
+   "unknown_members": []
+  },
+  "eitc": {
+   "annual_amount": 0.0,
+   "eligible": false
+  },
+  "medicaid": {
+   "eligible_members": [],
+   "unknown_members": []
+  },
+  "missing_information": [
+   "Pay stubs for Miguel Hernandez"
+  ],
+  "snap": {
+   "eligible": "unknown",
+   "monthly_benefit": null
+  },
+  "wic": {
+   "eligible_members": [],
+   "monthly_value": 0.0,
+   "unknown_members": []
+  }
+ }
+}

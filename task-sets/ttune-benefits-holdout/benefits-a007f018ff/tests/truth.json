@@ -1,0 +1,47 @@
+{
+ "missing_information": [
+  {
+   "document": "social_security_letter",
+   "member": "Grace"
+  }
+ ],
+ "names": {
+  "p1": "Naomi",
+  "p2": "Jordan",
+  "p3": "Wei",
+  "p4": "Abigail",
+  "p5": "Grace"
+ },
+ "truth": {
+  "chip": {
+   "eligible_members": [],
+   "unknown_members": []
+  },
+  "eitc": {
+   "annual_amount": 5690.59,
+   "eligible": true
+  },
+  "medicaid": {
+   "eligible_members": [
+    "p1",
+    "p2",
+    "p3"
+   ],
+   "unknown_members": [
+    "p5"
+   ]
+  },
+  "missing_information": [
+   "Social Security benefit letter for Grace Rivera"
+  ],
+  "snap": {
+   "eligible": "unknown",
+   "monthly_benefit": null
+  },
+  "wic": {
+   "eligible_members": [],
+   "monthly_value": 0.0,
+   "unknown_members": []
+  }
+ }
+}

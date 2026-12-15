@@ -1,0 +1,62 @@
+{
+ "missing_information": [
+  {
+   "document": "social_security_letter",
+   "member": "Emily"
+  }
+ ],
+ "names": {
+  "p1": "Fatima",
+  "p10": "Emily",
+  "p2": "Marcus",
+  "p3": "Imani",
+  "p4": "Ahmed",
+  "p5": "Kiara",
+  "p6": "Aisha",
+  "p7": "Lena",
+  "p8": "Esperanza",
+  "p9": "Andre"
+ },
+ "truth": {
+  "chip": {
+   "eligible_members": [
+    "p3",
+    "p4",
+    "p5"
+   ],
+   "unknown_members": []
+  },
+  "eitc": {
+   "annual_amount": 0.0,
+   "eligible": false
+  },
+  "medicaid": {
+   "eligible_members": [
+    "p6",
+    "p7",
+    "p8",
+    "p9"
+   ],
+   "unknown_members": [
+    "p10"
+   ]
+  },
+  "missing_information": [
+   "Social Security benefit letter for Emily Moore"
+  ],
+  "snap": {
+   "eligible": "unknown",
+   "monthly_benefit": null
+  },
+  "wic": {
+   "eligible_members": [
+    "p6",
+    "p7",
+    "p8",
+    "p9"
+   ],
+   "monthly_value": 367.26,
+   "unknown_members": []
+  }
+ }
+}

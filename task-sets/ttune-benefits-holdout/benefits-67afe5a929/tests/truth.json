@@ -1,0 +1,42 @@
+{
+ "missing_information": [
+  {
+   "document": "child_support_history",
+   "member": "Tariq"
+  }
+ ],
+ "names": {
+  "p1": "Tariq",
+  "p2": "Naomi",
+  "p3": "Jamal"
+ },
+ "truth": {
+  "chip": {
+   "eligible_members": [],
+   "unknown_members": []
+  },
+  "eitc": {
+   "annual_amount": 0.0,
+   "eligible": false
+  },
+  "medicaid": {
+   "eligible_members": [
+    "p2",
+    "p3"
+   ],
+   "unknown_members": []
+  },
+  "missing_information": [
+   "Child support payment history for Tariq Martinez"
+  ],
+  "snap": {
+   "eligible": false,
+   "monthly_benefit": 0.0
+  },
+  "wic": {
+   "eligible_members": [],
+   "monthly_value": 0.0,
+   "unknown_members": []
+  }
+ }
+}

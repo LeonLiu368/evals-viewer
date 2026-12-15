@@ -1,0 +1,55 @@
+{
+ "missing_information": [
+  {
+   "document": "pay_stubs",
+   "member": "Noah"
+  }
+ ],
+ "names": {
+  "p1": "Noah",
+  "p2": "Ahmed",
+  "p3": "Andre",
+  "p4": "Mohammed",
+  "p5": "Tyrone"
+ },
+ "truth": {
+  "chip": {
+   "eligible_members": [],
+   "unknown_members": [
+    "p3",
+    "p4",
+    "p5"
+   ]
+  },
+  "eitc": {
+   "annual_amount": null,
+   "eligible": "unknown"
+  },
+  "medicaid": {
+   "eligible_members": [],
+   "unknown_members": [
+    "p1",
+    "p2",
+    "p3",
+    "p4",
+    "p5"
+   ]
+  },
+  "missing_information": [
+   "Pay stubs for Noah Abdi"
+  ],
+  "snap": {
+   "eligible": "unknown",
+   "monthly_benefit": null
+  },
+  "wic": {
+   "eligible_members": [],
+   "monthly_value": null,
+   "unknown_members": [
+    "p3",
+    "p4",
+    "p5"
+   ]
+  }
+ }
+}

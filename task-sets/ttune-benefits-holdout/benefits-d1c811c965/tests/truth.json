@@ -1,0 +1,49 @@
+{
+ "missing_information": [
+  {
+   "document": "pay_stubs",
+   "member": "Carlos"
+  }
+ ],
+ "names": {
+  "p1": "Kiara",
+  "p2": "Carlos",
+  "p3": "Rosa",
+  "p4": "Keisha",
+  "p5": "Omar"
+ },
+ "truth": {
+  "chip": {
+   "eligible_members": [],
+   "unknown_members": []
+  },
+  "eitc": {
+   "annual_amount": null,
+   "eligible": "unknown"
+  },
+  "medicaid": {
+   "eligible_members": [],
+   "unknown_members": [
+    "p1",
+    "p2",
+    "p3",
+    "p4",
+    "p5"
+   ]
+  },
+  "missing_information": [
+   "Pay stubs for Carlos Adeyemi"
+  ],
+  "snap": {
+   "eligible": "unknown",
+   "monthly_benefit": null
+  },
+  "wic": {
+   "eligible_members": [],
+   "monthly_value": null,
+   "unknown_members": [
+    "p5"
+   ]
+  }
+ }
+}
