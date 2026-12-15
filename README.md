@@ -81,6 +81,8 @@ In the repo that holds your results:
 - uses: actions/deploy-pages@v4
 ```
 
+One-time setting in that repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**. With "Deploy from a branch", GitHub also publishes the repo's files on every push, and that deployment replaces the site.
+
 The site is static: everything in the bundle is published, so keep private answers or data out of it.
 
 ## Design
