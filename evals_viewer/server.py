@@ -1,7 +1,6 @@
-"""`evals-viewer serve`: the site, rebuilt whenever the bundle changes, for looking at results while they come in.
+"""`evals-viewer serve`: the site for a folder of experiments, rebuilt whenever one changes.
 
-The pages and summaries are built into a temporary folder; /bundle/ is served straight from the bundle, so large
-task files and trial details aren't copied.
+For looking at results locally, or before opening a PR. It builds into a temporary folder and serves that.
 """
 
 from __future__ import annotations
@@ -13,26 +12,26 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from evals_viewer.bundle import safe_id
-from evals_viewer.site import build
+from evals_viewer.experiment import safe_id
+from evals_viewer.site import STATIC, build
 
 mimetypes.add_type("text/markdown", ".md")
 mimetypes.add_type("application/gzip", ".gz")
 
 
-def stamp(bundle: Path) -> tuple:
-    """Changes when anything the summaries depend on changes."""
-    paths = [bundle / "bundle.json", *bundle.glob("runs/*/run.json"), *bundle.glob("runs/*/trials.jsonl"),
-             *bundle.glob("tasks/*/task.json")]
+def stamp(repo: Path, experiments_dir: Path) -> tuple:
+    """Changes when anything the site depends on changes (not task file contents: restart for those)."""
+    paths = [repo / "site.yaml", *experiments_dir.glob("*/experiment.yaml"), *experiments_dir.glob("*/runs/*/trials.jsonl")]
     return tuple(sorted((str(p), p.stat().st_mtime_ns) for p in paths if p.is_file()))
 
 
 class ViewerServer(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, address, bundle: Path):
+    def __init__(self, address, repo: Path, experiments_dir: Path | None = None):
         super().__init__(address, Handler)
-        self.bundle = bundle.resolve()
+        self.repo = repo.resolve()
+        self.experiments_dir = (experiments_dir or self.repo / "experiments").resolve()
         self.site = Path(tempfile.mkdtemp(prefix="evals-viewer-")) / "site"
         self.lock = threading.Lock()
         self._stamp, self._checked = None, 0.0
@@ -43,9 +42,9 @@ class ViewerServer(ThreadingHTTPServer):
             if not force and time.monotonic() - self._checked < 2:
                 return
             self._checked = time.monotonic()
-            current = stamp(self.bundle)
+            current = stamp(self.repo, self.experiments_dir)
             if force or current != self._stamp:
-                build(self.bundle, self.site, copy_bundle=False)
+                build(self.repo, self.site, experiments_dir=self.experiments_dir, links=False, repo_slug="")
                 self._stamp = current
 
 
@@ -64,22 +63,16 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _file(self, root: Path, rel: str) -> None:
-        parts = [p for p in rel.split("/") if p]
-        if not parts or not all(safe_id(p) for p in parts):
-            return self._send(404, b"not found", "text/plain")
-        target = (root / "/".join(parts)).resolve()
-        if not target.is_relative_to(root.resolve()) or not target.is_file():
-            return self._send(404, b"not found", "text/plain")
-        return self._send(200, target.read_bytes(), mimetypes.guess_type(target.name)[0] or "application/octet-stream")
-
     def do_GET(self):
         path = self.path.split("?", 1)[0].split("#", 1)[0]
-        if path.startswith("/bundle/"):
-            rel = path[len("/bundle/"):]
-            parts = rel.split("/")
-            allowed = parts[0] in ("tasks", "blobs") or (parts[0] == "runs" and len(parts) >= 3 and parts[2] in ("trials", "report.md"))
-            return self._file(self.server.bundle, rel) if allowed else self._send(404, b"not found", "text/plain")
-        if path.startswith("/data/"):
+        if path.startswith(("/data/", "/blobs/")):
             self.server.refresh()
-        return self._file(self.server.site, path.lstrip("/") or "index.html")
+        parts = [p for p in (path.lstrip("/") or "index.html").split("/") if p]
+        if not parts or not all(safe_id(p) for p in parts):
+            return self._send(404, b"not found", "text/plain")
+        # The page itself comes straight from the package, so edits to it show up on reload.
+        root = (STATIC if (STATIC / parts[0]).exists() else self.server.site).resolve()
+        target = (root / "/".join(parts)).resolve()
+        if not target.is_relative_to(root) or not target.is_file():
+            return self._send(404, b"not found", "text/plain")
+        return self._send(200, target.read_bytes(), mimetypes.guess_type(target.name)[0] or "application/octet-stream")

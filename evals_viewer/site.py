@@ -1,27 +1,40 @@
-"""Build the static site from a bundle: the frontend, the bundle's files, and the summaries the pages read.
+"""Build the static site from every experiment in the repo (experiments/*/experiment.yaml).
 
-    data/site.json                  title, links, facets, experiments, categories
-    data/experiments.json           every experiment, with its numbers
-    data/experiments/<exp>.json     its leaderboard and the task x run grid (every attempt)
-    data/tasks.json                 every task with its facets and its results in each run
-    data/runs.json                  every run, with its numbers
-    data/runs/<run>.json            one run: numbers, its trials, pass@k, a breakdown by each facet
-    bundle/...                      the bundle itself (task files, blobs, trial details, reports)
+    data/site.json                       title, links, the experiments, counts
+    data/experiments.json                every experiment with its numbers and the PR that added it
+    data/e/<exp>.json                    one experiment: runs ranked, the task x run grid, its task fields
+    data/e/<exp>/t/<task>.json           one task: title, fields, its files
+    data/e/<exp>/r/<run>.json            one run: numbers, pass@k, results by each field, its trials
+    data/e/<exp>/r/<run>/trials/*.gz     each trial in full (copied as is)
+    data/e/<exp>/r/<run>/report.md       the run's notes, if any
+    data/tasks.json, data/runs.json      every task and every run, across experiments
+    blobs/<sha256>.<ext>                 task file contents, stored once however many tasks share them
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 import shutil
 import statistics
+import subprocess
+import urllib.request
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from math import comb
 from pathlib import Path
 
-from evals_viewer.bundle import CATEGORIES, STATUSES, load
+import yaml
+
+from evals_viewer.experiment import STATUSES, TYPES, find, load
 
 STATIC = Path(__file__).resolve().parent / "static"
+MAX_FILE = 5_000_000
+SKIP_PARTS = {"__pycache__", ".git", ".DS_Store", "node_modules", ".venv"}
+# How a Harbor task's files are grouped in the file list (a prefix match; an experiment can add its own).
+HARBOR_GROUPS = [("instruction.md", "Prompt"), ("solution/", "Reference solution"), ("tests/", "Verification"),
+                 ("environment/", "Environment"), ("task.toml", "Task metadata"), ("README.md", "Task metadata")]
 
 
 def _write(path: Path, payload) -> None:
@@ -47,14 +60,10 @@ def pass_at_k(trials: list[dict]) -> dict[str, float]:
             by_task[t["task"]].append(t["status"] == "pass")
     if not by_task:
         return {}
-    k_max = min(len(v) for v in by_task.values())
     out = {}
-    for k in range(1, k_max + 1):
-        values = []
-        for attempts in by_task.values():
-            n, c = len(attempts), sum(attempts)
-            values.append(1.0 if n - c < k else 1 - comb(n - c, k) / comb(n, k))
-        out[str(k)] = round(sum(values) / len(values), 4)
+    for k in range(1, min(len(v) for v in by_task.values()) + 1):
+        vals = [1.0 if n - c < k else 1 - comb(n - c, k) / comb(n, k) for n, c in ((len(a), sum(a)) for a in by_task.values())]
+        out[str(k)] = round(sum(vals) / len(vals), 4)
     return out
 
 
@@ -64,131 +73,206 @@ def stats(trials: list[dict]) -> dict:
     dims = sorted({k for t in scored for k in (t.get("scores") or {})})
     per_task = Counter(t["task"] for t in trials)
     return {
-        "trials": len(trials), "finished": len(trials) - counts["skipped"],
-        "tasks": len(per_task), "attempts": max(per_task.values(), default=0),
-        "counts": {s: counts[s] for s in STATUSES},
+        "trials": len(trials), "finished": len(trials) - counts["skipped"], "tasks": len(per_task),
+        "attempts": max(per_task.values(), default=0), "counts": {s: counts[s] for s in STATUSES},
         "reward": _mean([t.get("reward") for t in scored]),
         "pass_rate": round(counts["pass"] / len(scored), 4) if scored else None,
         "scores": {d: _mean([(t.get("scores") or {}).get(d) for t in scored]) for d in dims},
-        "median_turns": _median([t.get("turns") for t in scored]),
-        "median_seconds": _median([t.get("seconds") for t in scored]),
+        "median_turns": _median([t.get("turns") for t in scored]), "median_seconds": _median([t.get("seconds") for t in scored]),
         "tokens": sum(((t.get("tokens") or {}).get("input") or 0) + ((t.get("tokens") or {}).get("output") or 0) for t in trials),
         "pass_at_k": pass_at_k(trials),
     }
 
 
-def run_summary(run: dict) -> dict:
-    keys = ("id", "experiment", "label", "model", "agent", "created", "note", "settings", "cost_usd", "links", "report")
-    return {**{k: run.get(k) for k in keys}, **stats(run["trials"])}
+def _values(task: dict, key: str) -> list[str]:
+    v = (task.get("fields") or {}).get(key)
+    return [] if v is None else [str(x) for x in v] if isinstance(v, list) else [str(v)]
 
 
-def _facet_values(task: dict, key: str) -> list:
-    value = (task.get("facets") or {}).get(key)
-    if value is None:
-        return []
-    return [str(v) for v in value] if isinstance(value, list) else [str(value)]
-
-
-def breakdown(run: dict, tasks: dict, facets: list[dict]) -> list[dict]:
-    """For each facet: mean reward and status counts per value, over the run's trials."""
+def by_field(run: dict, tasks: dict, fields: list[dict]) -> list[dict]:
     out = []
-    for facet in facets:
+    for f in fields:
         groups = defaultdict(list)
         for t in run["trials"]:
-            for value in _facet_values(tasks.get(t["task"], {}), facet["key"]):
-                groups[value].append(t)
+            for v in _values(tasks.get(t["task"], {}), f["key"]):
+                groups[v].append(t)
         if groups:
-            rows = [{"value": v, **{k: s[k] for k in ("trials", "reward", "pass_rate", "counts")}}
-                    for v, s in ((v, stats(ts)) for v, ts in groups.items())]
-            out.append({"key": facet["key"], "label": facet.get("label", facet["key"]),
-                        "rows": sorted(rows, key=lambda r: (-r["trials"], r["value"]))})
+            rows = [{"value": v, **{k: st[k] for k in ("trials", "reward", "pass_rate", "counts")}} for v, st in ((v, stats(ts)) for v, ts in groups.items())]
+            out.append({"key": f["key"], "name": f.get("name", f["key"]), "rows": sorted(rows, key=lambda r: (-r["trials"], r["value"]))})
     return out
 
 
-def _cell(t: dict) -> dict:
-    return {k: t[k] for k in ("id", "status", "reward", "note", "error") if t.get(k) is not None}
+# --- task files ---------------------------------------------------------------------------------------
+
+def file_kind(path: str) -> str:
+    p = path.lower()
+    return ("pdf" if p.endswith(".pdf") else "markdown" if p.endswith((".md", ".markdown"))
+            else "image" if p.endswith((".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp")) else "text")
 
 
-def derive(data: dict) -> dict:
-    """Everything under data/, as {relative path: payload}."""
-    meta, tasks, runs = data["meta"], data["tasks"], data["runs"]
-    facets = meta.get("facets", [])
-    experiments_meta = {e["id"]: e for e in meta.get("experiments", [])}
-    by_exp = defaultdict(list)
-    for run in runs.values():
-        by_exp[run["experiment"]].append(run)
-    for exp_id in experiments_meta:
-        by_exp.setdefault(exp_id, [])
+def group_of(path: str, groups: list[tuple[str, str]]) -> str:
+    best = None
+    for prefix, name in groups:
+        if (path == prefix or (prefix.endswith("/") and path.startswith(prefix))) and (best is None or len(prefix) > len(best[0])):
+            best = (prefix, name)
+    return best[1] if best else "Other files"
+
+
+class Blobs:
+    def __init__(self, out: Path):
+        self.dir = out / "blobs"
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self.cache: dict[tuple[str, int, int], str] = {}
+
+    def put(self, path: Path) -> str:
+        st = path.stat()
+        key = (str(path.resolve()), st.st_size, st.st_mtime_ns)
+        if key not in self.cache:
+            data = path.read_bytes()
+            ext = path.suffix.lower() if 1 < len(path.suffix) <= 9 and path.suffix[1:].isalnum() else ""
+            name = hashlib.sha256(data).hexdigest() + ext
+            if not (self.dir / name).exists():
+                (self.dir / name).write_bytes(data)
+            self.cache[key] = name
+        return self.cache[key]
+
+
+def task_files(folder: Path, groups: list[tuple[str, str]], blobs: Blobs) -> list[dict]:
+    if not folder.is_dir():
+        return []
+    files = []
+    for path in sorted(p for p in folder.rglob("*") if p.is_file()):
+        rel = path.relative_to(folder).as_posix()
+        if any(part in SKIP_PARTS for part in rel.split("/")):
+            continue
+        size = path.stat().st_size
+        entry = {"path": rel, "group": group_of(rel, groups), "kind": file_kind(rel), "size": size}
+        if size <= MAX_FILE:
+            entry["blob"] = blobs.put(path)
+        files.append(entry)
+    return files
+
+
+# --- where each experiment came from ------------------------------------------------------------------
+
+def _git(repo: Path, *args: str) -> str:
+    try:
+        return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, timeout=30).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def _pull(repo_slug: str, sha: str, token: str | None) -> dict | None:
+    req = urllib.request.Request(f"https://api.github.com/repos/{repo_slug}/commits/{sha}/pulls",
+                                 headers={"Accept": "application/vnd.github+json", **({"Authorization": f"Bearer {token}"} if token else {})})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            pulls = json.loads(resp.read())
+    except Exception:  # offline, rate-limited, not on GitHub: the site just goes without the link
+        return None
+    pulls = [p for p in pulls if isinstance(p, dict)] if isinstance(pulls, list) else []
+    pr = next((p for p in pulls if p.get("merged_at")), pulls[0] if pulls else None)
+    return {"number": pr["number"], "url": pr["html_url"], "title": pr.get("title"), "author": (pr.get("user") or {}).get("login"),
+            "merged_at": pr.get("merged_at")} if pr else None
+
+
+def provenance(repo: Path, exp_dir: Path, repo_slug: str | None, token: str | None) -> dict:
+    """The commits (and, on GitHub, the pull requests) that added the experiment and last changed it."""
+    if not exp_dir.resolve().is_relative_to(repo.resolve()) or not _git(repo, "rev-parse", "--is-inside-work-tree"):
+        return {}
+    rel = exp_dir.resolve().relative_to(repo.resolve()).as_posix()
+
+    def entry(sha: str, when: str) -> dict:
+        out = {"sha": sha, "date": when}
+        if repo_slug:
+            out["commit_url"] = f"https://github.com/{repo_slug}/commit/{sha}"
+            if pr := _pull(repo_slug, sha, token):
+                out["pr"] = pr
+        return out
+
+    added = _git(repo, "log", "--format=%H %cI", "--diff-filter=A", "--", f"{rel}/experiment.yaml").splitlines()
+    changed = _git(repo, "log", "-1", "--format=%H %cI", "--", rel).split()
     out = {}
-    summaries = {rid: run_summary(run) for rid, run in runs.items()}
-    order = lambda r: (r.get("created") or "", r["id"])  # noqa: E731
-
-    experiments = []
-    for exp_id, exp_runs in by_exp.items():
-        exp_meta = experiments_meta.get(exp_id, {"id": exp_id, "title": exp_id})
-        exp_runs = sorted(exp_runs, key=order, reverse=True)
-        all_trials = [t for r in exp_runs for t in r["trials"]]
-        created = min((r.get("created") or "" for r in exp_runs), default="") or None
-        updated = max((r.get("created") or "" for r in exp_runs), default="") or None
-        head = {"id": exp_id, "title": exp_meta.get("title") or exp_id, "description": exp_meta.get("description"),
-                "runs": [r["id"] for r in exp_runs], "created": created, "updated": updated,
-                "cost_usd": round(sum(r.get("cost_usd") or 0 for r in exp_runs), 4), **stats(all_trials),
-                "attempts": max((summaries[r["id"]]["attempts"] for r in exp_runs), default=0)}
-        experiments.append(head)
-        board = sorted((summaries[r["id"]] for r in exp_runs), key=lambda s: (s["reward"] is None, -(s["reward"] or 0)))
-        grid = defaultdict(dict)
-        for r in exp_runs:
-            for t in r["trials"]:
-                grid[t["task"]].setdefault(r["id"], []).append(_cell(t))
-        rows = [{"task": tid, "title": tasks.get(tid, {}).get("title", tid), "facets": tasks.get(tid, {}).get("facets", {}),
-                 "cells": grid[tid]} for tid in sorted(grid)]
-        out[f"experiments/{exp_id}.json"] = {**head, "leaderboard": board, "rows": rows}
-    experiments.sort(key=lambda e: e.get("updated") or "", reverse=True)
-    out["experiments.json"] = experiments
-
-    results = defaultdict(dict)
-    for run in runs.values():
-        for t in run["trials"]:
-            results[t["task"]].setdefault(run["id"], []).append([t["status"], t.get("reward"), t["id"]])
-    out["tasks.json"] = {
-        "tasks": [{"id": tid, "title": t.get("title", tid), "category": t.get("category", "harbor"),
-                   "summary": t.get("summary"), "facets": t.get("facets", {}), "results": results.get(tid, {})}
-                  for tid, t in sorted(tasks.items())],
-        "runs": {rid: {"label": s["label"], "experiment": s["experiment"], "created": s["created"]} for rid, s in summaries.items()},
-    }
-    out["runs.json"] = sorted(summaries.values(), key=order, reverse=True)
-    for rid, run in runs.items():
-        out[f"runs/{rid}.json"] = {**summaries[rid], "trial_rows": run["trials"], "breakdown": breakdown(run, tasks, facets)}
-    out["site.json"] = {"title": meta.get("title", "Evals"), "description": meta.get("description"),
-                        "links": meta.get("links", []), "facets": facets, "categories": list(CATEGORIES),
-                        "experiments": [{"id": e["id"], "title": e["title"]} for e in experiments],
-                        "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                        "counts": {"tasks": len(tasks), "runs": len(runs), "experiments": len(experiments),
-                                   "trials": sum(len(r["trials"]) for r in runs.values())}}
+    if added:
+        out["added"] = entry(*added[-1].split())
+    if len(changed) == 2 and (not added or changed[0] != added[-1].split()[0]):
+        out["changed"] = entry(*changed)
     return out
 
 
-def build(bundle_dir: Path, out: Path, *, copy_bundle: bool = True) -> dict:
-    """Write the site to `out`. With copy_bundle=False the server maps /bundle/ to the bundle itself."""
-    data = load(bundle_dir)
+# --- the build ----------------------------------------------------------------------------------------
+
+def site_config(repo: Path) -> dict:
+    path = repo / "site.yaml"
+    data = yaml.safe_load(path.read_text()) if path.is_file() else {}
+    return data if isinstance(data, dict) else {}
+
+
+def build(repo: Path, out: Path, *, repo_slug: str | None = None, token: str | None = None,
+          experiments_dir: Path | None = None, links: bool = True) -> dict:
+    """Write the site for every experiment under `experiments_dir` (default <repo>/experiments)."""
+    repo = Path(repo)
+    experiments_dir = Path(experiments_dir) if experiments_dir else repo / "experiments"
+    repo_slug = repo_slug if repo_slug is not None else os.environ.get("GITHUB_REPOSITORY")
+    token = token if token is not None else os.environ.get("GITHUB_TOKEN")
+    config = site_config(repo)
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(STATIC, out)
-    (out / ".nojekyll").write_text("")  # GitHub Pages: serve every file as it is
-    for rel, payload in derive(data).items():
-        _write(out / "data" / rel, payload)
-    if copy_bundle:
-        target = out / "bundle"
-        for name in ("tasks", "blobs"):
-            if (bundle_dir / name).is_dir():
-                shutil.copytree(bundle_dir / name, target / name)
-        for run_id in data["runs"]:
-            src = bundle_dir / "runs" / run_id
-            for name in ("trials", "report.md"):
-                if (src / name).is_dir():
-                    shutil.copytree(src / name, target / "runs" / run_id / name)
-                elif (src / name).is_file():
-                    (target / "runs" / run_id).mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(src / name, target / "runs" / run_id / name)
-    return {"tasks": len(data["tasks"]), "runs": len(data["runs"]),
-            "trials": sum(len(r["trials"]) for r in data["runs"].values()), "out": str(out)}
+    (out / ".nojekyll").write_text("")
+    blobs = Blobs(out)
+    data = out / "data"
+    exps, all_tasks, all_runs = [], [], []
+    for exp_dir in find(experiments_dir):
+        ex = load(exp_dir, repo)
+        meta, tasks, runs = ex["meta"], ex["tasks"], ex["runs"]
+        eid = meta["id"]
+        fields = (meta.get("tasks") or {}).get("fields") or []
+        groups = (HARBOR_GROUPS if meta.get("type") == "harbor" else []) + \
+            [(g["path"], g["name"]) for g in (meta.get("tasks") or {}).get("file_groups") or []]
+        origin = provenance(repo, exp_dir, repo_slug, token) if links else {}
+        summaries = []
+        for run in runs.values():
+            s = {**{k: run.get(k) for k in ("id", "name", "model", "harness", "date", "note", "cost_usd", "settings", "links")},
+                 "experiment": eid, "report": (run["dir"] / "report.md").is_file(), **stats(run["trials"])}
+            summaries.append(s)
+            _write(data / "e" / eid / "r" / f"{run['id']}.json", {**s, "trial_rows": run["trials"], "by_field": by_field(run, tasks, fields)})
+            if (run["dir"] / "trials").is_dir():
+                shutil.copytree(run["dir"] / "trials", data / "e" / eid / "r" / run["id"] / "trials")
+            if (run["dir"] / "report.md").is_file():
+                shutil.copy2(run["dir"] / "report.md", data / "e" / eid / "r" / run["id"] / "report.md")
+        summaries.sort(key=lambda s: (s["reward"] is None, -(s["reward"] or 0)))
+        all_runs += summaries
+        grid = defaultdict(dict)
+        for run in runs.values():
+            for t in run["trials"]:
+                grid[t["task"]].setdefault(run["id"], []).append({k: t[k] for k in ("id", "status", "reward", "note", "error") if t.get(k) is not None})
+        for tid, task in tasks.items():
+            _write(data / "e" / eid / "t" / f"{tid}.json", {
+                "id": tid, "experiment": eid, "type": meta.get("type"), "title": task.get("title") or tid, "summary": task.get("summary"),
+                "fields": task.get("fields") or {}, "files": task_files(task["folder"], groups, blobs)})
+            all_tasks.append({"experiment": eid, "id": tid, "title": task.get("title") or tid, "summary": task.get("summary"),
+                              "fields": task.get("fields") or {},
+                              "results": {rid: [[c["status"], c.get("reward"), c["id"]] for c in cells] for rid, cells in grid.get(tid, {}).items()}})
+        trials = [t for r in runs.values() for t in r["trials"]]
+        dates = sorted(r.get("date") or "" for r in runs.values() if r.get("date"))
+        head = {"id": eid, "type": meta.get("type"), "title": meta.get("title") or eid, "description": meta.get("description"),
+                "source": meta.get("source"), "origin": origin, "fields": fields, "runs": [s["id"] for s in summaries],
+                "first_run": dates[0] if dates else None, "last_run": dates[-1] if dates else None,
+                "task_count": len(tasks), "cost_usd": round(sum(s.get("cost_usd") or 0 for s in summaries), 4),
+                "best": summaries[0]["name"] if summaries and summaries[0]["reward"] is not None else None,
+                **stats(trials), "attempts": max((s["attempts"] for s in summaries), default=0)}
+        exps.append(head)
+        _write(data / "e" / f"{eid}.json", {**head, "leaderboard": summaries,
+                                            "rows": [{"task": tid, "title": tasks[tid].get("title") or tid, "fields": tasks[tid].get("fields") or {},
+                                                      "cells": grid.get(tid, {})} for tid in sorted(tasks)]})
+    exps.sort(key=lambda e: ((e["origin"].get("added") or {}).get("date") or e["last_run"] or "", e["id"]), reverse=True)
+    _write(data / "experiments.json", exps)
+    _write(data / "tasks.json", all_tasks)
+    _write(data / "runs.json", sorted(all_runs, key=lambda r: (r.get("date") or "", r["id"]), reverse=True))
+    _write(data / "site.json", {
+        "title": config.get("title", "Evals"), "description": config.get("description"), "links": config.get("links", []),
+        "repo": repo_slug, "types": list(TYPES), "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "experiments": [{"id": e["id"], "title": e["title"], "fields": e["fields"]} for e in exps],
+        "counts": {"experiments": len(exps), "runs": len(all_runs), "tasks": len(all_tasks), "trials": sum(e["trials"] for e in exps)}})
+    return {"experiments": len(exps), "runs": len(all_runs), "tasks": len(all_tasks), "out": str(out)}

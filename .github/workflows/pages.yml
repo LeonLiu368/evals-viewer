@@ -1,11 +1,13 @@
-name: Demo site
-# Publishes the demo bundle to GitHub Pages. One-time setting: Settings -> Pages -> Source: GitHub Actions.
+name: Site
+# Builds the site from experiments/ and publishes it to GitHub Pages.
+# One-time setting: Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
 on:
   push:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
+  pull-requests: read
   pages: write
   id-token: write
 concurrency:
@@ -16,11 +18,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the history says which commit, and so which pull request, added each experiment
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install .
-      - run: evals-viewer demo --bundle demo && evals-viewer build --bundle demo --out _site
+      - run: evals-viewer check
+        if: hashFiles('experiments/*/experiment.yaml') != ''
+      - run: evals-viewer build --out _site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

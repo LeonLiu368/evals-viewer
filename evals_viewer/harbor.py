@@ -1,4 +1,4 @@
-"""Read Harbor task folders and job folders into a bundle (`evals-viewer add harbor`).
+"""Read Harbor task folders and job folders into an experiment (`evals-viewer add harbor`).
 
 A task folder holds task.toml, instruction.md and environment/, tests/ and solution/. A job folder (what
 `harbor run -o DIR` writes) holds one folder per trial with result.json, agent/trajectory.json (the ATIF
@@ -13,7 +13,7 @@ import tomllib
 from datetime import datetime
 from pathlib import Path
 
-from evals_viewer.bundle import Bundle, BundleError, safe_id, status_of
+from evals_viewer.experiment import Experiment, ExperimentError, safe_id, status_of
 
 PHASES = (("environment_setup", "Environment setup"), ("agent_setup", "Agent setup"),
           ("agent_execution", "Agent running"), ("verifier", "Verification"))
@@ -47,34 +47,21 @@ def find_task_dirs(paths: list[Path]) -> dict[str, Path]:
     return found
 
 
-def _kv(title: str, pairs: list[tuple[str, object]]) -> dict | None:
-    items = [[k, v if isinstance(v, str) else json.dumps(v)] for k, v in pairs if v not in (None, "", [], {})]
-    return {"kind": "kv", "title": title, "items": items} if items else None
-
-
-def task_from_dir(bundle: Bundle, task_dir: Path, *, groups=harbor_group, facets: dict | None = None,
-                  overview: list[dict] | None = None, title: str | None = None) -> dict:
-    """Add one Harbor task folder to the bundle, with facets and an overview read from task.toml."""
+def task_info(task_dir: Path) -> dict:
+    """A task's title, one-line summary and fields, from its task.toml."""
     toml = tomllib.loads((task_dir / "task.toml").read_text()) if (task_dir / "task.toml").is_file() else {}
     t, meta = toml.get("task", {}), toml.get("metadata", {})
-    env, agent = toml.get("environment", {}), toml.get("agent", {})
-    auto_facets = {k: v for k, v in {"difficulty": meta.get("difficulty"), "category": meta.get("category"),
-                                     "tags": meta.get("tags")}.items() if v not in (None, "", [])}
-    sections = [s for s in [
-        _kv("Task", [("name", t.get("name")), ("version", t.get("version")), ("description", t.get("description")),
-                     ("authors", ", ".join(a.get("name", "") for a in t.get("authors", [])) or None),
-                     ("keywords", ", ".join(t.get("keywords", [])) or None)]),
-        _kv("Metadata", [(k, v) for k, v in meta.items()]),
-        _kv("Limits", [("agent timeout (s)", agent.get("timeout_sec")), ("agent user", agent.get("user")),
-                       ("cpus", env.get("cpus")), ("memory (MB)", env.get("memory_mb")),
-                       ("network", env.get("network_mode"))]),
-    ] if s]
     name = t.get("name") or task_dir.name
-    # Harbor names are usually "<org>/<folder>": when the name only repeats the id, the description is the title.
+    # Harbor names are usually "<org>/<folder>": when the name only repeats the folder, the description is the title.
     plain = name.rsplit("/", 1)[-1] == task_dir.name
-    return bundle.add_task(task_dir.name, category="harbor", title=title or (t.get("description") if plain and t.get("description") else name),
-                           summary=None if plain else t.get("description"), facets={**auto_facets, **(facets or {})},
-                           overview=(overview or []) + sections, files_from=task_dir, groups=groups)
+    fields = {k: v for k, v in {"difficulty": meta.get("difficulty"), "category": meta.get("category"),
+                                "tags": meta.get("tags")}.items() if v not in (None, "", [])}
+    return {"title": t.get("description").rstrip(".") if plain and t.get("description") else name,
+            "summary": None if plain else t.get("description"), "fields": fields}
+
+
+HARBOR_FIELDS = [{"key": "difficulty", "name": "Difficulty"}, {"key": "category", "name": "Category"},
+                 {"key": "tags", "name": "Tags", "many": True}]
 
 
 # --- trials -------------------------------------------------------------------------------------
@@ -204,56 +191,64 @@ def trial_detail(result: dict, trial_dir: Path) -> dict:
     }
 
 
-def add_harbor(bundle: Bundle, *, jobs: list[Path], tasks: list[Path] | None = None, run_id: str,
-               experiment: str, label: str | None = None, model: str | None = None, note: str | None = None,
-               reward_key: str = "reward", pass_at: float = 0.999, groups=harbor_group, refresh_tasks: bool = True,
-               expected: list[str] | None = None) -> dict:
-    """Add one run (all trials under `jobs`) and the tasks it ran (from `tasks`). Tasks listed in `expected` that
-    no trial reached are recorded as skipped. Returns counts."""
+def add_harbor(exp: Experiment, *, jobs: list[Path], tasks: list[Path] | None = None, run_id: str,
+               name: str | None = None, model: str | None = None, harness: str | None = None, note: str | None = None,
+               reward_key: str = "reward", pass_at: float = 0.999, expected: list[str] | None = None) -> dict:
+    """Add one run (every trial under `jobs`) and the tasks it ran (copied from `tasks`) to an experiment. Tasks
+    listed in `expected` that no trial reached are recorded as not run. Returns counts."""
     trials = read_trials(jobs)
     if not trials:
-        raise BundleError(f"no Harbor trials under {', '.join(map(str, jobs))}")
+        raise ExperimentError(f"no Harbor trials under {', '.join(map(str, jobs))}")
     task_dirs = find_task_dirs(tasks or [])
     first = trials[0][0]
     info = first.get("agent_info") or {}
     model = model or ((info.get("model_info") or {}).get("name"))
     started = min((r.get("started_at") or "" for r, _ in trials), default="") or None
-    bundle.add_run(run_id, experiment=experiment, label=label, model=model,
-                   agent=f"{info.get('name', '')} {info.get('version', '')}".strip() or None, created=started, note=note,
-                   cost_usd=sum((r.get("agent_result") or {}).get("cost_usd") or 0 for r, _ in trials) or None)
-    seen_tasks, counts = set(), {"trials": 0, "tasks": 0, "missing_tasks": []}
+    known = {f["key"] for f in exp.meta["tasks"].get("fields", [])}
+    if not known:
+        exp.set_fields(HARBOR_FIELDS)
+    exp.add_run(run_id, name=name, model=model, harness=harness or (f"{info.get('name', '')} {info.get('version', '')}".strip() or None),
+                date=str(started)[:10] if started else None, note=note,
+                cost_usd=round(sum((r.get("agent_result") or {}).get("cost_usd") or 0 for r, _ in trials), 4) or None)
+    seen, counts = set(), {"trials": 0, "tasks": 0, "missing_tasks": []}
+
+    def ensure_task(task_id: str, fallback_title: str) -> None:
+        if task_id in seen:
+            return
+        seen.add(task_id)
+        if task_id in task_dirs:
+            meta = task_info(task_dirs[task_id])
+            exp.add_task(task_id, folder=task_dirs[task_id], title=meta["title"], summary=meta["summary"],
+                         fields={k: v for k, v in meta["fields"].items() if k in {f["key"] for f in exp.meta["tasks"]["fields"]}})
+            counts["tasks"] += 1
+        elif not exp.has_task(task_id):
+            exp.add_task(task_id, title=fallback_title)
+            counts["missing_tasks"].append(task_id)
+
     for result, trial_dir in trials:
         task_id = task_of(result)
         if not safe_id(task_id):
-            raise BundleError(f"task id {task_id!r} (from {trial_dir}) isn't a plain name")
-        if task_id not in seen_tasks:
-            seen_tasks.add(task_id)
-            if task_id in task_dirs and (refresh_tasks or not bundle.has_task(task_id)):
-                task_from_dir(bundle, task_dirs[task_id], groups=groups)
-                counts["tasks"] += 1
-            elif not bundle.has_task(task_id):
-                bundle.add_task(task_id, title=str(result["task_name"]), summary="Task folder not given: files unavailable.")
-                counts["missing_tasks"].append(task_id)
+            raise ExperimentError(f"task id {task_id!r} (from {trial_dir}) isn't a plain name")
+        ensure_task(task_id, str(result["task_name"]))
         detail = trial_detail(result, trial_dir)
         reward = reward_of(detail["rewards"], reward_key)
         verifier_ran = result.get("verifier_result") is not None
         exc = result.get("exception_info") or {}
         agent = result.get("agent_result") or {}
         trial_id = str(result["trial_name"]).replace("/", "_")
-        bundle.add_trial(run_id, task_id, trial_id=trial_id if safe_id(trial_id) else None, reward=reward,
-                         status=status_of(reward, error=not verifier_ran, pass_at=pass_at),
-                         scores={k: v for k, v in (detail["rewards"] or {}).items() if k != reward_key and isinstance(v, (int, float))} or None,
-                         turns=len([s for s in detail["steps"] if s.get("source") == "agent"]) or None,
-                         seconds=_seconds(result.get("agent_execution")),
-                         tokens={k: v for k, v in detail["tokens"].items() if v is not None} or None,
-                         cost_usd=agent.get("cost_usd"),
-                         note=exc.get("exception_type") if exc and verifier_ran else None,
-                         error=(exc.get("exception_type") or "no verifier result") if not verifier_ran else None,
-                         detail=detail)
+        exp.add_trial(run_id, task_id, trial_id=trial_id if safe_id(trial_id) else None, reward=reward,
+                      status=status_of(reward, error=not verifier_ran, pass_at=pass_at),
+                      scores={k: v for k, v in (detail["rewards"] or {}).items() if k != reward_key and isinstance(v, (int, float))} or None,
+                      turns=len([st for st in detail["steps"] if st.get("source") == "agent"]) or None,
+                      seconds=_seconds(result.get("agent_execution")),
+                      tokens={k: v for k, v in detail["tokens"].items() if v is not None} or None,
+                      cost_usd=agent.get("cost_usd"),
+                      note=exc.get("exception_type") if exc and verifier_ran else None,
+                      error=(exc.get("exception_type") or "no verifier result") if not verifier_ran else None,
+                      detail=detail)
         counts["trials"] += 1
     for task_id in expected or []:
-        if task_id not in seen_tasks:
-            if task_id in task_dirs and (refresh_tasks or not bundle.has_task(task_id)):
-                task_from_dir(bundle, task_dirs[task_id], groups=groups)
-            bundle.add_trial(run_id, task_id, status="skipped", note="not run")
+        if task_id not in seen:
+            ensure_task(task_id, task_id)
+            exp.add_trial(run_id, task_id, status="skipped", note="not run")
     return counts

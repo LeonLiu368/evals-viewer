@@ -1,4 +1,4 @@
-"""A small made-up bundle to try the viewer: Harbor-shaped task folders and job folders, read by the real adapter.
+"""A made-up experiment to try the viewer: Harbor-shaped task folders and job folders, read by the real adapter.
 
 Twelve toy "repair the data file" tasks, two experiments, three runs (one with three attempts per task, for pass@k).
 Everything is generated from a fixed seed, so the demo is the same every time.
@@ -12,7 +12,7 @@ import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from evals_viewer.bundle import Bundle
+from evals_viewer.experiment import Experiment
 from evals_viewer.harbor import add_harbor
 
 TOPICS = [("csv-dedupe", "Remove duplicate rows from orders.csv", "data", "easy"),
@@ -145,26 +145,24 @@ def make_job(root: Path, tasks_dir: Path, task_ids: list[str], *, model: str, sk
             when = end
 
 
-def make_demo(bundle_dir: Path) -> Bundle:
+def make_demo(path: Path) -> Experiment:
+    """Twelve toy tasks and three runs: a base model with three attempts per task, a tuned one, and the tuned one
+    without its tools."""
+    path = Path(path)
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         task_ids = make_tasks(tmp / "tasks")
         start = datetime(2026, 12, 1, 9, 0, tzinfo=timezone.utc)
-        runs = [("baseline", "base-model", 0.35, 3, "20261201-base-k3", "base model", "3 attempts per task"),
-                ("baseline", "tuned-model", 0.65, 1, "20261203-tuned", "tuned model", "after SFT"),
-                ("tool-ablation", "tuned-model", 0.45, 1, "20261204-tuned-no-tools", "tuned, no tools", "no calculator tool")]
-        bundle = Bundle(bundle_dir, title="evals-viewer demo",
-                        description="Made-up Harbor runs on twelve toy tasks, to show what the viewer does.")
-        bundle.set_facets([{"key": "difficulty", "label": "Difficulty"}, {"key": "category", "label": "Category"},
-                           {"key": "tags", "label": "Tags", "multi": True}])
-        bundle.add_link("evals-viewer on GitHub", "https://github.com/LeonLiu368/evals-viewer")
-        bundle.add_experiment("baseline", title="Baseline vs fine-tuned",
-                              description="The same agent harness with two models. The base model ran each task three times.")
-        bundle.add_experiment("tool-ablation", title="Tool ablation", description="The fine-tuned model without its calculator tool.")
-        for i, (exp, model, skill, attempts, run_id, label, note) in enumerate(runs):
+        exp = Experiment(path, type="harbor", title="Demo: repairing data files",
+                         description="Made-up runs on twelve toy tasks, to show what the viewer does. None of it is real.")
+        exp.set_source("evals-viewer demo", "https://github.com/LeonLiu368/evals-viewer")
+        runs = [("base", 0.35, 3, "base-k3", "base model", "3 attempts per task"),
+                ("tuned", 0.65, 1, "tuned", "tuned model", "after fine-tuning"),
+                ("tuned", 0.45, 1, "tuned-no-tools", "tuned model, no tools", "calculator tool removed")]
+        for i, (model, skill, attempts, run_id, name, note) in enumerate(runs):
             job = tmp / "jobs" / run_id
             make_job(job, tmp / "tasks", task_ids, model=model, skill=skill, attempts=attempts, seed=i + 1,
                      start=start + timedelta(days=i))
-            add_harbor(bundle, jobs=[job], tasks=[tmp / "tasks"], run_id=run_id, experiment=exp, label=label, note=note)
-        bundle.save()
-    return bundle
+            add_harbor(exp, jobs=[job], tasks=[tmp / "tasks"], run_id=run_id, name=name, note=note)
+        exp.save()
+    return exp

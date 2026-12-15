@@ -1,106 +1,118 @@
-"""evals-viewer: look at agent evals.
+"""evals-viewer: publish and browse agent evals.
 
-  evals-viewer add harbor --bundle B --jobs JOB... --tasks TASKS... --run ID --experiment EXP
-  evals-viewer build --bundle B [--out _site]
-  evals-viewer serve --bundle B [--port 8000]
-  evals-viewer validate --bundle B
-  evals-viewer demo --bundle B        a small made-up bundle, to try the viewer
+  evals-viewer new experiments/ID --type harbor --title "…"     start an experiment
+  evals-viewer add harbor experiments/ID --jobs JOB... --tasks DIR... --run RUN
+                                                               add a Harbor run (and its tasks) to it
+  evals-viewer check [experiments/ID ...]                      check experiments before a PR
+  evals-viewer serve [--repo .]                                browse them locally
+  evals-viewer build [--repo .] [--out _site]                  write the static site
+  evals-viewer demo experiments/demo                           a made-up experiment, to try it out
 """
 
 from __future__ import annotations
 
 import argparse
-import ipaddress
 import sys
 from pathlib import Path
 
-from evals_viewer.bundle import Bundle, BundleError, validate
-
-
-def _loopback(host: str) -> bool:
-    try:
-        return host == "localhost" or ipaddress.ip_address(host).is_loopback
-    except ValueError:
-        return False
+from evals_viewer.experiment import TYPES, Experiment, ExperimentError, check, find
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="evals-viewer", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
 
-    add = sub.add_parser("add", help="add results to a bundle")
+    n = sub.add_parser("new", help="start an experiment folder with its experiment.yaml")
+    n.add_argument("path", type=Path, help="experiments/<id>; the folder name is the experiment's id")
+    n.add_argument("--type", choices=TYPES, default="harbor")
+    n.add_argument("--title", required=True)
+    n.add_argument("--description", default=None)
+    n.add_argument("--task-set", default=None, help="use task folders under this path (from the repo root) instead of ./tasks")
+
+    add = sub.add_parser("add", help="add a run to an experiment")
     addsub = add.add_subparsers(dest="kind", required=True)
-    h = addsub.add_parser("harbor", help="a Harbor run: its job folders and the task folders it ran")
-    h.add_argument("--bundle", type=Path, required=True, help="the bundle folder (created if new)")
+    h = addsub.add_parser("harbor", help="a Harbor run: its job folders, and the task folders it ran")
+    h.add_argument("path", type=Path, help="the experiment folder (created if new)")
     h.add_argument("--jobs", type=Path, nargs="+", required=True, help="job folders written by `harbor run -o`")
     h.add_argument("--tasks", type=Path, nargs="*", default=[], help="task folders, or folders holding them")
-    h.add_argument("--run", required=True, help="an id for this run, e.g. 20261215-qwen3-4b")
-    h.add_argument("--experiment", required=True, help="the experiment it belongs to; runs in one are ranked together")
-    h.add_argument("--experiment-title", default=None)
-    h.add_argument("--label", default=None, help="how the run is named in leaderboards (default: the model)")
+    h.add_argument("--run", required=True, help="an id for the run, e.g. 2026-12-15-qwen3-4b")
+    h.add_argument("--name", default=None, help="the run's name in tables (default: the model)")
     h.add_argument("--model", default=None, help="default: the model in Harbor's results")
+    h.add_argument("--harness", default=None, help="default: the agent and version in Harbor's results")
     h.add_argument("--note", default=None)
-    h.add_argument("--title", default=None, help="the bundle's title")
-    h.add_argument("--reward-key", default="reward", help="the verifier reward that decides pass/fail")
+    h.add_argument("--title", default=None, help="the experiment's title, if it's new")
+    h.add_argument("--reward-key", default="reward", help="the verifier reward that decides pass or fail")
     h.add_argument("--pass-at", type=float, default=0.999, help="a reward at or above this passes (default 0.999)")
-    h.add_argument("--keep-tasks", action="store_true", help="don't re-read tasks already in the bundle")
 
-    for name, text in (("build", "write the static site"), ("serve", "serve the site locally, rebuilding as the bundle changes"),
-                       ("validate", "check a bundle"), ("demo", "write a small made-up bundle to try the viewer")):
-        p = sub.add_parser(name, help=text)
-        p.add_argument("--bundle", type=Path, required=True)
-        if name == "build":
-            p.add_argument("--out", type=Path, default=Path("_site"))
-        if name == "serve":
-            p.add_argument("--host", default="127.0.0.1")
-            p.add_argument("--port", type=int, default=8000)
+    c = sub.add_parser("check", help="check experiments (default: all of them)")
+    c.add_argument("paths", type=Path, nargs="*")
+    c.add_argument("--repo", type=Path, default=Path("."))
+
+    b = sub.add_parser("build", help="write the static site")
+    b.add_argument("--repo", type=Path, default=Path("."), help="the repo holding experiments/ (and task-sets/)")
+    b.add_argument("--out", type=Path, default=Path("_site"))
+    b.add_argument("--no-links", action="store_true", help="skip looking up the PR behind each experiment")
+
+    s = sub.add_parser("serve", help="browse the experiments locally; rebuilds as they change")
+    s.add_argument("--repo", type=Path, default=Path("."))
+    s.add_argument("--host", default="127.0.0.1")
+    s.add_argument("--port", type=int, default=8000)
+
+    d = sub.add_parser("demo", help="write a made-up Harbor experiment, to try the viewer")
+    d.add_argument("path", type=Path)
     args = parser.parse_args(argv)
 
     try:
+        if args.command == "new":
+            if (args.path / "experiment.yaml").exists():
+                raise ExperimentError(f"{args.path}/experiment.yaml already exists")
+            exp = Experiment(args.path, type=args.type, title=args.title, description=args.description, task_set=args.task_set)
+            exp.save()
+            print(f"wrote {args.path}/experiment.yaml; add runs with `evals-viewer add harbor {args.path} …`")
+            return 0
         if args.command == "add":
             from evals_viewer.harbor import add_harbor
 
-            bundle = Bundle(args.bundle, title=args.title)
-            if args.experiment_title:
-                bundle.add_experiment(args.experiment, title=args.experiment_title)
-            counts = add_harbor(bundle, jobs=args.jobs, tasks=args.tasks, run_id=args.run, experiment=args.experiment,
-                                label=args.label, model=args.model, note=args.note, reward_key=args.reward_key,
-                                pass_at=args.pass_at, refresh_tasks=not args.keep_tasks)
-            bundle.save()
-            print(f"run {args.run}: {counts['trials']} trials, {counts['tasks']} task folders read")
+            exp = Experiment(args.path, type="harbor", title=args.title)
+            counts = add_harbor(exp, jobs=args.jobs, tasks=args.tasks, run_id=args.run, name=args.name, model=args.model,
+                                harness=args.harness, note=args.note, reward_key=args.reward_key, pass_at=args.pass_at)
+            exp.save()
+            print(f"run {args.run}: {counts['trials']} trials; {counts['tasks']} task folders copied")
             if counts["missing_tasks"]:
                 print(f"no task folder for {len(counts['missing_tasks'])} tasks (pass --tasks): {counts['missing_tasks'][:5]}")
             return 0
-        if args.command == "validate":
-            problems = validate(args.bundle)
+        if args.command == "check":
+            paths = args.paths or find(args.repo / "experiments")
+            if not paths:
+                print(f"no experiments under {args.repo / 'experiments'}")
+                return 1
+            problems = [p for path in paths for p in check(path, args.repo)]
             for p in problems:
                 print(p)
-            print("bundle ok" if not problems else f"{len(problems)} problems")
+            print(f"{len(paths)} experiment{'s' if len(paths) != 1 else ''} checked: " + ("all good" if not problems else f"{len(problems)} problems"))
             return 0 if not problems else 1
         if args.command == "demo":
             from evals_viewer.demo import make_demo
 
-            make_demo(args.bundle)
-            print(f"demo bundle written to {args.bundle}")
+            make_demo(args.path)
+            print(f"wrote a made-up experiment to {args.path}")
             return 0
         if args.command == "build":
             from evals_viewer.site import build
 
-            result = build(args.bundle, args.out)
-            print(f"wrote {result['tasks']} tasks, {result['runs']} runs and {result['trials']} trials to {result['out']}")
+            r = build(args.repo, args.out, links=not args.no_links)
+            print(f"wrote {r['experiments']} experiments, {r['runs']} runs and {r['tasks']} tasks to {r['out']}")
             return 0
         from evals_viewer.server import ViewerServer
 
-        if not _loopback(args.host):
-            print(f"note: serving on {args.host}: anyone who can reach it can read the bundle", file=sys.stderr)
-        server = ViewerServer((args.host, args.port), args.bundle)
-        print(f"evals-viewer on http://{args.host}:{server.server_address[1]}/ (bundle {args.bundle})")
+        server = ViewerServer((args.host, args.port), args.repo)
+        print(f"evals-viewer on http://{args.host}:{server.server_address[1]}/")
         try:
             server.serve_forever()
         except KeyboardInterrupt:
             pass
         return 0
-    except BundleError as exc:
+    except ExperimentError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 

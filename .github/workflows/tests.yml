@@ -1,7 +1,9 @@
 name: Tests
 on:
   push:
+    paths-ignore: ["experiments/**", "task-sets/**"]
   pull_request:
+    paths-ignore: ["experiments/**", "task-sets/**"]
 permissions:
   contents: read
 jobs:
@@ -17,5 +19,8 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: pip install -e '.[dev]'
       - run: python -m pytest -q
-      - name: Build the demo site
-        run: evals-viewer demo --bundle demo && evals-viewer validate --bundle demo && evals-viewer build --bundle demo --out _site
+      - name: Build the demo
+        run: |
+          evals-viewer demo /tmp/demo/experiments/demo
+          evals-viewer check --repo /tmp/demo
+          evals-viewer build --repo /tmp/demo --out /tmp/demo-site --no-links

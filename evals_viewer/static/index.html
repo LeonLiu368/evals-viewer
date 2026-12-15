@@ -3,28 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>evals-viewer</title>
-<meta name="description" content="Experiments, tasks, runs and every trial's trajectory.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23151821'/%3E%3Crect x='6' y='6' width='9' height='9' rx='2' fill='%238b7cf6'/%3E%3Crect x='17' y='6' width='9' height='9' rx='2' fill='%232dd4bf'/%3E%3Crect x='6' y='17' width='9' height='9' rx='2' fill='%23f5a524'/%3E%3Crect x='17' y='17' width='9' height='9' rx='2' fill='%23f472b6'/%3E%3C/svg%3E">
+<title>Evals</title>
+<meta name="description" content="Agent evaluation experiments: tasks, runs and trials.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d1c1a'/%3E%3Crect x='7' y='7' width='8' height='8' fill='%232e7d4f'/%3E%3Crect x='17' y='7' width='8' height='8' fill='%23b07d12'/%3E%3Crect x='7' y='17' width='8' height='8' fill='%23b07d12'/%3E%3Crect x='17' y='17' width='8' height='8' fill='%23b3392d'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="topbar">
-  <div class="wrap topbar-inner">
-    <a class="brand" href="#/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="site-title">evals-viewer</span></a>
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a class="site-name" href="#/" id="site-title">Evals</a>
     <nav aria-label="Sections">
-      <a href="#/" data-section="experiments" class="nav-exp"><span class="nav-dot"></span>Experiments<span class="nav-count" id="count-experiments"></span></a>
-      <a href="#/tasks" data-section="tasks" class="nav-task"><span class="nav-dot"></span>Tasks<span class="nav-count" id="count-tasks"></span></a>
-      <a href="#/runs" data-section="runs" class="nav-run"><span class="nav-dot"></span>Runs<span class="nav-count" id="count-runs"></span></a>
+      <a href="#/" data-section="experiments">Experiments</a>
+      <a href="#/tasks" data-section="tasks">Tasks</a>
+      <a href="#/runs" data-section="runs">Runs</a>
     </nav>
-    <div class="topbar-links" id="site-links"></div>
+    <span class="masthead-links" id="site-links"></span>
   </div>
 </header>
-<main id="app" class="wrap" tabindex="-1"><p class="muted">Loading…</p></main>
-<footer class="wrap footer"><span id="generated"></span> · built with <a href="https://github.com/LeonLiu368/evals-viewer" rel="noopener">evals-viewer</a></footer>
+<main id="app" class="wrap" tabindex="-1"><p class="quiet">Loading…</p></main>
+<footer class="wrap colophon" id="colophon"></footer>
 <script src="app.js"></script>
 </body>
 </html>
