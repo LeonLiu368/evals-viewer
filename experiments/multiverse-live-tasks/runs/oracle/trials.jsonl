@@ -1,0 +1,6 @@
+{"id": "conduit-degraded-writes__1", "reward": 1.0, "scores": {"error_rate": 0.0, "goodput": 1.0}, "status": "pass", "task": "conduit-degraded-writes"}
+{"id": "conduit-degraded-writes__2", "reward": 1.0, "scores": {"error_rate": 0.0, "goodput": 1.0}, "status": "pass", "task": "conduit-degraded-writes"}
+{"id": "conduit-degraded-writes__3", "reward": 1.0, "scores": {"error_rate": 0.0, "goodput": 1.0}, "status": "pass", "task": "conduit-degraded-writes"}
+{"id": "conduit-live-k8s__1", "reward": 1.0, "scores": {"error_rate": 0.0, "goodput": 1.0}, "status": "pass", "task": "conduit-live-k8s"}
+{"id": "conduit-live-k8s__2", "reward": 1.0, "scores": {"error_rate": 0.0, "goodput": 1.0}, "status": "pass", "task": "conduit-live-k8s"}
+{"id": "conduit-live-k8s__3", "reward": 1.0, "scores": {"error_rate": 0.0, "goodput": 1.0}, "status": "pass", "task": "conduit-live-k8s"}

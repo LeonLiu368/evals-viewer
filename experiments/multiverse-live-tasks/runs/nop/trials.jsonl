@@ -1,0 +1,2 @@
+{"id": "conduit-degraded-writes", "note": "faulty deployment fails the soak", "reward": 0.0, "scores": {"error_rate": 0.99, "goodput": 0.01}, "status": "fail", "task": "conduit-degraded-writes"}
+{"id": "conduit-live-k8s", "note": "faulty deployment fails the soak", "reward": 0.0, "scores": {"goodput": 0.62}, "status": "fail", "task": "conduit-live-k8s"}
