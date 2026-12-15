@@ -9,7 +9,7 @@ experiments/<id>/runs/<run>/trials.jsonl             one line per trial
 experiments/<id>/runs/<run>/trials/<trial>.json.gz   one trial in full (optional)
 experiments/<id>/runs/<run>/report.md                notes on the run (optional)
 task-sets/<name>/<task>/                             task folders shared by several experiments
-site.yaml                                            the site's title, description and links (optional)
+site.yaml                                            the site's title and header links (optional)
 ```
 
 Ids (experiment, task, run, trial) are plain names: letters, digits, `.`, `_` and `-`, not starting with a dot, at most 200 characters. The experiment's id is its folder name.
@@ -173,7 +173,6 @@ All of it is shown as text, never as HTML, and links only work if they start wit
 
 ```yaml
 title: Evals
-description: One line under the title on the home page.
 links:
   - label: My project
     url: https://github.com/me/my-project

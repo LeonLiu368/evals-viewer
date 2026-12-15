@@ -2,7 +2,7 @@
 
 Every experiment on the site is a folder under `experiments/`, added by a pull request to this repo.
 
-- **While the pull request is open,** its experiments appear on the site under "Not merged yet", if you're the repo's owner or a collaborator. Anyone else's pull request is checked but not shown.
+- **While the pull request is open,** its experiments appear on the site under "Drafts", if you're the repo's owner or a collaborator. Anyone else's pull request is checked but not shown.
 - **When it merges,** the experiment moves into the main list, and its page links to the pull request that added it.
 
 To approve someone, add them as a collaborator: Settings → Collaborators → Add people. Their GitHub account is their identity; there's nothing else to sign up for.
@@ -83,7 +83,7 @@ git commit -m "Add arithmetic: plain vs step-by-step prompts"
 git push -u origin add-arithmetic
 ```
 
-Then open a pull request with one experiment in it. The **Check experiments** workflow runs `evals-viewer check`, builds the site as a preview (attached to the run as `site-preview`), and starts a rebuild of the public site. A few minutes later the experiment is on the site under "Not merged yet". Pushing more commits updates it there. Once the pull request merges, it moves to the main list.
+Then open a pull request with one experiment in it. The **Check experiments** workflow runs `evals-viewer check`, builds the site as a preview (attached to the run as `site-preview`), and starts a rebuild of the public site. A few minutes later the experiment is on the site under "Drafts". Pushing more commits updates it there. Once the pull request merges, it moves to the main list.
 
 ## From another repo's workflow
 

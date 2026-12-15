@@ -47,7 +47,7 @@ const enc = encodeURIComponent;
 const num = (v, d = 2) => (v === null || v === undefined ? "–" : Number(v).toFixed(d));
 const pct = (v) => (v === null || v === undefined ? "–" : `${Math.round(v * 100)}%`);
 const big = (n) => (!n ? "–" : n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}k` : String(n));
-const money = (v) => (v ? `$${v < 1 ? v.toFixed(3) : v.toFixed(2)}` : "$0");
+const money = (v) => (v ? `$${v < 1 ? v.toFixed(3) : v.toFixed(2)}` : "–");
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 function dur(sec) {
   if (sec === null || sec === undefined) return "–";
@@ -107,17 +107,26 @@ function copyTSV(btn, header, rows) {
   navigator.clipboard.writeText(text).then(() => { btn.textContent = "Copied"; setTimeout(() => { btn.textContent = "Copy as TSV"; }, 1500); },
     () => { btn.textContent = "Couldn't copy"; });
 }
+// Runs that share a name (the same model run twice) are told apart by their note, or failing that their date.
+function runLabels(runs) {
+  const named = runs.reduce((m, r) => m.set(r.name, (m.get(r.name) || 0) + 1), new Map());
+  return (r) => (named.get(r.name) > 1 ? `${r.name} (${r.note || day(r.date)})` : r.name);
+}
+const natural = (a, b) => a.localeCompare(b, undefined, { numeric: true });
+// Filters live in the address, so a filtered view survives a reload or the back button and can be shared.
+function keepQuery(base, values) {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(values)) if (v) q.set(k, v);
+  const hash = `${base}${q.toString() ? `?${q}` : ""}`;
+  if (location.hash !== hash) history.replaceState(null, "", hash);
+}
 const expURL = (e) => `#/e/${enc(e)}`;
 const runURL = (e, r) => `#/e/${enc(e)}/r/${enc(r)}`;
 const taskURL = (e, t, r, trial, tab) => `#/e/${enc(e)}/t/${enc(t)}${r ? `/${enc(r)}/${enc(trial)}${tab ? `/${tab}` : ""}` : ""}`;
-const expTitle = (id) => { const e = SITE.experiments.find((x) => x.id === id); return e ? `${e.title}${e.draft ? " (draft)" : ""}` : id; };
+const expTitle = (id) => SITE.experiments.find((x) => x.id === id)?.title || id;
 
 // ---- small parts ---------------------------------------------------------------------------------
 
-function figure(label, value, note, wide) {
-  return h("div", { class: `figure${wide ? " wide" : ""}` }, h("span", { class: "label" }, label), h("span", { class: "value" }, value),
-    note ? h("span", { class: "note" }, note) : null);
-}
 function resultsBar(counts) {
   return h("div", { class: "results-bar", role: "img", "aria-label": STATUS.map(([k, l]) => `${counts[k] || 0} ${l.toLowerCase()}`).join(", ") },
     STATUS.map(([k]) => (counts[k] ? h("span", { class: `s-${k}`, style: `flex-grow:${counts[k]}` }) : null)));
@@ -147,13 +156,10 @@ function fieldValues(fields, defs) {
   }
   return h("span", { class: "values" }, out);
 }
-function scoreStrip(dims) {
-  return h("div", { class: "scores" }, dims.map(([k, v]) => h("div", {}, h("span", { class: "label" }, k), h("span", { class: "value" }, num(v)))));
-}
 function originLine(origin) {
   const out = [];
   const add = origin?.added, chg = origin?.changed, draft = origin?.draft;
-  if (draft) out.push(h("span", { class: "draft" }, "not merged: ", h("a", { href: draft.url }, `#${draft.number}`), draft.author ? ` by ${draft.author}` : ""));
+  if (draft) out.push(h("span", {}, h("span", { class: "badge" }, "Draft"), " ", h("a", { href: draft.url }, `#${draft.number}`), draft.author ? ` by ${draft.author}` : ""));
   if (add?.pr) out.push(h("span", {}, "added in ", h("a", { href: add.pr.url }, `#${add.pr.number}`), add.pr.author ? ` by ${add.pr.author}` : "", `, ${day(add.date)}`));
   else if (add) out.push(h("span", {}, "added ", add.commit_url ? h("a", { href: add.commit_url }, add.sha.slice(0, 7)) : add.sha.slice(0, 7), `, ${day(add.date)}`));
   if (chg?.pr) out.push(h("span", {}, "updated in ", h("a", { href: chg.pr.url }, `#${chg.pr.number}`), `, ${day(chg.date)}`));
@@ -162,7 +168,7 @@ function originLine(origin) {
 }
 function sourceLink(src) {
   if (!src) return null;
-  return h("span", {}, "from ", src.url ? h("a", { href: src.url }, src.name || src.url) : src.name);
+  return h("span", {}, src.url ? h("a", { href: src.url }, src.name || src.url) : src.name);
 }
 
 // Two columns when there's something for the second one, otherwise the first at full width.
@@ -254,128 +260,177 @@ function panel(p) {
 
 // ---- experiments ---------------------------------------------------------------------------------
 
-function entry(e) {
-  return h("article", { class: "entry" },
-    h("div", {}, h("h2", {}, h("a", { href: expURL(e.id) }, e.title)),
-      e.description ? h("p", { class: "desc" }, e.description.split("\n")[0]) : null,
-      h("p", { class: "byline" }, h("span", {}, TYPES[e.type]?.name || e.type), sourceLink(e.source),
-        h("span", {}, plural(e.task_count, "task")), h("span", {}, plural(e.runs.length, "run")), originLine(e.origin))),
-    h("div", { class: "tally" }, h("div", {}, h("span", { class: "big" }, num(e.reward)), " mean reward"),
-      e.best && e.runs.length > 1 ? h("div", { class: "quiet small" }, `best: ${e.best}`) : null,
-      resultsBar(e.counts), key(e.counts)));
+function rewardCell(v) {
+  return h("td", { class: "num" }, h("span", { class: "bar" }, h("span", { style: `width:${Math.round((v || 0) * 100)}%` })), num(v));
+}
+function expTable(exps) {
+  return h("div", { class: "table" }, h("table", { class: "list" },
+    h("thead", {}, h("tr", {}, h("th", {}, "Experiment"), h("th", { class: "opt" }, "Type"), h("th", { class: "num opt" }, "Tasks"), h("th", { class: "num opt" }, "Runs"),
+      h("th", { class: "num" }, "Best reward"), h("th", { class: "opt" }, "Results"), h("th", { class: "opt" }, "Pull request"), h("th", { class: "opt" }, "Updated"))),
+    h("tbody", {}, exps.map((e) => {
+      const pr = e.origin?.draft || e.origin?.changed?.pr || e.origin?.added?.pr;
+      const when = e.origin?.draft?.updated_at || e.origin?.changed?.date || e.origin?.added?.date;
+      return h("tr", {},
+        h("td", { class: "wide" }, h("a", { class: "name", href: expURL(e.id) }, e.title), h("div", { class: "sub mono" }, e.id)),
+        h("td", { class: "opt" }, TYPES[e.type]?.name || e.type),
+        h("td", { class: "num opt" }, e.task_count.toLocaleString()), h("td", { class: "num opt" }, e.runs.length),
+        rewardCell(e.best_reward ?? e.reward),
+        h("td", { class: "results opt" }, resultsBar(e.counts)),
+        h("td", { class: "nowrap opt" }, pr ? h("a", { href: pr.url }, `#${pr.number}`) : "–", pr?.author ? h("span", { class: "quiet" }, ` ${pr.author}`) : null),
+        h("td", { class: "small nowrap opt" }, day(when)));
+    }))));
 }
 
 async function viewHome() {
   const exps = await getJSON("data/experiments.json");
   const merged = exps.filter((e) => !e.draft), drafts = exps.filter((e) => e.draft);
   show(
-    h("section", { class: "page-head" }, h("h1", {}, SITE.title), SITE.description ? h("p", { class: "lede" }, SITE.description) : null,
-      h("p", { class: "byline" }, h("span", {}, plural(exps.length, "experiment")), h("span", {}, plural(SITE.counts.runs, "run")),
-        h("span", {}, `${SITE.counts.trials.toLocaleString()} trials`))),
-    merged.length ? h("div", { class: "entries" }, merged.map(entry)) : null,
-    drafts.length ? h("section", { class: "drafts" }, h("div", { class: "section-head" }, h("h2", {}, "Not merged yet"),
-      h("span", { class: "aside" }, "from open pull requests, before review")), h("div", { class: "entries" }, drafts.map(entry))) : null,
-    exps.length ? null : h("p", { class: "quiet" }, "No experiments yet. ", SITE.repo
-      ? h("a", { href: `https://github.com/${SITE.repo}/blob/main/docs/publishing.md` }, "How to add one")
-      : "docs/publishing.md says how to add one", "."));
+    merged.length || !drafts.length ? h("section", {}, h("div", { class: "section-head" }, h("h1", {}, "Experiments"), h("span", { class: "count" }, merged.length)),
+      merged.length ? expTable(merged) : h("p", { class: "quiet" }, "No experiments yet. ", SITE.repo
+        ? h("a", { href: `https://github.com/${SITE.repo}/blob/main/docs/publishing.md` }, "How to add one")
+        : "See docs/publishing.md", ".")) : null,
+    drafts.length ? h("section", {}, h("div", { class: "section-head" }, h(merged.length ? "h2" : "h1", {}, "Drafts"), h("span", { class: "count" }, drafts.length)),
+      expTable(drafts)) : null);
 }
 
-async function viewExperiment(id) {
+// Score parts that add nothing beside the mean reward (the same number under another name) are left out.
+function extraDims(rows, reward = (b) => b.reward) {
+  const dims = [...new Set(rows.flatMap((b) => Object.keys(b.scores || {})))];
+  return dims.filter((d) => rows.some((b) => b.scores?.[d] !== undefined && b.scores?.[d] !== null && Math.abs(b.scores[d] - (reward(b) ?? NaN)) > 0.005));
+}
+function stats(items) {
+  return h("dl", { class: "stats" }, items.filter(Boolean).map(([k, v, note]) => h("div", {}, h("dt", {}, k), h("dd", {}, v, note ? h("small", {}, note) : null))));
+}
+
+async function viewExperiment(id, query) {
   const x = await getJSON(`data/e/${enc(id)}.json`);
   const board = x.leaderboard;
   const tokens = board.reduce((n, b) => n + (b.tokens || 0), 0);
-  const dims = [...new Set(board.flatMap((b) => Object.keys(b.scores || {})))];
+  const dims = extraDims(board);
+  const anyCost = board.some((b) => b.cost_usd);
   show(
-    h("section", { class: "page-head" }, h("p", { class: "crumbs" }, h("a", { href: "#/" }, "Experiments"), " / ", x.id),
+    h("section", { class: "page-head" }, h("p", { class: "crumbs" }, h("a", { href: "#/" }, "Experiments")),
       h("h1", {}, x.title), x.description ? h("p", { class: "lede" }, x.description) : null,
-      h("p", { class: "byline" }, h("span", {}, `${TYPES[x.type]?.name || x.type} tasks`), sourceLink(x.source), originLine(x.origin)),
-      x.draft ? h("p", { class: "notice draft-note" }, "This experiment is in an open pull request and hasn't been reviewed or merged. It may change.") : null),
-    h("div", { class: "figures" },
-      figure("Mean reward", num(x.reward), x.pass_rate !== null ? `${pct(x.pass_rate)} of trials pass` : null),
-      h("div", { class: "figure wide" }, h("span", { class: "label" }, "Trials"),
-        h("span", { class: "value" }, x.finished.toLocaleString(), h("small", {}, ` of ${x.trials.toLocaleString()} ran`)), resultsBar(x.counts), key(x.counts)),
-      figure("Tasks", x.task_count, x.attempts > 1 ? `up to ${x.attempts} attempts each` : null),
-      figure("Cost", money(x.cost_usd), tokens ? `${big(tokens)} tokens` : null)),
-    twoOrOne(h("section", {}, h("div", { class: "section-head" }, h("h2", {}, "Runs"), h("span", { class: "aside" }, "ranked by mean reward")),
-      h("div", { class: "table" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Run"), h("th", {}, "Harness"), h("th", { class: "num" }, "Mean reward"),
-        h("th", { class: "num" }, "Pass"), h("th", {}, "Trials"), dims.map((d) => h("th", { class: "num" }, d)), h("th", {}, "Date"))),
+      h("p", { class: "byline" }, h("span", {}, TYPES[x.type]?.name || x.type), sourceLink(x.source), originLine(x.origin))),
+    stats([
+      ["Best reward", num(x.best_reward ?? x.reward)],
+      ["Tasks", x.task_count.toLocaleString(), x.attempts > 1 ? ` ×${x.attempts}` : null],
+      ["Trials", x.finished.toLocaleString(), x.finished !== x.trials ? ` / ${x.trials.toLocaleString()}` : null],
+      ["Runs", board.length],
+      tokens ? ["Tokens", big(tokens)] : null,
+      x.cost_usd ? ["Cost", money(x.cost_usd)] : null]),
+    twoOrOne(h("section", {}, h("div", { class: "section-head" }, h("h2", {}, "Runs")),
+      h("div", { class: "table" }, h("table", { class: "list" }, h("thead", {}, h("tr", {}, h("th", {}, "Run"), h("th", {}, "Harness"), h("th", { class: "num" }, "Mean reward"),
+        h("th", { class: "num" }, "Pass"), h("th", {}, "Results"), dims.map((d) => h("th", { class: "num" }, d)), anyCost ? h("th", { class: "num" }, "Cost") : null, h("th", {}, "Date"))),
         h("tbody", {}, board.map((b) => h("tr", {},
-          h("td", {}, h("a", { class: "run-link name", href: runURL(x.id, b.id) }, b.name), b.note ? h("div", { class: "sub" }, b.note) : null,
+          h("td", { class: "wide" }, h("a", { class: "run-link name", href: runURL(x.id, b.id) }, b.name), b.note ? h("div", { class: "sub" }, b.note) : null,
             b.model && b.model !== b.name ? h("div", { class: "sub mono" }, b.model) : null),
           h("td", {}, b.harness || "–"),
-          h("td", { class: "num" }, h("span", { class: "bar" }, h("span", { style: `width:${Math.round((b.reward || 0) * 100)}%` })), num(b.reward)),
+          rewardCell(b.reward),
           h("td", { class: "num" }, pct(b.pass_rate)),
-          h("td", { style: "min-width:120px" }, resultsBar(b.counts), h("div", { class: "sub" }, `${b.finished} of ${b.trials}`)),
+          h("td", { class: "results" }, resultsBar(b.counts), b.finished !== b.trials ? h("div", { class: "sub" }, `${b.finished} / ${b.trials}`) : null),
           dims.map((d) => h("td", { class: "num" }, num(b.scores?.[d]))),
+          anyCost ? h("td", { class: "num" }, b.cost_usd ? money(b.cost_usd) : "–") : null,
           h("td", { class: "small nowrap" }, day(b.date)))))))),
       passAtK(board)),
-    gridSection(x, board));
+    gridSection(x, board, query));
 }
 
-function gridSection(x, board) {
+// A filter dropdown: the first option is "everything", and the box is marked while anything else is picked.
+function filterSelect(label, options, value, onchange) {
+  const sel = h("select", { "aria-label": label, onchange: () => { sel.classList.toggle("set", Boolean(sel.value)); onchange(); } },
+    options.map(([v, l]) => h("option", { value: v, selected: v === (value || "") }, l)));
+  sel.classList.toggle("set", Boolean(sel.value));
+  return sel;
+}
+
+// Field filters sit in one "Filters" menu, so the toolbar stays a single row however many fields there are.
+function filtersMenu(selects, onclear) {
+  const label = h("span", {});
+  const clear = h("button", { type: "button", class: "btn", onclick: () => { selects.forEach((sel) => { sel.value = ""; sel.classList.remove("set"); }); onclear(); } }, "Clear");
+  const menu = h("details", { class: "menu" }, h("summary", { class: "btn" }, label),
+    h("div", { class: "menu-body fields" }, selects.map((sel) => h("label", {}, h("span", {}, sel.getAttribute("aria-label")), sel)), clear));
+  const update = () => {
+    const n = selects.filter((sel) => sel.value).length;
+    label.textContent = n ? `Filters (${n})` : "Filters";
+    menu.querySelector("summary").classList.toggle("set", n > 0);
+  };
+  update();
+  return { menu, update };
+}
+
+function gridSection(x, board, query) {
   const defs = x.fields || [], keys = defs.map((f) => f.key);
-  const search = h("input", { type: "search", class: "search", placeholder: "Search tasks (separate several with commas)", "aria-label": "Search tasks" });
-  const shown = new Set(STATUS.map(([k]) => k));
-  const checks = STATUS.map(([k, l]) => h("label", { class: "check" }, h("input", { type: "checkbox", checked: true,
-    onchange: (e) => { if (e.target.checked) shown.add(k); else shown.delete(k); render(); } }), h("span", { class: `mark s-${k}` }), l));
-  const views = [["all", "All tasks"], ["failed", "Any failed"], ["all_failed", "All failed"], ["error", "Any error"], ["differ", "Runs disagree"]];
-  let view = "all";
-  const viewBtns = views.map(([k, l]) => h("button", { type: "button", "aria-pressed": String(k === "all"),
-    onclick: (e) => { view = k; viewBtns.forEach((b) => b.setAttribute("aria-pressed", "false")); e.currentTarget.setAttribute("aria-pressed", "true"); render(); } }, l));
+  const label = runLabels(board);
+  const search = h("input", { type: "search", class: "search", value: query.get("q") || "", placeholder: "Search tasks", "aria-label": "Search tasks" });
+  const VIEWS = [["", "All results"], ["pass", "Any pass"], ["partial", "Any partial"], ["fail", "Any fail"], ["all_fail", "All fail"],
+    ["error", "Any error"], ["skipped", "Any not run"], ["differ", "Runs differ"]];
+  const viewSel = filterSelect("Results", VIEWS, query.get("result"), () => render());
+  const fieldSels = defs.map((f) => {
+    const vals = [...new Set(x.rows.flatMap((r) => [].concat(r.fields?.[f.key] ?? []).map(String)))].sort(natural);
+    if (vals.length < 2 || vals.length > 60) return null;
+    const sel = filterSelect(f.name, [["", "Any"], ...vals.map((v) => [v, v])], query.get(f.key), () => render());
+    sel.dataset.key = f.key;
+    return sel;
+  }).filter(Boolean);
+  const filters = fieldSels.length ? filtersMenu(fieldSels, () => render()) : null;
   const cols = new Set(board.map((b) => b.id));
   const colLabel = h("span", {});
-  const columns = h("details", { class: "menu" }, h("summary", { class: "btn" }, colLabel),
+  const columns = board.length > 1 ? h("details", { class: "menu" }, h("summary", { class: "btn" }, colLabel),
     h("div", { class: "menu-body" }, board.map((b) => h("label", { class: "check" }, h("input", { type: "checkbox", checked: true,
-      onchange: (e) => { if (e.target.checked) cols.add(b.id); else cols.delete(b.id); render(); } }), b.name, b.note ? h("span", { class: "quiet small" }, ` (${b.note})`) : null))));
+      onchange: (e) => { if (e.target.checked) cols.add(b.id); else cols.delete(b.id); render(); } }), label(b))))) : null;
   const count = h("span", { class: "count", "aria-live": "polite" });
   const copy = h("button", { type: "button", class: "btn" }, "Copy as TSV");
   const head = h("thead"), body = h("tbody");
+  const more = h("p", { class: "quiet small" });
   let visible = [];
-  const failed = (c) => c.status === "fail" || c.status === "error";
   function keep(row, runs) {
-    const cells = runs.flatMap((b) => row.cells[b.id] || []);
-    if (view === "failed" && !cells.some(failed)) return false;
-    if (view === "all_failed" && !(cells.length && cells.every(failed))) return false;
-    if (view === "error" && !cells.some((c) => c.status === "error")) return false;
-    if (view === "differ" && new Set(cells.map((c) => c.status === "pass")).size < 2) return false;
-    if (shown.size < STATUS.length && !cells.some((c) => shown.has(c.status))) return false;
+    const cells = runs.map((b) => row.cells[b.id] || []);
+    const all = cells.flat(), view = viewSel.value;
+    const statuses = cells.map((c) => (c.length ? c.map((t) => t.status).sort().join() : "skipped"));
+    if (view === "all_fail" && !(all.length && all.every((c) => c.status === "fail"))) return false;
+    else if (view === "differ" && new Set(statuses).size < 2) return false;
+    else if (view === "skipped" && !statuses.some((v) => v.includes("skipped"))) return false;
+    else if (["pass", "partial", "fail", "error"].includes(view) && !all.some((c) => c.status === view)) return false;
+    for (const sel of fieldSels) if (sel.value && ![].concat(row.fields?.[sel.dataset.key] ?? []).map(String).includes(sel.value)) return false;
     const fields = keys.flatMap((k) => [].concat(row.fields?.[k] ?? []).map(String));
     return matches([row.task, row.title, ...fields].join(" ").toLowerCase(), search.value);
   }
   function render() {
     const runs = board.filter((b) => cols.has(b.id));
-    colLabel.textContent = `Runs shown: ${runs.length} of ${board.length}`;
+    colLabel.textContent = `Runs ${runs.length}/${board.length}`;
     head.replaceChildren(h("tr", {}, h("th", {}, "Task"), runs.map((b) => h("th", { class: "run-col" }, h("a", { href: runURL(x.id, b.id) }, b.name),
-      b.note ? h("div", { class: "sub" }, b.note) : null))));
+      b.note ? h("div", { class: "sub" }, b.note) : label(b) !== b.name ? h("div", { class: "sub" }, day(b.date)) : null))));
     visible = x.rows.filter((r) => keep(r, runs));
-    count.textContent = `${visible.length} of ${x.rows.length} tasks`;
+    filters?.update();
+    keepQuery(expURL(x.id), { q: search.value, result: viewSel.value, ...Object.fromEntries(fieldSels.map((sel) => [sel.dataset.key, sel.value])) });
+    count.textContent = `${visible.length.toLocaleString()} of ${x.rows.length.toLocaleString()}`;
+    more.textContent = visible.length > 1000 ? `First 1,000 shown` : "";
     body.replaceChildren(...visible.slice(0, 1000).map((row) => h("tr", {},
-      h("td", { style: "min-width:260px" }, h("a", { class: "task-link name", href: taskURL(x.id, row.task) }, row.title),
-        row.title !== row.task ? h("div", { class: "sub mono" }, row.task) : null, h("div", {}, fieldValues(row.fields, defs))),
+      h("td", { class: "wide" }, h("a", { class: "task-link name", href: taskURL(x.id, row.task) }, row.title),
+        h("div", { class: "sub" }, row.title !== row.task ? h("span", { class: "mono" }, row.task) : null, fieldValues(row.fields, defs))),
       runs.map((b) => {
         const cells = row.cells[b.id] || [];
         if (!cells.length) return h("td", { class: "quiet" }, "–");
         const rw = cells.map((c) => c.reward).filter((v) => v !== undefined && v !== null);
         return h("td", {}, h("div", { class: "cell" }, h("span", { class: "marks" }, cells.map((c) => mark(c.status, {
-          href: taskURL(x.id, row.task, b.id, c.id), label: `${STATUS_NAME[c.status]}${c.reward !== undefined ? `, reward ${num(c.reward)}` : ""}${c.note ? `, ${c.note}` : ""}` }))),
+          href: taskURL(x.id, row.task, b.id, c.id), label: `${STATUS_NAME[c.status]}${c.reward !== undefined && c.reward !== null ? `, reward ${num(c.reward)}` : ""}${c.note ? `, ${c.note}` : ""}` }))),
           rw.length ? h("span", { class: "r" }, num(rw.reduce((a, v) => a + v, 0) / rw.length)) : null));
       }))));
   }
   copy.addEventListener("click", () => {
     const runs = board.filter((b) => cols.has(b.id));
-    copyTSV(copy, ["task", "title", ...keys, ...runs.flatMap((b) => [`${b.name} result`, `${b.name} reward`])],
+    copyTSV(copy, ["task", "title", ...keys, ...runs.flatMap((b) => [`${label(b)} result`, `${label(b)} reward`])],
       visible.map((r) => [r.task, r.title, ...keys.map((k) => [].concat(r.fields?.[k] ?? []).join(" ")), ...runs.flatMap((b) => {
-        const cells = r.cells[b.id] || [], rw = cells.map((c) => c.reward).filter((v) => v !== undefined);
+        const cells = r.cells[b.id] || [], rw = cells.map((c) => c.reward).filter((v) => v !== undefined && v !== null);
         return [cells.map((c) => c.status).join(" "), rw.length ? (rw.reduce((a, v) => a + v, 0) / rw.length).toFixed(4) : ""];
       })]));
   });
   search.addEventListener("input", render);
   render();
-  return h("section", {}, h("div", { class: "section-head" }, h("h2", {}, "Results by task"), count),
-    h("div", { class: "controls" }, search, columns, copy),
-    h("div", { class: "controls" }, h("span", { class: "seg", role: "group", "aria-label": "Which tasks" }, viewBtns)),
-    h("div", { class: "controls" }, h("span", { class: "label" }, "Show results:"), checks),
-    h("div", { class: "table tall" }, h("table", {}, head, body)));
+  return h("section", {}, h("div", { class: "section-head" }, h("h2", {}, "Tasks")),
+    h("div", { class: "toolbar" }, search, viewSel, filters?.menu, columns, count, copy),
+    h("div", { class: "table tall" }, h("table", { class: "list grid" }, head, body)), more);
 }
 
 // ---- every task ------------------------------------------------------------------------------------
@@ -383,15 +438,17 @@ function gridSection(x, board) {
 async function viewTasks(query) {
   const [tasks, runs] = await Promise.all([getJSON("data/tasks.json"), getJSON("data/runs.json")]);
   const runInfo = Object.fromEntries(runs.map((r) => [`${r.experiment}/${r.id}`, r]));
-  const expSel = h("select", { "aria-label": "Experiment" }, h("option", { value: "" }, "All experiments"),
-    SITE.experiments.map((e) => h("option", { value: e.id, selected: query.get("exp") === e.id }, e.title)));
-  const search = h("input", { type: "search", class: "search", value: query.get("q") || "", placeholder: "Search tasks (separate several with commas)", "aria-label": "Search tasks" });
-  const resultSel = h("select", { "aria-label": "Latest result" }, h("option", { value: "" }, "Any latest result"),
-    STATUS.map(([k, l]) => h("option", { value: k, selected: query.get("result") === k }, `Latest result: ${l.toLowerCase()}`)));
-  const fieldBox = h("span", { class: "controls" });
+  const labels = Object.fromEntries(SITE.experiments.map((e) => [e.id, runLabels(runs.filter((r) => r.experiment === e.id))]));
+  const runName = (exp, rid) => (runInfo[`${exp}/${rid}`] ? labels[exp](runInfo[`${exp}/${rid}`]) : rid);
+  const expSel = filterSelect("Experiment", [["", "All experiments"], ...SITE.experiments.map((e) => [e.id, expTitle(e.id)])], query.get("exp"), () => { buildFieldSelects(); render(); });
+  const search = h("input", { type: "search", class: "search", value: query.get("q") || "", placeholder: "Search tasks", "aria-label": "Search tasks" });
+  const resultSel = filterSelect("Latest result", [["", "Any result"], ...STATUS.map(([k, l]) => [k, `Latest: ${l.toLowerCase()}`])], query.get("result"), () => render());
+  const fieldBox = h("span", { class: "toolbar-group" });
+  let filters = null;
   const count = h("span", { class: "count", "aria-live": "polite" });
   const copy = h("button", { type: "button", class: "btn" }, "Copy as TSV");
   const head = h("thead"), body = h("tbody");
+  const more = h("p", { class: "quiet small" });
   let selects = [], visible = [];
   const fieldsFor = (exp) => {
     const lists = exp ? [SITE.experiments.find((e) => e.id === exp)?.fields || []] : SITE.experiments.map((e) => e.fields || []);
@@ -401,50 +458,53 @@ async function viewTasks(query) {
   };
   function buildFieldSelects() {
     const pool = tasks.filter((t) => !expSel.value || t.experiment === expSel.value);
+    const was = Object.fromEntries(selects.map((sel) => [sel.dataset.key, sel.value]));
     selects = fieldsFor(expSel.value).map((f) => {
-      const vals = [...new Set(pool.flatMap((t) => [].concat(t.fields?.[f.key] ?? []).map(String)))].sort();
-      return h("select", { "aria-label": f.name, "data-key": f.key, onchange: render }, h("option", { value: "" }, `Any ${lowerFirst(f.name)}`),
-        vals.map((v) => h("option", { value: v, selected: query.get(f.key) === v }, v)));
-    }).filter((sel) => sel.options.length > 1);
-    fieldBox.replaceChildren(...selects);
+      const vals = [...new Set(pool.flatMap((t) => [].concat(t.fields?.[f.key] ?? []).map(String)))].sort(natural);
+      if (vals.length < 2 || vals.length > 60) return null;
+      const sel = filterSelect(f.name, [["", "Any"], ...vals.map((v) => [v, v])], was[f.key] ?? query.get(f.key), () => render());
+      sel.dataset.key = f.key;
+      return sel;
+    }).filter(Boolean);
+    filters = selects.length ? filtersMenu(selects, () => render()) : null;
+    fieldBox.replaceChildren(...(filters ? [filters.menu] : []));
   }
   function latest(t) {
-    const ids = Object.keys(t.results).sort((a, b) => String(runInfo[`${t.experiment}/${b}`]?.date || "").localeCompare(String(runInfo[`${t.experiment}/${a}`]?.date || "")));
+    const when = (rid) => `${runInfo[`${t.experiment}/${rid}`]?.date || ""} ${rid}`;
+    const ids = Object.keys(t.results).sort((a, b) => when(b).localeCompare(when(a)));
     return ids.length ? t.results[ids[0]][0][0] : null;
   }
   function render() {
-    for (const sel of [expSel, resultSel, ...selects]) sel.classList.toggle("set", Boolean(sel.value));
     visible = tasks.filter((t) => {
       if (expSel.value && t.experiment !== expSel.value) return false;
       for (const sel of selects) if (sel.value && ![].concat(t.fields?.[sel.dataset.key] ?? []).map(String).includes(sel.value)) return false;
-      if (resultSel.value && latest(t) !== resultSel.value) return false;
+      if (resultSel.value && (latest(t) || "skipped") !== resultSel.value) return false;
       return matches([t.id, t.title, t.summary || "", t.experiment, ...Object.values(t.fields || {}).flat().map(String)].join(" ").toLowerCase(), search.value);
     });
-    count.textContent = `${visible.length.toLocaleString()} of ${tasks.length.toLocaleString()} tasks`;
-    head.replaceChildren(h("tr", {}, h("th", {}, "Task"), expSel.value ? null : h("th", {}, "Experiment"), h("th", {}, "Details"), h("th", {}, "Results")));
+    filters?.update();
+    keepQuery("#/tasks", { exp: expSel.value, ...Object.fromEntries(selects.map((sel) => [sel.dataset.key, sel.value])), result: resultSel.value, q: search.value });
+    const total = expSel.value ? tasks.filter((t) => t.experiment === expSel.value).length : tasks.length;
+    count.textContent = `${visible.length.toLocaleString()} of ${total.toLocaleString()}`;
+    more.textContent = visible.length > 600 ? "First 600 shown" : "";
+    head.replaceChildren(h("tr", {}, h("th", {}, "Task"), expSel.value ? null : h("th", {}, "Experiment"), h("th", {}, "Results")));
     body.replaceChildren(...visible.slice(0, 600).map((t) => {
       const defs = SITE.experiments.find((e) => e.id === t.experiment)?.fields || [];
       return h("tr", {},
-        h("td", { style: "min-width:240px" }, h("a", { class: "task-link name", href: taskURL(t.experiment, t.id) }, t.title),
-          t.summary ? h("div", { class: "sub" }, t.summary) : null),
-        expSel.value ? null : h("td", {}, h("a", { class: "exp-link", href: expURL(t.experiment) }, expTitle(t.experiment))),
-        h("td", {}, fieldValues(t.fields, defs)),
+        h("td", { class: "wide" }, h("a", { class: "task-link name", href: taskURL(t.experiment, t.id) }, t.title),
+          h("div", { class: "sub" }, t.summary ? h("span", {}, t.summary) : fieldValues(t.fields, defs))),
+        expSel.value ? null : h("td", { class: "clip" }, h("a", { class: "exp-link", href: expURL(t.experiment), title: expTitle(t.experiment) }, expTitle(t.experiment))),
         h("td", {}, h("span", { class: "marks" }, Object.entries(t.results).flatMap(([rid, cells]) => cells.map(([st, rw, trial]) =>
-          mark(st, { href: taskURL(t.experiment, t.id, rid, trial), label: `${runInfo[`${t.experiment}/${rid}`]?.name || rid}: ${STATUS_NAME[st]}${rw !== null && rw !== undefined ? `, reward ${num(rw)}` : ""}` }))))));
+          mark(st, { href: taskURL(t.experiment, t.id, rid, trial), label: `${runName(t.experiment, rid)}: ${STATUS_NAME[st]}${rw !== null && rw !== undefined ? `, reward ${num(rw)}` : ""}` }))))));
     }));
   }
   copy.addEventListener("click", () => copyTSV(copy, ["experiment", "task", "title"], visible.map((t) => [t.experiment, t.id, t.title])));
-  expSel.addEventListener("change", () => { buildFieldSelects(); render(); });
-  resultSel.addEventListener("change", render);
   search.addEventListener("input", render);
   buildFieldSelects();
   render();
   show(
-    h("section", { class: "page-head" }, h("h1", {}, "Tasks")),
-    h("section", {}, h("div", { class: "controls" }, search, copy),
-      h("div", { class: "controls" }, expSel, fieldBox, resultSel, count),
-      h("div", { class: "table tall" }, h("table", {}, head, body)),
-      visible.length > 600 ? h("p", { class: "quiet small" }, "Showing the first 600. Narrow the search to see the rest.") : null));
+    h("section", {}, h("div", { class: "section-head" }, h("h1", {}, "Tasks")),
+      h("div", { class: "toolbar" }, search, expSel, fieldBox, resultSel, count, copy),
+      h("div", { class: "table tall" }, h("table", { class: "list" }, head, body)), more));
 }
 
 // ---- one task --------------------------------------------------------------------------------------
@@ -463,7 +523,7 @@ function loadPdfjs() {
   return pdfjs;
 }
 function pdfView(url, name, bar) {
-  const pages = h("div", { class: "pdf-pages" }, h("p", { class: "quiet" }, "Drawing the PDF…"));
+  const pages = h("div", { class: "pdf-pages" }, h("p", { class: "quiet" }, "Loading…"));
   let asText = false, doc = null;
   const btns = [["Page", false], ["Text", true]].map(([l, v]) => h("button", { type: "button", "aria-pressed": String(asText === v),
     onclick: () => { asText = v; btns.forEach((b, i) => b.setAttribute("aria-pressed", String(Boolean(i) === asText))); draw(); } }, l));
@@ -488,26 +548,24 @@ function pdfView(url, name, bar) {
     pages.replaceChildren(...out);
   }
   loadPdfjs().then((lib) => lib.getDocument(url).promise).then((d) => { doc = d; return draw(); })
-    .catch((e) => pages.replaceChildren(h("p", { class: "notice s-fail" }, `Couldn't draw this PDF (${e.message}). `, h("a", { href: url }, "Download it"))));
+    .catch((e) => pages.replaceChildren(h("p", { class: "notice s-fail" }, `Couldn't render PDF (${e.message}). `, h("a", { href: url }, "Download"))));
   return pages;
 }
 
 function fileView(t, f) {
-  const bar = h("div", { class: "viewer-bar" }, h("span", { class: "path" }, f ? f.path : "About this task"), f ? h("span", { class: "quiet" }, size(f.size)) : null);
+  const bar = h("div", { class: "viewer-bar" }, h("span", { class: "path" }, f ? f.path : "Overview"), f ? h("span", { class: "quiet" }, size(f.size)) : null);
   const right = h("span", { class: "right" });
   bar.append(right);
   const body = h("div", { class: "viewer-body" });
   if (!f) {
     const readme = t.files.find((x) => x.path === "README.md" && x.blob);
-    body.append(...[h("h2", {}, t.title), t.summary ? h("p", {}, t.summary) : null,
-      Object.keys(t.fields || {}).length ? h("dl", { class: "pairs" }, Object.entries(t.fields).flatMap(([k, v]) =>
-        [h("dt", {}, (SITE.experiments.find((e) => e.id === t.experiment)?.fields || []).find((x) => x.key === k)?.name || k), h("dd", {}, [].concat(v).join(", "))])) : null].filter(Boolean));
     if (t.prompt) body.append(h("h3", {}, "Prompt"), markdown(t.prompt));
     if (t.reference) body.append(h("h3", {}, "Reference answer"), markdown(t.reference));
     if (readme) getText(`blobs/${enc(readme.blob)}`).then((tx) => body.append(markdown(tx)), () => null);
+    if (!t.prompt && !t.reference && !readme) body.append(h("p", { class: "quiet" }, "No files"));
     return [bar, body];
   }
-  if (!f.blob) { body.append(h("p", { class: "notice" }, "This file is over 5 MB, so it isn't included.")); return [bar, body]; }
+  if (!f.blob) { body.append(h("p", { class: "notice" }, "Over 5 MB, not included")); return [bar, body]; }
   const url = `blobs/${enc(f.blob)}`;
   if (f.kind === "pdf") { body.append(pdfView(url, f.path, right)); right.append(h("a", { href: url, download: f.path.split("/").pop() }, "Download")); return [bar, body]; }
   if (f.kind === "image") { body.append(h("img", { src: url, alt: f.path, style: "max-width:100%" })); return [bar, body]; }
@@ -528,7 +586,9 @@ const fileState = { key: null, path: undefined };
 function filesPane(t) {
   const list = h("nav", { class: "file-list", "aria-label": "Task files" });
   const viewer = h("div", { class: "viewer" });
-  const groups = new Map([["About", [null]]]);
+  const readme = t.files.some((x) => x.path === "README.md");
+  const hasOverview = Boolean(t.prompt || t.reference || readme);
+  const groups = new Map();
   for (const f of t.files) { if (!groups.has(f.group)) groups.set(f.group, []); groups.get(f.group).push(f); }
   const order = [...groups.keys()].sort((a, b) => (GROUP_ORDER.indexOf(a) + 1 || 50) - (GROUP_ORDER.indexOf(b) + 1 || 50));
   const common = (files) => { // the folder every file in a group shares, dropped so names stay short
@@ -543,16 +603,16 @@ function filesPane(t) {
     for (const b of list.querySelectorAll("button")) b.setAttribute("aria-current", String(b.dataset.path === (f ? f.path : "")));
     viewer.replaceChildren(...fileView(t, f));
   }
+  if (hasOverview) list.append(h("div", { class: "file-group" }, h("button", { type: "button", "data-path": "", onclick: () => open(null) }, h("span", {}, "Overview"), h("span", {}))));
   for (const g of order) {
     const files = groups.get(g), pre = common(files);
-    list.append(h("div", { class: "file-group" }, h("h3", {}, g), files.map((f) => f
-      ? h("button", { type: "button", "data-path": f.path, title: f.path, onclick: () => open(f) }, h("span", {}, f.path.slice(pre.length) || f.path), h("span", {}, size(f.size)))
-      : h("button", { type: "button", "data-path": "", onclick: () => open(null) }, h("span", {}, "Overview"), h("span", {})))));
+    list.append(h("div", { class: "file-group" }, h("h3", {}, g), files.map((f) =>
+      h("button", { type: "button", "data-path": f.path, title: f.path, onclick: () => open(f) }, h("span", {}, f.path.slice(pre.length) || f.path), h("span", {}, size(f.size))))));
   }
   const pick = t.files.find((f) => f.path === fileState.path)
     || (fileState.path === null ? null : t.files.find((f) => f.group === "Prompt") || t.files.find((f) => f.path === "instruction.md"));
-  open(pick || null);
-  return h("section", { class: "pane" }, h("div", { class: "pane-head" }, h("span", { class: "kind task" }, "Task"), h("h2", {}, t.files.length ? "Files" : "The task")),
+  open(pick || (hasOverview || !t.files.length ? null : t.files[0]));
+  return h("section", { class: "pane" }, h("div", { class: "pane-head" }, h("h2", {}, t.files.length ? "Files" : "Task")),
     h("div", { class: `files${t.files.length ? "" : " no-files"}` }, t.files.length ? list : null, viewer));
 }
 
@@ -569,7 +629,7 @@ function timeline(d) {
 }
 
 function stepsView(d) {
-  if (!d.steps?.length) return h("p", { class: "quiet" }, "No steps were recorded for this trial.");
+  if (!d.steps?.length) return h("p", { class: "quiet" }, "No steps");
   return h("ol", { class: "steps" }, d.steps.map((st, i) => {
     const who = ["agent", "user", "system"].includes(st.source) ? st.source : "system";
     const body = [];
@@ -577,15 +637,15 @@ function stepsView(d) {
       body.push(h("div", { class: "thought" }, st.analysis ? h("p", {}, h("b", {}, "Analysis"), st.analysis) : null, st.plan ? h("p", {}, h("b", {}, "Plan"), st.plan) : null));
     } else if (st.message) {
       const pre = h("pre", { class: "text" }, st.message);
-      body.push(st.message.length > 700 ? h("details", {}, h("summary", {}, `${i === 0 && who === "user" ? "Prompt" : "Message"} (${st.message.length.toLocaleString()} characters)`), pre) : pre);
+      body.push(st.message.length > 700 ? h("details", {}, h("summary", {}, `${st.message.length.toLocaleString()} chars`), pre) : pre);
     }
     if (st.reasoning) body.push(h("details", {}, h("summary", {}, "Reasoning"), h("pre", { class: "text" }, st.reasoning)));
     for (const c of st.calls || []) {
       const keys = c.args && (c.args.keystrokes ?? c.args.command ?? c.args.cmd);
       body.push(h("pre", { class: "cmd" }, keys !== undefined ? String(keys).replace(/\n$/, "") : `${c.name}(${JSON.stringify(c.args)})`));
     }
-    for (const o of st.output || []) body.push(o.length > 1500 ? h("details", {}, h("summary", {}, `Output (${o.length.toLocaleString()} characters)`), h("pre", { class: "out" }, o)) : h("pre", { class: "out" }, o));
-    if (st.done) body.push(h("p", { class: "quiet small" }, "The agent marked the task done here."));
+    for (const o of st.output || []) body.push(o.length > 1500 ? h("details", {}, h("summary", {}, `Output, ${o.length.toLocaleString()} chars`), h("pre", { class: "out" }, o)) : h("pre", { class: "out" }, o));
+    if (st.done) body.push(h("p", { class: "quiet small" }, "Done"));
     const tok = st.tokens?.prompt_tokens || st.tokens?.completion_tokens ? `${big(st.tokens.prompt_tokens)} in, ${big(st.tokens.completion_tokens)} out` : null;
     return h("li", { class: `step ${who}` }, h("div", { class: "step-who" }, h("b", {}, who === "user" ? "Prompt" : who === "agent" ? "Agent" : "System"),
       `step ${st.id ?? i + 1}`, st.time ? h("div", {}, clock(st.time)) : null, tok ? h("div", {}, tok) : null), h("div", { class: "step-body" }, body));
@@ -595,7 +655,7 @@ function stepsView(d) {
 function filesList(files, empty) {
   if (!files?.length) return h("p", { class: "quiet" }, empty);
   return h("div", { style: "display:grid;gap:16px" }, files.map((f) => h("section", {}, h("p", { class: "mono" }, f.path, " ", h("span", { class: "quiet" }, size(f.size))),
-    f.text !== undefined ? h("pre", { class: "text short" }, f.text || "(empty)") : h("p", { class: "quiet small" }, f.binary ? "A binary file." : "Too large to include."))));
+    f.text !== undefined ? h("pre", { class: "text short" }, f.text || "(empty)") : h("p", { class: "quiet small" }, f.binary ? "Binary" : "Too large"))));
 }
 
 async function trialPane(t, trials, cur, tab) {
@@ -605,7 +665,8 @@ async function trialPane(t, trials, cur, tab) {
   const byRun = new Map();
   for (const tr of trials) { if (!byRun.has(tr.run)) byRun.set(tr.run, []); byRun.get(tr.run).push(tr); }
   const picker = h("div", { class: "picker" }, h("div", { class: "picker-runs" }, [...byRun.entries()].map(([rid, list]) =>
-    h("span", { class: `picker-run${rid === cur.run ? " current" : ""}`, title: list[0].runNote || "" }, list[0].runName,
+    h("span", { class: `picker-run${rid === cur.run ? " current" : ""}`, title: list[0].runNote || "" },
+      rid === cur.run ? h("a", { class: "run-link", href: runURL(t.experiment, rid) }, list[0].runName) : list[0].runName,
       h("span", { class: "marks" }, list.map((tr) => mark(tr.status, { href: taskURL(t.experiment, t.id, rid, tr.id, tabNow), current: tr.run === cur.run && tr.id === cur.id,
         label: `${list[0].runName}: ${STATUS_NAME[tr.status]}${tr.reward !== undefined ? `, reward ${num(tr.reward)}` : ""}`, onclick: () => { keepScroll = true; } })))))));
   const tok = cur.tokens ? (cur.tokens.input || 0) + (cur.tokens.output || 0) : null;
@@ -614,26 +675,24 @@ async function trialPane(t, trials, cur, tab) {
     cur.seconds ? h("span", {}, "agent time ", h("b", {}, dur(cur.seconds))) : null, tok ? h("span", {}, h("b", {}, big(tok)), " tokens") : null,
     cur.cost_usd ? h("span", {}, h("b", {}, money(cur.cost_usd))) : null);
   const counts = { steps: d?.steps?.length, artifacts: d?.artifacts?.length, logs: d?.logs?.length };
-  const tabs = h("div", { class: "tabs", role: "tablist" }, type.tabs.map(([k, l]) => h("a", { role: "tab", href: taskURL(t.experiment, t.id, cur.run, cur.id, k),
-    "aria-selected": String(k === tabNow), onclick: () => { keepScroll = true; } }, l, counts[k] ? h("span", { class: "n" }, counts[k]) : null)));
+  const tabs = h("nav", { class: "tabs", "aria-label": "Trial" }, type.tabs.map(([k, l]) => h("a", { href: taskURL(t.experiment, t.id, cur.run, cur.id, k),
+    "aria-current": k === tabNow ? "page" : null, onclick: () => { keepScroll = true; } }, l, counts[k] ? h("span", { class: "n" }, counts[k]) : null)));
   let body;
-  if (!d) body = h("p", { class: "quiet" }, cur.status === "skipped" ? "This run didn't get to this task." : "No details were kept for this trial.");
+  if (!d) body = h("p", { class: "quiet" }, cur.status === "skipped" ? "Not run" : "No details");
   else if (tabNow === "steps") body = stepsView(d);
-  else if (tabNow === "artifacts") body = filesList(d.artifacts, "No files were kept from this trial.");
-  else if (tabNow === "logs") body = filesList(d.logs, "No logs were kept for this trial.");
+  else if (tabNow === "artifacts") body = filesList(d.artifacts, "No artifacts");
+  else if (tabNow === "logs") body = filesList(d.logs, "No logs");
   else {
     const rewards = Object.entries(d.rewards || {}).filter(([, v]) => typeof v === "number");
     body = h("div", { style: "display:grid;gap:22px" },
       d.exception ? h("div", { class: "notice s-fail" }, h("b", {}, d.exception.type), `: ${(d.exception.message || "").split("\n")[0]}`,
         d.exception.traceback ? h("details", {}, h("summary", {}, "Traceback"), h("pre", { class: "text" }, d.exception.traceback)) : null) : null,
       timeline(d),
-      rewards.length ? h("section", {}, h("h3", {}, "Verifier rewards"), h("dl", { class: "pairs" }, rewards.flatMap(([k, v]) => [h("dt", {}, k), h("dd", { class: "num" }, num(v))]))) : null,
+      rewards.length ? h("section", {}, h("h3", {}, "Rewards"), h("dl", { class: "pairs" }, rewards.flatMap(([k, v]) => [h("dt", {}, k), h("dd", { class: "num" }, num(v))]))) : null,
       (d.panels || []).map(panel),
       d.agent ? h("p", { class: "quiet small" }, [d.agent.name, d.agent.version, d.agent.model_info?.name].filter(Boolean).join(" · ")) : null);
   }
-  return h("section", { class: "pane" }, h("div", { class: "pane-head" }, h("span", { class: "kind trial" }, "Trial"),
-    h("h2", {}, h("a", { class: "run-link", href: runURL(t.experiment, cur.run) }, cur.runName)), cur.runNote && !cur.runName.includes(cur.runNote) ? h("span", { class: "quiet small" }, cur.runNote) : null),
-    h("div", { class: "trial-top" }, picker, numbers), tabs, h("div", { class: "trial-body" }, body));
+  return h("section", { class: "pane" }, h("div", { class: "trial-top" }, picker, numbers), tabs, h("div", { class: "trial-body" }, body));
 }
 
 let keepScroll = false;
@@ -641,15 +700,13 @@ async function viewTask(exp, id, runId, trialId, tab) {
   const [t, x] = await Promise.all([getJSON(`data/e/${enc(exp)}/t/${enc(id)}.json`), getJSON(`data/e/${enc(exp)}.json`)]);
   if (fileState.key !== `${exp}/${id}`) { fileState.key = `${exp}/${id}`; fileState.path = undefined; }
   const runs = await Promise.all(x.leaderboard.map((b) => getJSON(`data/e/${enc(exp)}/r/${enc(b.id)}.json`).catch(() => null)));
-  // Runs that share a name (the same model run twice) are told apart by their note, or failing that their date.
-  const named = runs.filter(Boolean).reduce((m, r) => m.set(r.name, (m.get(r.name) || 0) + 1), new Map());
-  const label = (r) => (named.get(r.name) > 1 ? `${r.name} (${r.note || day(r.date)})` : r.name);
+  const label = runLabels(runs.filter(Boolean));
   const trials = runs.filter(Boolean).flatMap((r) => r.trial_rows.filter((tr) => tr.task === id).map((tr) => ({ ...tr, run: r.id, runName: label(r), runNote: r.note })));
   const cur = trials.find((tr) => tr.run === runId && tr.id === trialId) || trials.find((tr) => tr.run === runId) || trials[0];
   const right = cur ? await trialPane(t, trials, cur, tab)
-    : h("section", { class: "pane" }, h("div", { class: "pane-head" }, h("span", { class: "kind trial" }, "Trial")), h("div", { class: "trial-body" }, h("p", { class: "quiet" }, "No run has tried this task yet.")));
+    : h("section", { class: "pane" }, h("div", { class: "trial-body" }, h("p", { class: "quiet" }, "No trials")));
   show(
-    h("section", { class: "page-head" }, h("p", { class: "crumbs" }, h("a", { href: "#/" }, "Experiments"), " / ", h("a", { href: expURL(exp) }, x.title), " / ", t.id),
+    h("section", { class: "page-head" }, h("p", { class: "crumbs" }, h("a", { href: "#/" }, "Experiments"), " / ", h("a", { href: expURL(exp) }, x.title)),
       h("h1", {}, t.title), t.summary ? h("p", { class: "lede" }, t.summary) : null,
       h("p", { class: "byline" }, h("span", { class: "mono" }, t.id), fieldValues(t.fields, x.fields || []))),
     h("div", { class: "task-split" }, filesPane(t), right));
@@ -659,63 +716,90 @@ async function viewTask(exp, id, runId, trialId, tab) {
 
 async function viewRuns() {
   const runs = await getJSON("data/runs.json");
+  const labels = Object.fromEntries(SITE.experiments.map((e) => [e.id, runLabels(runs.filter((r) => r.experiment === e.id))]));
+  const anyCost = runs.some((r) => r.cost_usd);
   show(
-    h("section", { class: "page-head" }, h("h1", {}, "Runs")),
-    h("div", { class: "table" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Run"), h("th", {}, "Experiment"), h("th", {}, "Harness"),
-      h("th", { class: "num" }, "Mean reward"), h("th", {}, "Results"), h("th", { class: "num" }, "Tokens"), h("th", { class: "num" }, "Cost"), h("th", {}, "Date"))),
-      h("tbody", {}, runs.map((r) => h("tr", {},
-        h("td", {}, h("a", { class: "run-link name", href: runURL(r.experiment, r.id) }, r.name), r.note ? h("div", { class: "sub" }, r.note) : null),
-        h("td", {}, h("a", { class: "exp-link", href: expURL(r.experiment) }, expTitle(r.experiment))),
-        h("td", {}, r.harness || "–"),
-        h("td", { class: "num" }, h("span", { class: "bar" }, h("span", { style: `width:${Math.round((r.reward || 0) * 100)}%` })), num(r.reward)),
-        h("td", { style: "min-width:150px" }, resultsBar(r.counts), h("div", { class: "sub" }, `${r.finished} of ${r.trials} ran, ${pct(r.pass_rate)} pass`)),
-        h("td", { class: "num" }, big(r.tokens)), h("td", { class: "num" }, money(r.cost_usd)), h("td", { class: "small nowrap" }, day(r.date))))))));
+    h("section", {}, h("div", { class: "section-head" }, h("h1", {}, "Runs"), h("span", { class: "count" }, runs.length)),
+      h("div", { class: "table" }, h("table", { class: "list" }, h("thead", {}, h("tr", {}, h("th", {}, "Run"), h("th", {}, "Experiment"), h("th", {}, "Harness"),
+        h("th", { class: "num" }, "Mean reward"), h("th", { class: "num" }, "Pass"), h("th", {}, "Results"), h("th", { class: "num" }, "Tokens"),
+        anyCost ? h("th", { class: "num" }, "Cost") : null, h("th", {}, "Date"))),
+        h("tbody", {}, runs.map((r) => h("tr", {},
+          h("td", { class: "wide" }, h("a", { class: "run-link name", href: runURL(r.experiment, r.id) }, labels[r.experiment]?.(r) || r.name),
+            r.model && r.model !== r.name ? h("div", { class: "sub mono" }, r.model) : null),
+          h("td", { class: "clip" }, h("a", { class: "exp-link", href: expURL(r.experiment), title: expTitle(r.experiment) }, expTitle(r.experiment))),
+          h("td", { class: "nowrap" }, r.harness || "–"),
+          rewardCell(r.reward),
+          h("td", { class: "num" }, pct(r.pass_rate)),
+          h("td", { class: "results" }, resultsBar(r.counts), r.finished !== r.trials ? h("div", { class: "sub" }, `${r.finished} / ${r.trials} ran`) : null),
+          h("td", { class: "num" }, big(r.tokens)), anyCost ? h("td", { class: "num" }, money(r.cost_usd)) : null, h("td", { class: "small nowrap" }, day(r.date)))))))));
 }
 
-async function viewRun(exp, id) {
+async function viewRun(exp, id, query) {
   const [r, x] = await Promise.all([getJSON(`data/e/${enc(exp)}/r/${enc(id)}.json`), getJSON(`data/e/${enc(exp)}.json`)]);
-  const search = h("input", { type: "search", class: "search", placeholder: "Search trials by task or note", "aria-label": "Search trials" });
-  const statusSel = h("select", { "aria-label": "Result" }, h("option", { value: "" }, "Any result"), STATUS.map(([k, l]) => h("option", { value: k }, l)));
-  const body = h("tbody");
-  const titles = Object.fromEntries(x.rows.map((row) => [row.task, row.title]));
+  const rowOf = Object.fromEntries(x.rows.map((row) => [row.task, row]));
+  const search = h("input", { type: "search", class: "search", value: query.get("q") || "", placeholder: "Search", "aria-label": "Search trials" });
+  const statusSel = filterSelect("Result", [["", "All results"], ...STATUS.map(([k, l]) => [k, l])], query.get("result"), () => render());
+  const count = h("span", { class: "count", "aria-live": "polite" });
+  const body = h("tbody"), more = h("p", { class: "quiet small" });
+  const hay = (t) => { const row = rowOf[t.task] || {};
+    return [t.task, row.title || "", t.note || "", t.error || "", ...Object.values(row.fields || {}).flat().map(String)].join(" ").toLowerCase(); };
   const render = () => {
-    statusSel.classList.toggle("set", Boolean(statusSel.value));
-    const rows = r.trial_rows.filter((t) => (!statusSel.value || t.status === statusSel.value) && matches(`${t.task} ${titles[t.task] || ""} ${t.note || ""} ${t.error || ""}`.toLowerCase(), search.value));
-    body.replaceChildren(...rows.slice(0, 1000).map((t) => h("tr", {},
-      h("td", {}, mark(t.status, { href: taskURL(exp, t.task, r.id, t.id) })),
-      h("td", {}, h("a", { class: "task-link", href: taskURL(exp, t.task, r.id, t.id) }, titles[t.task] || t.task), titles[t.task] && titles[t.task] !== t.task ? h("div", { class: "sub mono" }, t.task) : null),
-      h("td", { class: "num" }, num(t.reward)), h("td", { class: "num" }, t.turns ?? "–"), h("td", { class: "num" }, dur(t.seconds)),
-      h("td", { class: "num" }, big(t.tokens ? (t.tokens.input || 0) + (t.tokens.output || 0) : null)),
-      h("td", { class: "small" }, t.error || t.note || ""))));
+    const rows = r.trial_rows.filter((t) => (!statusSel.value || t.status === statusSel.value) && matches(hay(t), search.value));
+    keepQuery(runURL(exp, id), { q: search.value, result: statusSel.value });
+    count.textContent = `${rows.length.toLocaleString()} of ${r.trial_rows.length.toLocaleString()}`;
+    more.textContent = rows.length > 1000 ? "First 1,000 shown" : "";
+    body.replaceChildren(...rows.slice(0, 1000).map((t) => {
+      const title = rowOf[t.task]?.title;
+      return h("tr", {},
+        h("td", { class: "wide" }, h("span", { class: "with-mark" }, mark(t.status, { href: taskURL(exp, t.task, r.id, t.id) }),
+          h("a", { class: "task-link", href: taskURL(exp, t.task, r.id, t.id) }, title || t.task)),
+          title && title !== t.task ? h("div", { class: "sub mono" }, t.task) : null),
+        h("td", { class: "num" }, num(t.reward)), h("td", { class: "num" }, t.turns ?? "–"), h("td", { class: "num" }, dur(t.seconds)),
+        h("td", { class: "num" }, big(t.tokens ? (t.tokens.input || 0) + (t.tokens.output || 0) : null)),
+        h("td", { class: "small" }, t.error || t.note || ""));
+    }));
   };
   search.addEventListener("input", render);
-  statusSel.addEventListener("change", render);
   render();
   const report = r.report ? h("section", {}, h("div", { class: "section-head" }, h("h2", {}, "Report")), h("p", { class: "quiet" }, "Loading…")) : null;
-  if (report) getText(`data/e/${enc(exp)}/r/${enc(id)}/report.md`).then((tx) => report.lastChild.replaceWith(markdown(tx)), () => report.lastChild.replaceWith(h("p", { class: "quiet" }, "The report is missing.")));
-  const dims = Object.entries(r.scores || {});
+  if (report) getText(`data/e/${enc(exp)}/r/${enc(id)}/report.md`).then((tx) => report.lastChild.replaceWith(markdown(tx)), () => report.lastChild.replaceWith(h("p", { class: "quiet" }, "No report")));
+  const dims = extraDims([r]).map((d) => [d, r.scores[d]]);
+  // One field's breakdown at a time; the "Ran" column is what the mean is over.
+  const groups = r.by_field.filter((g) => g.rows.length > 1);
+  const groupBox = h("div", {});
+  const drawGroup = (key) => {
+    const g = groups.find((x) => x.key === key) || groups[0];
+    groupBox.replaceChildren(h("div", { class: "table" }, h("table", { class: "list" }, h("thead", {}, h("tr", {}, h("th", {}, g.name), h("th", { class: "num" }, "Ran"),
+      h("th", { class: "num" }, "Mean reward"), h("th", { class: "num" }, "Pass"), h("th", {}, "Results"))),
+      h("tbody", {}, [...g.rows].sort((a, b) => natural(String(a.value), String(b.value))).map((row) => h("tr", {},
+        h("td", {}, h("a", { href: `#/tasks?exp=${enc(exp)}&${enc(g.key)}=${enc(row.value)}` }, row.value)),
+        h("td", { class: "num" }, (row.finished ?? row.trials).toLocaleString()), rewardCell(row.reward), h("td", { class: "num" }, pct(row.pass_rate)),
+        h("td", { class: "results" }, resultsBar(row.counts))))))));
+  };
+  const groupSel = groups.length ? h("select", { "aria-label": "Field", onchange: (e) => drawGroup(e.target.value) }, groups.map((g) => h("option", { value: g.key }, g.name))) : null;
+  if (groups.length) drawGroup(groups[0].key);
   show(
-    h("section", { class: "page-head" }, h("p", { class: "crumbs" }, h("a", { href: "#/" }, "Experiments"), " / ", h("a", { href: expURL(exp) }, x.title), " / ", r.id),
+    h("section", { class: "page-head" }, h("p", { class: "crumbs" }, h("a", { href: "#/" }, "Experiments"), " / ", h("a", { href: expURL(exp) }, x.title)),
       h("h1", {}, r.name), r.note ? h("p", { class: "lede" }, r.note) : null,
-      h("p", { class: "byline" }, r.model ? h("span", { class: "mono" }, r.model) : null, r.harness ? h("span", {}, r.harness) : null,
+      h("p", { class: "byline" }, r.model && r.model !== r.name ? h("span", { class: "mono" }, r.model) : null, r.harness ? h("span", {}, r.harness) : null,
         r.date ? h("span", {}, day(r.date)) : null, (r.links || []).map((l) => h("a", { href: l.url }, l.label)))),
-    h("div", { class: "figures" },
-      figure("Mean reward", num(r.reward), r.pass_rate !== null ? `${pct(r.pass_rate)} of trials pass` : null),
-      h("div", { class: "figure wide" }, h("span", { class: "label" }, "Trials"), h("span", { class: "value" }, r.finished, h("small", {}, ` of ${r.trials} ran`)), resultsBar(r.counts), key(r.counts)),
-      figure("Median agent time", dur(r.median_seconds), r.median_turns !== null ? `${r.median_turns} steps` : null),
-      figure("Cost", money(r.cost_usd), r.tokens ? `${big(r.tokens)} tokens` : null)),
-    dims.length ? h("section", {}, h("div", { class: "section-head" }, h("h2", {}, "Score parts"), h("span", { class: "aside" }, "mean over trials")), scoreStrip(dims)) : null,
+    stats([
+      ["Mean reward", num(r.reward)],
+      r.pass_rate !== null ? ["Pass", pct(r.pass_rate)] : null,
+      ...dims.map(([k, v]) => [k, num(v)]),
+      ["Trials", r.finished.toLocaleString(), r.finished !== r.trials ? ` / ${r.trials.toLocaleString()}` : null],
+      r.median_seconds !== null ? ["Median time", dur(r.median_seconds)] : null,
+      r.median_turns !== null ? ["Median steps", r.median_turns] : null,
+      r.tokens ? ["Tokens", big(r.tokens)] : null,
+      r.cost_usd ? ["Cost", money(r.cost_usd)] : null]),
+    h("div", { class: "results-wide" }, resultsBar(r.counts), key(r.counts)),
     passAtK([r]),
-    r.by_field.length ? h("div", { class: "group-tables" }, r.by_field.map((g) => h("section", {}, h("div", { class: "section-head" }, h("h2", {}, `By ${lowerFirst(g.name)}`)),
-      h("div", { class: "table" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, g.name), h("th", { class: "num" }, "Trials"), h("th", { class: "num" }, "Mean reward"), h("th", {}, "Results"))),
-        h("tbody", {}, g.rows.map((row) => h("tr", {}, h("td", {}, h("a", { href: `#/tasks?exp=${enc(exp)}&${enc(g.key)}=${enc(row.value)}` }, row.value)),
-          h("td", { class: "num" }, row.trials), h("td", { class: "num" }, h("span", { class: "bar" }, h("span", { style: `width:${Math.round((row.reward || 0) * 100)}%` })), num(row.reward)),
-          h("td", { style: "min-width:110px" }, resultsBar(row.counts)))))))))) : null,
-    report,
-    h("section", {}, h("div", { class: "section-head" }, h("h2", {}, "Trials"), h("span", { class: "aside" }, `${r.trial_rows.length}`)),
-      h("div", { class: "controls" }, search, statusSel),
-      h("div", { class: "table tall" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, ""), h("th", {}, "Task"), h("th", { class: "num" }, "Reward"),
-        h("th", { class: "num" }, "Steps"), h("th", { class: "num" }, "Agent time"), h("th", { class: "num" }, "Tokens"), h("th", {}, "Note"))), body))));
+    h("section", {}, h("div", { class: "section-head" }, h("h2", {}, "Trials")),
+      h("div", { class: "toolbar" }, search, statusSel, count),
+      h("div", { class: "table tall" }, h("table", { class: "list" }, h("thead", {}, h("tr", {}, h("th", {}, "Task"), h("th", { class: "num" }, "Reward"),
+        h("th", { class: "num" }, "Steps"), h("th", { class: "num" }, "Agent time"), h("th", { class: "num" }, "Tokens"), h("th", {}, "Note"))), body)), more),
+    groups.length ? h("section", {}, h("div", { class: "section-head" }, h("h2", {}, "By"), groupSel), groupBox) : null,
+    report);
 }
 
 // ---- routing ------------------------------------------------------------------------------------------
@@ -730,15 +814,15 @@ async function navigate() {
   const { parts, query } = route();
   try {
     if (parts[0] === "e" && parts[1] && parts[2] === "t" && parts[3]) { markNav("experiments"); await viewTask(parts[1], parts[3], parts[4], parts[5], parts[6]); }
-    else if (parts[0] === "e" && parts[1] && parts[2] === "r" && parts[3]) { markNav("runs"); await viewRun(parts[1], parts[3]); }
-    else if (parts[0] === "e" && parts[1]) { markNav("experiments"); await viewExperiment(parts[1]); }
+    else if (parts[0] === "e" && parts[1] && parts[2] === "r" && parts[3]) { markNav("runs"); await viewRun(parts[1], parts[3], query); }
+    else if (parts[0] === "e" && parts[1]) { markNav("experiments"); await viewExperiment(parts[1], query); }
     else if (parts[0] === "tasks") { markNav("tasks"); await viewTasks(query); }
     else if (parts[0] === "runs") { markNav("runs"); await viewRuns(); }
     else { markNav("experiments"); await viewHome(); }
     if (!keepScroll) window.scrollTo(0, 0);
     keepScroll = false;
   } catch (err) {
-    show(h("p", { class: "notice s-fail" }, `This page couldn't load: ${err.message}`), h("p", {}, h("a", { href: "#/" }, "Back to the experiments")));
+    show(h("p", { class: "notice s-fail" }, `Error: ${err.message}`), h("p", {}, h("a", { href: "#/" }, "Back")));
   }
 }
 
@@ -746,15 +830,19 @@ async function navigate() {
   try {
     SITE = await getJSON("data/site.json");
   } catch (err) {
-    show(h("p", { class: "notice s-fail" }, `There's no data/site.json here. Build the site with evals-viewer build. (${err.message})`));
+    show(h("p", { class: "notice s-fail" }, `Missing data/site.json (${err.message})`));
     return;
   }
   document.title = SITE.title;
   document.getElementById("site-title").textContent = SITE.title;
   const links = [...(SITE.links || [])];
-  if (SITE.repo) links.push({ label: "Source and pull requests", url: `https://github.com/${SITE.repo}` });
+  if (SITE.repo) links.push({ label: "GitHub", url: `https://github.com/${SITE.repo}` });
   document.getElementById("site-links").replaceChildren(...links.map((l) => h("a", { href: l.url }, l.label)));
-  document.getElementById("colophon").replaceChildren(`Built ${day(SITE.generated)} with `, h("a", { href: "https://github.com/LeonLiu368/evals-viewer" }, "evals-viewer"), ".");
+  document.getElementById("colophon").replaceChildren(`Built ${day(SITE.generated)}`);
+  // Menus close on Escape or a click outside them.
+  const closeMenus = (except) => document.querySelectorAll("details.menu[open]").forEach((d) => { if (d !== except) d.open = false; });
+  document.addEventListener("click", (e) => closeMenus(e.target.closest("details.menu")));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenus(null); });
   window.addEventListener("hashchange", navigate);
   navigate();
 })();

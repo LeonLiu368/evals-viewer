@@ -99,7 +99,7 @@ def by_field(run: dict, tasks: dict, fields: list[dict]) -> list[dict]:
             for v in _values(tasks.get(t["task"], {}), f["key"]):
                 groups[v].append(t)
         if groups:
-            rows = [{"value": v, **{k: st[k] for k in ("trials", "reward", "pass_rate", "counts")}} for v, st in ((v, stats(ts)) for v, ts in groups.items())]
+            rows = [{"value": v, **{k: st[k] for k in ("trials", "finished", "reward", "pass_rate", "counts")}} for v, st in ((v, stats(ts)) for v, ts in groups.items())]
             out.append({"key": f["key"], "name": f.get("name", f["key"]), "rows": sorted(rows, key=lambda r: (-r["trials"], r["value"]))})
     return out
 
@@ -278,6 +278,7 @@ def build(repo: Path, out: Path, *, repo_slug: str | None = None, token: str | N
                 "first_run": dates[0] if dates else None, "last_run": dates[-1] if dates else None,
                 "task_count": len(tasks), "cost_usd": round(sum(s.get("cost_usd") or 0 for s in summaries), 4),
                 "best": summaries[0]["name"] if summaries and summaries[0]["reward"] is not None else None,
+                "best_reward": summaries[0]["reward"] if summaries else None,
                 **stats(trials), "attempts": max((s["attempts"] for s in summaries), default=0)}
         exps.append(head)
         _write(data / "e" / f"{eid}.json", {**head, "leaderboard": summaries,

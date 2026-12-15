@@ -22,7 +22,7 @@ evals-viewer check
 evals-viewer serve          # http://127.0.0.1:8000
 ```
 
-Then open a pull request that adds `experiments/arithmetic/`. While it's open, the experiment shows on the site under "Not merged yet" (for pull requests from the owner or a collaborator); when it merges, it joins the main list. [docs/publishing.md](docs/publishing.md) walks through it, including how to have another repo's workflow open the pull request for you.
+Then open a pull request that adds `experiments/arithmetic/`. While it's open, the experiment shows on the site under "Drafts" (for pull requests from the owner or a collaborator); when it merges, it joins the main list. [docs/publishing.md](docs/publishing.md) walks through it, including how to have another repo's workflow open the pull request for you.
 
 ## The layout
 
@@ -38,7 +38,7 @@ site.yaml                            the site's title and links
 
 ## How the site is built
 
-The **Site** workflow runs `evals-viewer build --drafts` on every push to `main` and whenever a pull request with an experiment is opened, updated or closed. It reads every `experiments/*/experiment.yaml` on main, works out the numbers, looks up the pull request that added and last changed each experiment, and writes a static site to GitHub Pages. With `--drafts` it also reads the experiments in open pull requests from the owner and collaborators, and shows them as not merged. It always runs main's code: pull requests only supply data, and the page shows that data as text. Pull requests that touch `experiments/` or `task-sets/` run **Check experiments**, which runs `evals-viewer check` and builds a preview.
+The **Site** workflow runs `evals-viewer build --drafts` on every push to `main` and whenever a pull request with an experiment is opened, updated or closed. It reads every `experiments/*/experiment.yaml` on main, works out the numbers, looks up the pull request that added and last changed each experiment, and writes a static site to GitHub Pages. With `--drafts` it also reads the experiments in open pull requests from the owner and collaborators, and shows them as drafts. It always runs main's code: pull requests only supply data, and the page shows that data as text. Pull requests that touch `experiments/` or `task-sets/` run **Check experiments**, which runs `evals-viewer check` and builds a preview.
 
 Pages must be set to deploy from GitHub Actions (Settings → Pages → Source: GitHub Actions). With "Deploy from a branch", GitHub publishes the repo's raw files over the site.
 
