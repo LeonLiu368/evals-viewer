@@ -30,16 +30,28 @@
   --sans: "IBM Plex Sans", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
 }
+/* Dark: follows the OS unless the reader picked light or dark (the button in the header sets data-theme). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     color-scheme: dark;
     --paper: #161513; --paper-2: #1c1b18; --sunk: #11100e;
     --ink: #ece8df; --ink-2: #c4beb2; --quiet: #969083;
     --rule: #2d2b26; --rule-2: #44413a; --link: #95b6ea;
     --exp: #b9a2e0; --task: #6fc2b6; --run: #d7a660; --trial: #e48aa8;
     --pass: #5cb882; --partial: #d9a53a; --fail: #e0705f; --error: #7f9fd0; --skipped: #6f6a60;
+    --on-s: #121110;
   }
 }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #161513; --paper-2: #1c1b18; --sunk: #11100e;
+  --ink: #ece8df; --ink-2: #c4beb2; --quiet: #969083;
+  --rule: #2d2b26; --rule-2: #44413a; --link: #95b6ea;
+  --exp: #b9a2e0; --task: #6fc2b6; --run: #d7a660; --trial: #e48aa8;
+  --pass: #5cb882; --partial: #d9a53a; --fail: #e0705f; --error: #7f9fd0; --skipped: #6f6a60;
+  --on-s: #121110;
+}
+:root[data-theme="light"] { color-scheme: light; }
 
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
@@ -280,7 +292,10 @@ details > summary { cursor: pointer; color: var(--ink-2); font-size: 0.88rem; }
 /* ---- components shared by every page: icons, result squares, scores, chips, cards, panels -------------- */
 
 :root { --on-s: #fff; --radius: 8px; }
-@media (prefers-color-scheme: dark) { :root { --on-s: #121110; } }
+.theme-btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--rule-2); border-radius: 6px;
+  background: transparent; color: var(--ink-2); font-size: 0.84rem; cursor: pointer; }
+.theme-btn:hover { color: var(--ink); border-color: var(--ink-2); }
+.masthead-links { align-items: center; }
 .icon { width: 1em; height: 1em; flex: none; vertical-align: -0.14em; }
 
 .masthead nav { gap: 4px; }
@@ -376,3 +391,5 @@ table.list a.name { color: var(--ink); font-weight: 500; }
 .panel-head .toolbar { flex: 1 1 auto; }
 .title-line .name { max-width: 34ch; }
 td.wide { min-width: 200px; }
+.trial-body td, .trial-body th, .prose td { vertical-align: top; }
+.trial-body td:first-child { white-space: nowrap; }

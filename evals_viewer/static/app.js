@@ -153,6 +153,9 @@ const ICONS = {
   calendar: "M4 6.5h16V20H4zM4 10.5h16M8.5 3.5v5M15.5 3.5v5",
   steps: "M4 17l5-5-5-5M12 19h8",
   source: "M9 18l-6-6 6-6M15 6l6 6-6 6",
+  sun: "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4",
+  moon: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",
+  auto: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 3v18",
 };
 function icon(name, cls = "") {
   return s("svg", { class: `icon ${cls}`, viewBox: "0 0 24 24", "aria-hidden": "true", fill: "none", stroke: "currentColor", "stroke-width": 1.8,
@@ -214,7 +217,7 @@ function fieldValues(fields, defs) {
     if (v === undefined || v === null || v === "") continue;
     for (const x of Array.isArray(v) ? v : [v]) {
       const text = String(x);
-      out.push(h("span", {}, bare(text) ? h("span", { class: "field-name" }, `${lowerFirst(f.name)} `) : null, text));
+      out.push(h("span", {}, bare(text) && !f.many ? h("span", { class: "field-name" }, `${lowerFirst(f.name)} `) : null, text));
     }
   }
   return h("span", { class: "values" }, out);
@@ -259,18 +262,23 @@ function inline(text) {
   return out;
 }
 function markdown(src) {
-  const nodes = [], lines = String(src).split("\n"), blockStart = /^(#{1,6} |```|\s*([-*]|\d+\.) |\||>)/;
+  const nodes = [], lines = String(src).split("\n"), blockStart = /^(#{1,6} |\s*```|\s*([-*]|\d+\.) |\||>)/;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    if (line.startsWith("```")) {
-      const code = [];
-      for (i++; i < lines.length && !lines[i].startsWith("```"); i++) code.push(lines[i]);
+    if (/^\s*```/.test(line)) {
+      const indent = line.match(/^\s*/)[0].length, code = [];
+      for (i++; i < lines.length && !/^\s*```/.test(lines[i]); i++) code.push(lines[i].slice(Math.min(indent, lines[i].match(/^\s*/)[0].length)));
       nodes.push(h("pre", { class: "text" }, code.join("\n")));
     } else if (/^#{1,6} /.test(line)) {
       nodes.push(h(`h${Math.min(line.indexOf(" "), 3)}`, {}, inline(line.replace(/^#+ /, ""))));
     } else if (/^\s*([-*]|\d+\.) /.test(line)) {
       const ordered = /^\s*\d+\./.test(line), items = [];
-      for (; i < lines.length && /^\s*([-*]|\d+\.) /.test(lines[i]); i++) items.push(h("li", {}, inline(lines[i].replace(/^\s*([-*]|\d+\.) /, ""))));
+      for (; i < lines.length && /^\s*([-*]|\d+\.) /.test(lines[i]); i++) {
+        let text = lines[i].replace(/^\s*([-*]|\d+\.) /, "");
+        // a wrapped item carries on in indented lines
+        while (i + 1 < lines.length && /^\s{2,}\S/.test(lines[i + 1]) && !/^\s*([-*]|\d+\.) |^\s*```/.test(lines[i + 1])) text += ` ${lines[++i].trim()}`;
+        items.push(h("li", {}, inline(text)));
+      }
       i--;
       nodes.push(h(ordered ? "ol" : "ul", {}, items));
     } else if (line.startsWith("|")) {
@@ -323,7 +331,7 @@ async function viewHome(query) {
   const typeSel = types.length > 1 ? filterSelect("Type", [["", "All types"], ...types.map((t) => [t, TYPES[t]?.name || t])], query.get("type"), () => render()) : null;
   const stateSel = exps.some((e) => e.draft) && exps.some((e) => !e.draft)
     ? filterSelect("State", [["", "Merged and drafts"], ["merged", "Merged"], ["draft", "Drafts"]], query.get("state"), () => render()) : null;
-  const anyCost = exps.some((e) => e.cost_usd);
+  const anyCost = exps.some((e) => e.cost_usd), anyTok = exps.some((e) => e.tokens);
   const sub = h("p", { class: "panel-sub" });
   const body = h("tbody");
   function render() {
@@ -342,7 +350,7 @@ async function viewHome(query) {
         h("td", { class: "num" }, e.task_count.toLocaleString()),
         h("td", { class: "num" }, e.runs.length),
         h("td", { class: "mono-cell" }, trialsText(e.counts, e.finished, e.trials)),
-        h("td", { class: "num mono-cell" }, big(e.tokens)),
+        anyTok ? h("td", { class: "num mono-cell" }, big(e.tokens)) : null,
         anyCost ? h("td", { class: "num mono-cell" }, money(e.cost_usd)) : null,
         h("td", { class: "num mono-cell" }, score(e.best_reward ?? e.reward)));
     }));
@@ -353,7 +361,7 @@ async function viewHome(query) {
     sub,
     exps.length ? h("div", { class: "table" }, h("table", { class: "list" },
       h("thead", {}, h("tr", {}, h("th", {}, "Experiment"), h("th", {}, "Author"), h("th", {}, "Updated"), h("th", { class: "num" }, "Tasks"),
-        h("th", { class: "num" }, "Runs"), h("th", {}, "Trials"), h("th", { class: "num" }, "Tokens"), anyCost ? h("th", { class: "num" }, "Cost") : null,
+        h("th", { class: "num" }, "Runs"), h("th", {}, "Trials"), anyTok ? h("th", { class: "num" }, "Tokens") : null, anyCost ? h("th", { class: "num" }, "Cost") : null,
         h("th", { class: "num", title: "Mean reward of the best run" }, "Best score"))), body))
       : h("p", { class: "quiet" }, "No experiments yet. ", SITE.repo
         ? h("a", { href: `https://github.com/${SITE.repo}/blob/main/docs/publishing.md` }, "How to add one")
@@ -407,7 +415,7 @@ async function viewExperiment(id, query) {
       card("Last run", "calendar", day(x.last_run) || "–", x.first_run && x.first_run !== x.last_run ? `first ${day(x.first_run)}` : null)),
     twoOrOne(panelBox(h("h2", {}, "Runs"), null,
       h("div", { class: "table" }, h("table", { class: "list" }, h("thead", {}, h("tr", {}, h("th", {}, "Run"), h("th", {}, "Harness"), h("th", {}, "Trials"),
-        h("th", { class: "num" }, "Pass"), dims.map((d) => h("th", { class: "num" }, d)), h("th", { class: "num" }, "Tokens"), anyCost ? h("th", { class: "num" }, "Cost") : null,
+        h("th", { class: "num" }, "Pass"), dims.map((d) => h("th", { class: "num" }, d)), tokens ? h("th", { class: "num" }, "Tokens") : null, anyCost ? h("th", { class: "num" }, "Cost") : null,
         h("th", {}, "Date"), h("th", { class: "num" }, "Score"))),
         h("tbody", {}, board.map((b) => h("tr", {},
           h("td", { class: "wide" }, h("a", { class: "name", href: runURL(x.id, b.id) }, b.name), b.note ? h("span", { class: "quiet small" }, ` ${b.note}`) : null,
@@ -416,7 +424,7 @@ async function viewExperiment(id, query) {
           h("td", { class: "mono-cell" }, trialsText(b.counts, b.finished, b.trials)),
           h("td", { class: "num" }, pct(b.pass_rate)),
           dims.map((d) => h("td", { class: "num mono-cell" }, num(b.scores?.[d]))),
-          h("td", { class: "num mono-cell" }, big(b.tokens)),
+          tokens ? h("td", { class: "num mono-cell" }, big(b.tokens)) : null,
           anyCost ? h("td", { class: "num mono-cell" }, money(b.cost_usd)) : null,
           h("td", { class: "small nowrap" }, day(b.date)),
           h("td", { class: "num mono-cell" }, score(b.reward)))))))),
@@ -745,7 +753,7 @@ function filesList(files, empty) {
 
 async function trialPane(t, cur, tab) {
   const type = TYPES[t.type] || TYPES.harbor;
-  const tabNow = type.tabs.some(([k]) => k === tab) ? tab : "summary";
+  let tabNow = type.tabs.some(([k]) => k === tab) ? tab : "summary";
   const d = cur.detail ? await getGz(`data/e/${enc(t.experiment)}/r/${enc(cur.run)}/trials/${enc(cur.id)}.json.gz`).catch(() => null) : null;
   const tok = cur.tokens ? (cur.tokens.input || 0) + (cur.tokens.output || 0) : null;
   const numbers = h("div", { class: "trial-numbers" }, h("span", { class: `status-pill s-${cur.status}` }, mark(cur.status), STATUS_NAME[cur.status]),
@@ -753,16 +761,23 @@ async function trialPane(t, cur, tab) {
     cur.seconds ? h("span", {}, icon("clock"), h("b", {}, dur(cur.seconds))) : null, tok ? h("span", {}, icon("tokens"), h("b", {}, big(tok))) : null,
     cur.cost_usd ? h("span", {}, icon("cost"), h("b", {}, money(cur.cost_usd))) : null);
   const counts = { steps: d?.steps?.length, artifacts: d?.artifacts?.length, logs: d?.logs?.length };
-  const tabs = h("nav", { class: "tabs", "aria-label": "Trial" }, type.tabs.map(([k, l]) => h("a", { href: taskURL(t.experiment, t.id, cur.run, cur.id, k),
+  if (tabNow !== "summary" && !counts[tabNow]) tabNow = "summary";
+  const trialScores = Object.entries(cur.scores || {}).filter(([, v]) => typeof v === "number");
+  const facts = [cur.note || cur.error ? h("p", { class: cur.error ? "notice s-fail" : "quiet" }, cur.error || cur.note) : null,
+    trialScores.length ? h("section", {}, h("h3", {}, "Scores"), h("dl", { class: "pairs" }, trialScores.flatMap(([k, v]) => [h("dt", {}, k.replace(/_/g, " ")), h("dd", { class: "mono-cell" }, num(v))]))) : null]
+    .filter(Boolean);
+  // Tabs with nothing in them are left out; a trial that only has a summary shows no tab bar at all.
+  const shownTabs = type.tabs.filter(([k]) => k === "summary" || counts[k]);
+  const tabs = shownTabs.length < 2 ? null : h("nav", { class: "tabs", "aria-label": "Trial" }, shownTabs.map(([k, l]) => h("a", { href: taskURL(t.experiment, t.id, cur.run, cur.id, k),
     "aria-current": k === tabNow ? "page" : null, onclick: () => { keepScroll = true; } }, l, counts[k] ? h("span", { class: "n" }, counts[k]) : null)));
   let body;
-  if (!d) body = h("p", { class: "quiet" }, cur.status === "skipped" ? "Not run" : "No details");
+  if (!d) body = h("div", { style: "display:grid;gap:18px" }, facts.length ? facts : h("p", { class: "quiet" }, cur.status === "skipped" ? "Not run" : "No details"));
   else if (tabNow === "steps") body = stepsView(d);
   else if (tabNow === "artifacts") body = filesList(d.artifacts, "No artifacts");
   else if (tabNow === "logs") body = filesList(d.logs, "No logs");
   else {
     const rewards = Object.entries(d.rewards || {}).filter(([, v]) => typeof v === "number");
-    body = h("div", { style: "display:grid;gap:22px" },
+    body = h("div", { style: "display:grid;gap:22px" }, facts,
       d.exception ? h("div", { class: "notice s-fail" }, h("b", {}, d.exception.type), `: ${(d.exception.message || "").split("\n")[0]}`,
         d.exception.traceback ? h("details", {}, h("summary", {}, "Traceback"), h("pre", { class: "text" }, d.exception.traceback)) : null) : null,
       timeline(d),
@@ -770,7 +785,7 @@ async function trialPane(t, cur, tab) {
       (d.panels || []).map(panel),
       d.agent ? h("p", { class: "quiet small" }, [d.agent.name, d.agent.version, d.agent.model_info?.name].filter(Boolean).join(" · ")) : null);
   }
-  return h("section", { class: "pane" }, h("div", { class: "pane-head" }, h("h2", {}, cur.runName), numbers), tabs, h("div", { class: "trial-body" }, body));
+  return h("section", { class: "pane" }, h("div", { class: "pane-head" }, h("h2", {}, cur.runName), numbers), d ? tabs : null, h("div", { class: "trial-body" }, body));
 }
 
 // One card per run: its name and numbers on one line, then a square for each of its trials on this task.
@@ -810,7 +825,7 @@ async function viewTask(exp, id, runId, trialId, tab) {
     return [l[0].runName, sc.length ? sc.reduce((a, tr) => a + tr.reward, 0) / sc.length : null]; }).filter(([, v]) => v !== null).sort((a, b) => b[1] - a[1])[0];
   const defs = x.fields || [];
   const fieldChips = defs.flatMap((f) => [].concat(t.fields?.[f.key] ?? []).map(String).filter(Boolean)
-    .map((v) => chip(bare(v) ? `${lowerFirst(f.name)} ${v}` : v, "field", null)));
+    .map((v) => chip(bare(v) && !f.many ? `${lowerFirst(f.name)} ${v}` : v, "field", null)));
   show(
     pageHead({ crumbs: [h("a", { href: "#/" }, "Experiments"), h("a", { href: expURL(exp) }, x.title)], title: t.title, chips: fieldChips,
       meta: [t.title !== t.id ? h("span", { class: "mono" }, t.id) : null], lede: t.summary }),
@@ -829,10 +844,10 @@ async function viewTask(exp, id, runId, trialId, tab) {
 async function viewRuns() {
   const runs = await getJSON("data/runs.json");
   const labels = Object.fromEntries(SITE.experiments.map((e) => [e.id, runLabels(runs.filter((r) => r.experiment === e.id))]));
-  const anyCost = runs.some((r) => r.cost_usd);
+  const anyCost = runs.some((r) => r.cost_usd), anyTok = runs.some((r) => r.tokens);
   show(panelBox(h("h1", {}, "Runs"), null, h("p", { class: "panel-sub" }, `Showing ${runs.length}`),
     h("div", { class: "table" }, h("table", { class: "list" }, h("thead", {}, h("tr", {}, h("th", {}, "Run"), h("th", {}, "Experiment"), h("th", {}, "Harness"),
-      h("th", {}, "Trials"), h("th", { class: "num" }, "Pass"), h("th", { class: "num" }, "Avg steps"), h("th", { class: "num" }, "Tokens"),
+      h("th", {}, "Trials"), h("th", { class: "num" }, "Pass"), h("th", { class: "num" }, "Avg steps"), anyTok ? h("th", { class: "num" }, "Tokens") : null,
       anyCost ? h("th", { class: "num" }, "Cost") : null, h("th", {}, "Date"), h("th", { class: "num" }, "Score"))),
       h("tbody", {}, runs.map((r) => h("tr", {},
         h("td", { class: "wide" }, h("a", { class: "name", href: runURL(r.experiment, r.id) }, labels[r.experiment]?.(r) || r.name),
@@ -842,7 +857,7 @@ async function viewRuns() {
         h("td", { class: "mono-cell" }, trialsText(r.counts, r.finished, r.trials)),
         h("td", { class: "num" }, pct(r.pass_rate)),
         h("td", { class: "num mono-cell" }, r.median_turns ?? "–"),
-        h("td", { class: "num mono-cell" }, big(r.tokens)), anyCost ? h("td", { class: "num mono-cell" }, money(r.cost_usd)) : null,
+        anyTok ? h("td", { class: "num mono-cell" }, big(r.tokens)) : null, anyCost ? h("td", { class: "num mono-cell" }, money(r.cost_usd)) : null,
         h("td", { class: "small nowrap" }, day(r.date)),
         h("td", { class: "num mono-cell" }, score(r.reward)))))))));
 }
@@ -850,6 +865,8 @@ async function viewRuns() {
 async function viewRun(exp, id, query) {
   const [r, x] = await Promise.all([getJSON(`data/e/${enc(exp)}/r/${enc(id)}.json`), getJSON(`data/e/${enc(exp)}.json`)]);
   const rowOf = Object.fromEntries(x.rows.map((row) => [row.task, row]));
+  const has = (f) => r.trial_rows.some((t) => f(t) !== null && f(t) !== undefined);
+  const col = { turns: has((t) => t.turns), seconds: has((t) => t.seconds), tokens: has((t) => t.tokens) };
   const search = h("input", { type: "search", class: "search", value: query.get("q") || "", placeholder: "Search", "aria-label": "Search trials" });
   const statusSel = filterSelect("Result", [["", "All results"], ...STATUS.map(([k, l]) => [k, l])], query.get("result"), () => render());
   const count = h("p", { class: "panel-sub", "aria-live": "polite" });
@@ -867,8 +884,9 @@ async function viewRun(exp, id, query) {
         h("td", { class: "wide" }, h("span", { class: "with-mark" }, mark(t.status, { href: taskURL(exp, t.task, r.id, t.id) }),
           h("a", { class: "task-link", href: taskURL(exp, t.task, r.id, t.id) }, title || t.task)),
           title && title !== t.task ? h("div", { class: "sub mono" }, t.task) : null),
-        h("td", { class: "num mono-cell" }, score(t.reward)), h("td", { class: "num mono-cell" }, t.turns ?? "–"), h("td", { class: "num mono-cell" }, dur(t.seconds)),
-        h("td", { class: "num mono-cell" }, big(t.tokens ? (t.tokens.input || 0) + (t.tokens.output || 0) : null)),
+        h("td", { class: "num mono-cell" }, score(t.reward)), col.turns ? h("td", { class: "num mono-cell" }, t.turns ?? "–") : null,
+        col.seconds ? h("td", { class: "num mono-cell" }, dur(t.seconds)) : null,
+        col.tokens ? h("td", { class: "num mono-cell" }, big(t.tokens ? (t.tokens.input || 0) + (t.tokens.output || 0) : null)) : null,
         h("td", { class: "small" }, t.error || t.note || ""));
     }));
   };
@@ -906,7 +924,8 @@ async function viewRun(exp, id, query) {
     passAtK([r]),
     panelBox(h("h2", {}, "Trials"), [search, statusSel], count,
       h("div", { class: "table tall" }, h("table", { class: "list" }, h("thead", {}, h("tr", {}, h("th", {}, "Task"), h("th", { class: "num" }, "Reward"),
-        h("th", { class: "num" }, "Steps"), h("th", { class: "num" }, "Agent time"), h("th", { class: "num" }, "Tokens"), h("th", {}, "Note"))), body)), more),
+        col.turns ? h("th", { class: "num" }, "Steps") : null, col.seconds ? h("th", { class: "num" }, "Agent time") : null,
+        col.tokens ? h("th", { class: "num" }, "Tokens") : null, h("th", {}, "Note"))), body)), more),
     groups.length ? panelBox(h("h2", {}, "By field"), [groupSel], groupBox) : null,
     report);
 }
@@ -948,6 +967,21 @@ async function navigate() {
   if (SITE.repo) links.push({ label: "GitHub", url: `https://github.com/${SITE.repo}` });
   document.getElementById("site-links").replaceChildren(...links.map((l) => h("a", { href: l.url }, l.label)));
   document.getElementById("colophon").replaceChildren(`Built ${day(SITE.generated)}`);
+  // Theme: auto (follow the OS), light or dark; the choice is kept in this browser only.
+  const THEMES = [["auto", "Auto", "auto"], ["light", "Light", "sun"], ["dark", "Dark", "moon"]];
+  const themeBtn = document.getElementById("theme");
+  const readTheme = () => { try { return localStorage.getItem("evals-theme") || "auto"; } catch { return "auto"; } };
+  const setTheme = (t) => {
+    if (t === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+    try { if (t === "auto") localStorage.removeItem("evals-theme"); else localStorage.setItem("evals-theme", t); } catch { /* private mode */ }
+    const [, label, ic] = THEMES.find(([k]) => k === t) || THEMES[0];
+    themeBtn?.replaceChildren(icon(ic), label);
+    themeBtn?.setAttribute("title", `Theme: ${label.toLowerCase()} (click to change)`);
+  };
+  if (themeBtn) {
+    setTheme(readTheme());
+    themeBtn.addEventListener("click", () => { const i = THEMES.findIndex(([k]) => k === readTheme()); setTheme(THEMES[(i + 1) % THEMES.length][0]); });
+  }
   const NAV_ICONS = { experiments: "experiment", tasks: "tasks", runs: "runs" };
   for (const a of document.querySelectorAll(".masthead nav a")) a.prepend(icon(NAV_ICONS[a.dataset.section] || "tag"));
   // Menus close on Escape or a click outside them.
