@@ -393,3 +393,29 @@ table.list a.name { color: var(--ink); font-weight: 500; }
 td.wide { min-width: 200px; }
 .trial-body td, .trial-body th, .prose td { vertical-align: top; }
 .trial-body td:first-child { white-space: nowrap; }
+
+/* Models: the maker's tile, then the model's id. */
+.model-name { display: inline-flex; align-items: center; gap: 7px; min-width: 0; vertical-align: middle; }
+.model-text { overflow-wrap: anywhere; }
+.model-tile { flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; font: 600 0.68rem/1 var(--sans);
+  background: hsl(var(--hue) 55% 40%); color: #fff; letter-spacing: 0; }
+.model-tile.plain { background: var(--sunk); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--rule-2); }
+:root[data-theme="dark"] .model-tile:not(.plain) { background: hsl(var(--hue) 45% 52%); color: #111; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .model-tile:not(.plain) { background: hsl(var(--hue) 45% 52%); color: #111; } }
+.chip.model .model-tile { width: 15px; height: 15px; font-size: 0.6rem; border-radius: 4px; }
+h2.model-name .model-tile { width: 22px; height: 22px; font-size: 0.8rem; }
+table.grid th.run-col { text-align: center; vertical-align: bottom; min-width: 150px; max-width: 240px; }
+table.grid th.run-col .model-name { justify-content: center; font-family: var(--mono); font-size: 0.8rem; }
+table.grid th.run-col a { color: var(--ink); font-weight: 500; }
+table.grid th.run-col a:hover { color: var(--link); }
+table.grid th.run-col .sub { font-weight: 400; margin-top: 3px; }
+table.grid td.center { text-align: center; }
+table.grid td.center .cell { justify-content: center; }
+
+/* Task versions. */
+.version-line { margin-top: 5px; font-size: 0.78rem; }
+.version-tag { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-2); padding: 1px 5px; border: 1px solid var(--rule-2); border-radius: 4px; }
+.version-warn { display: inline-block; padding: 1px 6px; border-radius: 4px; color: var(--partial);
+  background: color-mix(in srgb, var(--partial) 12%, transparent); border: 1px solid color-mix(in srgb, var(--partial) 45%, transparent); }
+.chip.version { font-family: var(--mono); color: var(--ink-2); }
+.section-head .toolbar.end { margin-left: auto; }

@@ -31,7 +31,7 @@ SCHEMA = 1
 # The kinds of task an experiment can hold; the site shows each its own way. `generic` is anything: a task is a
 # folder of files, or just a prompt in experiment.yaml. `harbor` is a Harbor task folder (task.toml and the rest).
 TYPES = ("generic", "harbor")
-TRIAL_KEYS = ("status", "reward", "scores", "turns", "seconds", "tokens", "cost_usd", "note", "error")
+TRIAL_KEYS = ("status", "reward", "scores", "turns", "seconds", "tokens", "cost_usd", "note", "error", "task_version")
 DETAIL_KEYS = ("started_at", "finished_at", "phases", "rewards", "exception", "agent", "steps", "artifacts", "logs", "panels")
 STATUSES = ("pass", "partial", "fail", "error", "skipped")
 SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$")
@@ -121,9 +121,11 @@ class Experiment:
         return self.root / "tasks"
 
     def add_task(self, task_id: str, *, folder: Path | None = None, title: str | None = None, summary: str | None = None,
-                 fields: dict | None = None, prompt: str | None = None, reference: str | None = None, copy: bool = True) -> dict:
+                 fields: dict | None = None, prompt: str | None = None, reference: str | None = None, version: str | None = None,
+                 copy: bool = True) -> dict:
         """Add or replace a task. With `folder` and copy=True its files are copied into the tasks folder. `prompt` and
-        `reference` (markdown) are for tasks that are just text: what the model was asked, and a reference answer."""
+        `reference` (markdown) are for tasks that are just text: what the model was asked, and a reference answer.
+        `version` is the task's current version; trials added afterwards are marked as run on it."""
         _check_id("task", task_id)
         if folder is not None and copy:
             target = self.tasks_dir() / task_id
@@ -131,14 +133,17 @@ class Experiment:
                 if target.exists():
                     shutil.rmtree(target)
                 shutil.copytree(folder, target, ignore=shutil.ignore_patterns(*SKIP_PARTS))
-        entry = _clean({"id": task_id, "title": title, "summary": summary, "fields": fields or None, "prompt": prompt,
-                        "reference": reference})
+        entry = _clean({"id": task_id, "title": title, "summary": summary, "version": None if version is None else str(version),
+                        "fields": fields or None, "prompt": prompt, "reference": reference})
         tasks = [t for t in self.meta["tasks"]["list"] if t["id"] != task_id]
         self.meta["tasks"]["list"] = tasks + [entry]
         return entry
 
     def has_task(self, task_id: str) -> bool:
         return any(t["id"] == task_id for t in self.meta["tasks"]["list"])
+
+    def task_version(self, task_id: str) -> str | None:
+        return next((t.get("version") for t in self.meta["tasks"]["list"] if t["id"] == task_id), None)
 
     # --- runs and trials -------------------------------------------------------------------------------
 
@@ -163,8 +168,9 @@ class Experiment:
                   reward: float | None = None, scores: dict | None = None, turns: int | None = None,
                   seconds: float | None = None, tokens: dict | None = None, cost_usd: float | None = None,
                   note: str | None = None, error: str | None = None, detail: dict | None = None,
-                  pass_at: float = 0.999) -> dict:
-        """One attempt at one task. A run may hold several per task (pass@k). `detail` is the trial in full."""
+                  task_version: str | None = None, pass_at: float = 0.999) -> dict:
+        """One attempt at one task. A run may hold several per task (pass@k). `detail` is the trial in full.
+        `task_version` is the version of the task it ran on (default: the task's current version, if it has one)."""
         if run_id not in self._trials:
             raise ExperimentError(f"add_run({run_id!r}) first")
         _check_id("task", task_id)
@@ -172,8 +178,11 @@ class Experiment:
         status = status or status_of(reward, error=error is not None, pass_at=pass_at)
         if status not in STATUSES:
             raise ExperimentError(f"status must be one of {', '.join(STATUSES)}, not {status!r}")
+        if task_version is None:
+            task_version = self.task_version(task_id)
         row = _clean({"id": trial_id, "task": task_id, "status": status, "reward": reward, "scores": scores,
-                      "turns": turns, "seconds": seconds, "tokens": tokens, "cost_usd": cost_usd, "note": note, "error": error})
+                      "turns": turns, "seconds": seconds, "tokens": tokens, "cost_usd": cost_usd, "note": note, "error": error,
+                      "task_version": None if task_version is None else str(task_version)})
         if reward == 0:
             row["reward"] = 0.0
         if detail is not None:
@@ -303,7 +312,8 @@ def add_results(exp: Experiment, path: Path | str, run_id: str, *, pass_at: floa
         except (ValueError, KeyError, TypeError) as exc:
             raise ExperimentError(f"{path}:{n}: each line needs to be a JSON object with a \"task\"") from exc
         if not exp.has_task(task):
-            exp.add_task(task, title=row.get("title"), prompt=row.get("prompt"), reference=row.get("reference"))
+            exp.add_task(task, title=row.get("title"), prompt=row.get("prompt"), reference=row.get("reference"),
+                         version=row.get("task_version"))
             counts["tasks_added"] += 1
         seen[task] = seen.get(task, 0) + 1
         detail = {k: row[k] for k in DETAIL_KEYS if k in row}

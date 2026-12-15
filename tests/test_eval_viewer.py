@@ -351,3 +351,25 @@ def test_drafts_come_from_approved_open_pull_requests_only(tmp_path, monkeypatch
 
     monkeypatch.setattr(drafts, "open_pulls", lambda slug, token: (_ for _ in ()).throw(OSError("offline")))
     assert drafts.fetch_drafts(work, tmp_path / "d2", "o/r", None, log=lambda *_: None) == []
+
+
+def test_trials_remember_the_task_version_they_ran_on(tmp_path):
+    root = tmp_path / "repo"
+    exp = Experiment(root / "experiments" / "v", type="generic", title="Versions")
+    exp.add_task("t1", prompt="Do it.", version="1")
+    exp.add_run("old", model="openai/gpt-x")
+    exp.add_trial("old", "t1", reward=1.0)
+    exp.add_task("t1", prompt="Do it, properly.", version=2)
+    exp.add_run("new", model="qwen/qwen3-4b")
+    exp.add_trial("new", "t1", reward=0.0)
+    exp.add_trial("new", "t1", trial_id="t1__pinned", reward=0.5, task_version="1")
+    exp.save()
+    assert check(root / "experiments" / "v") == []
+    data = load(root / "experiments" / "v")
+    assert data["tasks"]["t1"]["version"] == "2"
+    assert [t["task_version"] for t in data["runs"]["old"]["trials"]] == ["1"]
+    assert sorted(t["task_version"] for t in data["runs"]["new"]["trials"]) == ["1", "2"]
+    build(root, tmp_path / "site", links=False)
+    row = json.loads((tmp_path / "site/data/e/v.json").read_text())["rows"][0]
+    assert row["version"] == "2" and row["cells"]["old"][0]["task_version"] == "1"
+    assert json.loads((tmp_path / "site/data/e/v/t/t1.json").read_text())["version"] == "2"

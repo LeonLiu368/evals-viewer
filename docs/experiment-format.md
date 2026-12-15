@@ -56,6 +56,7 @@ tasks:
     - id: q1
       title: Add three numbers
       summary: One line shown under the title.
+      version: "2"               # the task's current version (optional; see Task versions)
       fields: {difficulty: easy, tags: [addition]}
       prompt: |                  # what the model was asked (markdown), for tasks without a folder
         What is 17 + 25 + 8?
@@ -92,6 +93,10 @@ tasks:
       name: Documents
 ```
 
+### Task versions
+
+When a task changes (a fixed test, a clearer prompt), give it a `version`. Each trial records the version it ran on in `task_version`; `add_trial` and `evals-viewer add` fill that in from the task's version at the time, and the Harbor importer reads `version` from `task.toml`. When a task has trials on more than one version, the site shows a version dropdown on the experiment's task table and on the task's page, and marks tasks whose results are from an older version.
+
 ### Task sets
 
 When several experiments run the same task folders, put them in `task-sets/<name>/` once and point each experiment at them with `tasks.from: task-sets/<name>`. The site stores each file once however many tasks or experiments use it.
@@ -106,7 +111,7 @@ When several experiments run the same task folders, put them in `task-sets/<name
  "steps": [{"source": "user", "message": "Name a prime over 10."}, {"source": "agent", "message": "9"}]}
 ```
 
-- `trial`, `status`, `reward`, `scores`, `turns`, `seconds`, `tokens`, `cost_usd`, `note` and `error` go on the trial (see the next section).
+- `trial`, `status`, `reward`, `scores`, `turns`, `seconds`, `tokens`, `cost_usd`, `note`, `error` and `task_version` go on the trial (see the next section).
 - `output` is the model's final answer. It's shown on the trial's Summary.
 - `steps`, `phases`, `rewards`, `exception`, `agent`, `artifacts`, `logs` and `panels` make up the trial's full record (see [the trial in full](#runsruntrialstrialjsongz)).
 - `title`, `prompt` and `reference` describe the task, the first time it appears. Tasks not already in the experiment are added.
@@ -130,6 +135,7 @@ One line per trial, which is one attempt at one task. A run can hold several tri
 | `scores` | Other numbers worth averaging; each gets a column on the experiment page |
 | `turns`, `seconds`, `tokens`, `cost_usd` | Steps taken, time, tokens used, cost |
 | `note`, `error` | A few words shown beside the trial |
+| `task_version` | The version of the task it ran on (see [Task versions](#task-versions)) |
 | `detail` | `true` when `trials/<id>.json.gz` exists |
 
 ## runs/&lt;run&gt;/trials/&lt;trial&gt;.json.gz

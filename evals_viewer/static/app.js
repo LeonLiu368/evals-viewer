@@ -196,6 +196,44 @@ function avatar(name) {
   const hue = HUES[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % HUES.length];
   return h("span", { class: "who" }, h("span", { class: "avatar", style: `--hue:${hue}`, "aria-hidden": "true" }, name.charAt(0).toUpperCase()), name);
 }
+// Who made a model, from its id ("openai/gpt-5", "anthropic/claude-…", "qwen/qwen3-4b"), shown as a tile in that
+// maker's colour with its initial. Unknown makers get a grey tile with the model's own initial.
+const MAKERS = [
+  [/^openai\/|^(gpt|o[1-9]|codex|chatgpt)\b/i, "OpenAI", "O", 165],
+  [/^anthropic\/|claude/i, "Anthropic", "A", 22],
+  [/^google\/|gemini|gemma/i, "Google", "G", 215],
+  [/^(qwen|alibaba)\/|qwen|qwq/i, "Qwen", "Q", 262],
+  [/^meta(-llama)?\/|llama/i, "Meta", "M", 205],
+  [/^deepseek(-ai)?\/|deepseek/i, "DeepSeek", "D", 232],
+  [/^mistralai\/|mistral|mixtral|codestral|devstral/i, "Mistral", "M", 28],
+  [/^x-?ai\/|grok/i, "xAI", "X", null],
+  [/^(moonshotai|moonshot)\/|kimi/i, "Moonshot", "K", 280],
+  [/^(z-ai|zhipuai|thudm)\/|glm/i, "Zhipu", "Z", 190],
+  [/^nvidia\/|nemotron/i, "NVIDIA", "N", 95],
+  [/^microsoft\/|phi-?\d/i, "Microsoft", "M", 200],
+];
+function maker(model) {
+  const m = String(model || "");
+  const hit = MAKERS.find(([re]) => re.test(m));
+  if (hit) return { name: hit[1], letter: hit[2], hue: hit[3] };
+  const base = m.split("/").pop() || "?";
+  return { name: m.includes("/") ? m.split("/")[0] : null, letter: base.charAt(0).toUpperCase(), hue: null };
+}
+function modelTile(model, cls = "") {
+  const mk = maker(model);
+  return h("span", { class: `model-tile ${mk.hue === null ? "plain" : ""} ${cls}`, style: mk.hue === null ? null : `--hue:${mk.hue}`,
+    title: mk.name || null, "aria-hidden": "true" }, mk.letter);
+}
+// A run's model with its maker's tile: the model id when there is one, else the run's name.
+function modelName(r, { href, text } = {}) {
+  const label = text || r.model || r.name;
+  return h("span", { class: "model-name" }, modelTile(r.model || r.name), h(href ? "a" : "span", { class: "model-text", href, title: r.model || r.name }, label));
+}
+// True when a run's name says nothing its model id doesn't ("qwen3-4b" for "local/qwen3-4b").
+const namesModel = (r) => !r.model || [r.model, r.model.split("/").pop()].some((m) => m.toLowerCase() === String(r.name || "").toLowerCase());
+const modelChip = (model) => h("span", { class: "chip model" }, modelTile(model), model);
+// "2" -> "v2"; a version that isn't a number is shown as it is.
+const vtag = (v) => (v === null || v === undefined ? "" : /^\d/.test(String(v)) ? `v${v}` : String(v));
 // A stat card: a small label with an icon, a big number, then a few quiet lines.
 function card(label, iconName, value, ...lines) {
   return h("div", { class: "card" }, h("div", { class: "card-label" }, icon(iconName), label), h("div", { class: "card-value" }, value),
@@ -418,8 +456,8 @@ async function viewExperiment(id, query) {
         h("th", { class: "num" }, "Pass"), dims.map((d) => h("th", { class: "num" }, d)), tokens ? h("th", { class: "num" }, "Tokens") : null, anyCost ? h("th", { class: "num" }, "Cost") : null,
         h("th", {}, "Date"), h("th", { class: "num" }, "Score"))),
         h("tbody", {}, board.map((b) => h("tr", {},
-          h("td", { class: "wide" }, h("a", { class: "name", href: runURL(x.id, b.id) }, b.name), b.note ? h("span", { class: "quiet small" }, ` ${b.note}`) : null,
-            b.model && b.model !== b.name ? h("div", { class: "sub" }, chip(b.model, "model", "model")) : null),
+          h("td", { class: "wide" }, h("span", { class: "model-name" }, modelTile(b.model || b.name), h("a", { class: "name", href: runURL(x.id, b.id) }, b.name)), b.note ? h("span", { class: "quiet small" }, ` ${b.note}`) : null,
+            namesModel(b) ? null : h("div", { class: "sub mono" }, b.model)),
           h("td", { class: "nowrap" }, b.harness || "–"),
           h("td", { class: "mono-cell" }, trialsText(b.counts, b.finished, b.trials)),
           h("td", { class: "num" }, pct(b.pass_rate)),
@@ -462,6 +500,19 @@ function gridSection(x, board, query) {
   const VIEWS = [["", "All results"], ["pass", "Any pass"], ["partial", "Any partial"], ["fail", "Any fail"], ["all_fail", "All fail"],
     ["error", "Any error"], ["skipped", "Any not run"], ["differ", "Runs differ"]];
   const viewSel = filterSelect("Results", VIEWS, query.get("result"), () => render());
+  // Task versions. A task's current version is its own `version`, or else the newest one its trials ran on.
+  const ranOn = (row) => Object.values(row.cells).flat().map((c) => c.task_version).filter((v) => v !== undefined && v !== null).map(String);
+  const newest = (vs) => [...vs].sort(natural).pop();
+  const currentOf = (row) => (row.version !== undefined && row.version !== null ? String(row.version) : newest(ranOn(row)));
+  const versions = [...new Set(x.rows.flatMap((r) => [currentOf(r), ...ranOn(r)]).filter(Boolean))].sort(natural).reverse();
+  const versionSel = versions.length > 1 ? filterSelect("Task version", [["", "All versions"], ["latest", "Latest version"], ...versions.map((v) => [v, vtag(v)])],
+    query.get("version"), () => render()) : null;
+  const cellsOf = (row, b) => {
+    const cells = row.cells[b.id] || [], v = versionSel?.value;
+    if (!v) return cells;
+    const want = v === "latest" ? currentOf(row) : v;
+    return cells.filter((c) => String(c.task_version ?? "") === String(want ?? ""));
+  };
   const fieldSels = defs.map((f) => {
     const vals = [...new Set(x.rows.flatMap((r) => [].concat(r.fields?.[f.key] ?? []).map(String)))].sort(natural);
     if (vals.length < 2 || vals.length > 60) return null;
@@ -474,15 +525,16 @@ function gridSection(x, board, query) {
   const colLabel = h("span", {});
   const columns = board.length > 1 ? h("details", { class: "menu" }, h("summary", { class: "btn" }, colLabel),
     h("div", { class: "menu-body" }, board.map((b) => h("label", { class: "check" }, h("input", { type: "checkbox", checked: true,
-      onchange: (e) => { if (e.target.checked) cols.add(b.id); else cols.delete(b.id); render(); } }), label(b))))) : null;
+      onchange: (e) => { if (e.target.checked) cols.add(b.id); else cols.delete(b.id); render(); } }), modelTile(b.model || b.name), label(b))))) : null;
   const count = h("p", { class: "panel-sub", "aria-live": "polite" });
   const copy = h("button", { type: "button", class: "btn" }, "Copy as TSV");
   const head = h("thead"), body = h("tbody");
   const more = h("p", { class: "quiet small" });
   let visible = [];
   function keep(row, runs) {
-    const cells = runs.map((b) => row.cells[b.id] || []);
+    const cells = runs.map((b) => cellsOf(row, b));
     const all = cells.flat(), view = viewSel.value;
+    if (versionSel?.value && versionSel.value !== "latest" && !all.length) return false;
     const statuses = cells.map((c) => (c.length ? c.map((t) => t.status).sort().join() : "skipped"));
     if (view === "all_fail" && !(all.length && all.every((c) => c.status === "fail"))) return false;
     else if (view === "differ" && new Set(statuses).size < 2) return false;
@@ -492,39 +544,60 @@ function gridSection(x, board, query) {
     const fields = keys.flatMap((k) => [].concat(row.fields?.[k] ?? []).map(String));
     return matches([row.task, row.title, ...fields].join(" ").toLowerCase(), search.value);
   }
+  // Under the task's name: its version, and a warning when the results shown are all from an older one.
+  function versionLine(row, runs) {
+    if (!versionSel) return null;
+    const cur = currentOf(row);
+    const shown = [...new Set(runs.flatMap((b) => cellsOf(row, b)).map((c) => c.task_version).filter(Boolean).map(String))].sort(natural);
+    if (shown.length && cur && !shown.includes(cur)) {
+      return h("div", { class: "version-line" }, h("span", { class: "version-warn", title: `These results are from ${shown.map(vtag).join(", ")}; the task is now ${vtag(cur)}` },
+        `Newer task version · ${vtag(shown[shown.length - 1])} of ${vtag(cur)}`));
+    }
+    return cur ? h("div", { class: "version-line" }, h("span", { class: "version-tag" }, vtag(cur)),
+      shown.length > 1 ? h("span", { class: "quiet" }, ` results on ${shown.map(vtag).join(", ")}`) : null) : null;
+  }
+  // A column per run: the model and its maker's tile, then the harness (and the run's name, when it says more).
+  function runHead(b, runs) {
+    const who = (o) => `${o.model || o.name}|${o.harness || ""}|${namesModel(o) ? "" : o.name}`;
+    const twin = runs.filter((o) => who(o) === who(b)).length > 1;
+    const sub = [b.harness, namesModel(b) ? null : b.name, twin ? b.note || day(b.date) : null].filter(Boolean);
+    return h("th", { class: "run-col", title: label(b) }, modelName(b, { href: runURL(x.id, b.id) }),
+      sub.length ? h("div", { class: "sub" }, sub.join(" · ")) : null);
+  }
   function render() {
     const runs = board.filter((b) => cols.has(b.id));
     colLabel.textContent = `Runs ${runs.length}/${board.length}`;
-    head.replaceChildren(h("tr", {}, h("th", {}, "Task"), runs.map((b) => h("th", { class: "run-col" }, h("a", { href: runURL(x.id, b.id) }, b.name),
-      b.note ? h("div", { class: "sub" }, b.note) : label(b) !== b.name ? h("div", { class: "sub" }, day(b.date)) : null))));
+    head.replaceChildren(h("tr", {}, h("th", {}, "Task"), runs.map((b) => runHead(b, runs))));
     visible = x.rows.filter((r) => keep(r, runs));
     filters?.update();
-    keepQuery(expURL(x.id), { q: search.value, result: viewSel.value, ...Object.fromEntries(fieldSels.map((sel) => [sel.dataset.key, sel.value])) });
+    keepQuery(expURL(x.id), { q: search.value, result: viewSel.value, version: versionSel?.value,
+      ...Object.fromEntries(fieldSels.map((sel) => [sel.dataset.key, sel.value])) });
     count.textContent = `Showing ${visible.length.toLocaleString()} of ${x.rows.length.toLocaleString()}`;
     more.textContent = visible.length > 1000 ? `First 1,000 shown` : "";
     body.replaceChildren(...visible.slice(0, 1000).map((row) => h("tr", {},
       h("td", { class: "wide" }, h("a", { class: "task-link name", href: taskURL(x.id, row.task) }, row.title),
-        h("div", { class: "sub" }, row.title !== row.task ? h("span", { class: "mono" }, row.task) : null, fieldValues(row.fields, defs))),
+        h("div", { class: "sub" }, row.title !== row.task ? h("span", { class: "mono" }, row.task) : null, fieldValues(row.fields, defs)),
+        versionLine(row, runs)),
       runs.map((b) => {
-        const cells = row.cells[b.id] || [];
-        if (!cells.length) return h("td", { class: "quiet" }, "–");
+        const cells = cellsOf(row, b);
+        if (!cells.length) return h("td", { class: "quiet center" }, "–");
         const rw = cells.map((c) => c.reward).filter((v) => v !== undefined && v !== null);
-        return h("td", {}, h("div", { class: "cell" }, h("span", { class: "marks" }, cells.map((c) => mark(c.status, {
-          href: taskURL(x.id, row.task, b.id, c.id), label: `${STATUS_NAME[c.status]}${c.reward !== undefined && c.reward !== null ? `, reward ${num(c.reward)}` : ""}${c.note ? `, ${c.note}` : ""}` }))),
+        return h("td", { class: "center" }, h("div", { class: "cell" }, h("span", { class: "marks" }, cells.map((c) => mark(c.status, {
+          href: taskURL(x.id, row.task, b.id, c.id), label: `${STATUS_NAME[c.status]}${c.reward !== undefined && c.reward !== null ? `, reward ${num(c.reward)}` : ""}${c.task_version ? `, task ${vtag(c.task_version)}` : ""}${c.note ? `, ${c.note}` : ""}` }))),
           rw.length ? h("span", { class: "r" }, score(rw.reduce((a, v) => a + v, 0) / rw.length)) : null));
       }))));
   }
   copy.addEventListener("click", () => {
     const runs = board.filter((b) => cols.has(b.id));
-    copyTSV(copy, ["task", "title", ...keys, ...runs.flatMap((b) => [`${label(b)} result`, `${label(b)} reward`])],
-      visible.map((r) => [r.task, r.title, ...keys.map((k) => [].concat(r.fields?.[k] ?? []).join(" ")), ...runs.flatMap((b) => {
-        const cells = r.cells[b.id] || [], rw = cells.map((c) => c.reward).filter((v) => v !== undefined && v !== null);
+    copyTSV(copy, ["task", "title", ...(versionSel ? ["version"] : []), ...keys, ...runs.flatMap((b) => [`${label(b)} result`, `${label(b)} reward`])],
+      visible.map((r) => [r.task, r.title, ...(versionSel ? [currentOf(r) || ""] : []), ...keys.map((k) => [].concat(r.fields?.[k] ?? []).join(" ")), ...runs.flatMap((b) => {
+        const cells = cellsOf(r, b), rw = cells.map((c) => c.reward).filter((v) => v !== undefined && v !== null);
         return [cells.map((c) => c.status).join(" "), rw.length ? (rw.reduce((a, v) => a + v, 0) / rw.length).toFixed(4) : ""];
       })]));
   });
   search.addEventListener("input", render);
   render();
-  return panelBox(h("h2", {}, "Tasks"), [search, viewSel, filters?.menu, columns, copy], count,
+  return panelBox(h("h2", {}, "Tasks"), [search, viewSel, versionSel, filters?.menu, columns, copy], count,
     h("div", { class: "table tall" }, h("table", { class: "list grid" }, head, body)), more);
 }
 
@@ -785,11 +858,12 @@ async function trialPane(t, cur, tab) {
       (d.panels || []).map(panel),
       d.agent ? h("p", { class: "quiet small" }, [d.agent.name, d.agent.version, d.agent.model_info?.name].filter(Boolean).join(" · ")) : null);
   }
-  return h("section", { class: "pane" }, h("div", { class: "pane-head" }, h("h2", {}, cur.runName), numbers), d ? tabs : null, h("div", { class: "trial-body" }, body));
+  if (cur.task_version) numbers.append(h("span", { class: "version-tag" }, `task ${vtag(cur.task_version)}`));
+  return h("section", { class: "pane" }, h("div", { class: "pane-head" }, h("h2", { class: "model-name" }, modelTile(cur.model || cur.runName), cur.runName), numbers), d ? tabs : null, h("div", { class: "trial-body" }, body));
 }
 
 // One card per run: its name and numbers on one line, then a square for each of its trials on this task.
-function runCard(t, r, list, cur, tab) {
+function runCard(t, r, list, cur, tab, versions) {
   const scored = list.filter((x) => x.status !== "skipped" && x.status !== "error");
   const mean = (xs) => (xs.length ? xs.reduce((a, v) => a + v, 0) / xs.length : null);
   const rw = mean(scored.map((x) => x.reward).filter((v) => typeof v === "number"));
@@ -797,9 +871,10 @@ function runCard(t, r, list, cur, tab) {
   const stat = (k, v) => h("span", {}, h("span", { class: "quiet" }, k, " "), v);
   return h("article", { class: `run-card${cur && cur.run === r.id ? " current" : ""}` },
     h("div", { class: "run-card-head" },
-      h("a", { class: "name", href: runURL(t.experiment, r.id) }, list[0].runName),
-      r.model && r.model !== r.name ? chip(r.model, "model", "model") : null,
+      h("span", { class: "model-name" }, modelTile(r.model || r.name), h("a", { class: "name", href: runURL(t.experiment, r.id) }, list[0].runName)),
+      namesModel(r) ? null : h("span", { class: "quiet small mono" }, r.model),
       r.harness ? h("span", { class: "quiet small" }, r.harness) : null,
+      versions ? h("span", { class: "version-tag" }, [...new Set(list.map((tr) => tr.task_version).filter(Boolean))].sort(natural).map(vtag).join(", ") || "–") : null,
       h("span", { class: "run-card-stats" }, stat("trials", list.length), stat("avg score", score(rw)), secs !== null ? stat("avg time", dur(secs)) : null,
         r.date ? stat("run", day(r.date)) : null)),
     h("div", { class: "marks big" }, list.map((tr) => mark(tr.status, { href: taskURL(t.experiment, t.id, r.id, tr.id, tab), current: cur && tr.run === cur.run && tr.id === cur.id,
@@ -808,12 +883,22 @@ function runCard(t, r, list, cur, tab) {
 }
 
 let keepScroll = false;
+const versionPick = { key: null, value: "" };
 async function viewTask(exp, id, runId, trialId, tab) {
   const [t, x] = await Promise.all([getJSON(`data/e/${enc(exp)}/t/${enc(id)}.json`), getJSON(`data/e/${enc(exp)}.json`)]);
   if (fileState.key !== `${exp}/${id}`) { fileState.key = `${exp}/${id}`; fileState.path = undefined; }
   const runs = (await Promise.all(x.leaderboard.map((b) => getJSON(`data/e/${enc(exp)}/r/${enc(b.id)}.json`).catch(() => null)))).filter(Boolean);
   const label = runLabels(runs);
-  const byRun = runs.map((r) => [r, r.trial_rows.filter((tr) => tr.task === id).map((tr) => ({ ...tr, run: r.id, runName: label(r) }))]).filter(([, l]) => l.length);
+  const every = runs.map((r) => [r, r.trial_rows.filter((tr) => tr.task === id).map((tr) => ({ ...tr, run: r.id, runName: label(r), model: r.model }))]);
+  // Which version of the task to show results for, when its trials ran on more than one.
+  const current = t.version !== undefined && t.version !== null ? String(t.version) : null;
+  const versions = [...new Set([current, ...every.flatMap(([, l]) => l.map((tr) => tr.task_version))].filter((v) => v !== undefined && v !== null).map(String))].sort(natural).reverse();
+  if (versionPick.key !== `${exp}/${id}`) Object.assign(versionPick, { key: `${exp}/${id}`, value: "" });
+  if (versionPick.value && !versions.includes(versionPick.value)) versionPick.value = "";
+  const versionSel = versions.length > 1 ? filterSelect("Task version", [["", "All versions"],
+    ...versions.map((v) => [v, v === (current ?? versions[0]) ? `${vtag(v)} (current)` : vtag(v)])], versionPick.value,
+    () => { versionPick.value = versionSel.value; keepScroll = true; navigate(); }) : null;
+  const byRun = every.map(([r, l]) => [r, versionPick.value ? l.filter((tr) => String(tr.task_version ?? "") === versionPick.value) : l]).filter(([, l]) => l.length);
   const trials = byRun.flatMap(([, l]) => l);
   const cur = trials.find((tr) => tr.run === runId && tr.id === trialId) || trials.find((tr) => tr.run === runId) || trials[0];
   const right = cur ? await trialPane(t, cur, tab) : h("section", { class: "pane" }, h("div", { class: "trial-body" }, h("p", { class: "quiet" }, "No trials")));
@@ -827,15 +912,17 @@ async function viewTask(exp, id, runId, trialId, tab) {
   const fieldChips = defs.flatMap((f) => [].concat(t.fields?.[f.key] ?? []).map(String).filter(Boolean)
     .map((v) => chip(bare(v) && !f.many ? `${lowerFirst(f.name)} ${v}` : v, "field", null)));
   show(
-    pageHead({ crumbs: [h("a", { href: "#/" }, "Experiments"), h("a", { href: expURL(exp) }, x.title)], title: t.title, chips: fieldChips,
+    pageHead({ crumbs: [h("a", { href: "#/" }, "Experiments"), h("a", { href: expURL(exp) }, x.title)], title: t.title,
+      chips: [current ? h("span", { class: "chip version" }, vtag(current)) : null, ...fieldChips],
       meta: [t.title !== t.id ? h("span", { class: "mono" }, t.id) : null], lede: t.summary }),
     cards(
       card("Trials", "trials", trials.length, `${plural(byRun.length, "run")} · ${counts.pass} pass`, trials.length ? resultsBar(counts) : null),
       card("Best score", "score", score(bestRun?.[1] ?? null), bestRun?.[0]),
       secs.length ? card("Median time", "clock", dur(secs[Math.floor(secs.length / 2)])) : null,
       tok ? card("Tokens", "tokens", big(tok), `${big(Math.round(tok / trials.length))} per trial`) : null),
-    byRun.length ? h("section", {}, h("div", { class: "section-head" }, h("h2", {}, "Runs"), h("span", { class: "count" }, `${plural(byRun.length, "run")} · ${plural(trials.length, "trial")}`)),
-      h("div", { class: "run-cards" }, byRun.map(([r, l]) => runCard(t, r, l, cur, tab)))) : null,
+    byRun.length || versionSel ? h("section", {}, h("div", { class: "section-head" }, h("h2", {}, "Runs"), h("span", { class: "count" }, `${plural(byRun.length, "run")} · ${plural(trials.length, "trial")}`),
+      versionSel ? h("div", { class: "toolbar end" }, versionSel) : null),
+      h("div", { class: "run-cards" }, byRun.map(([r, l]) => runCard(t, r, l, cur, tab, Boolean(versionSel))))) : null,
     h("div", { class: "task-split" }, filesPane(t), right));
 }
 
@@ -850,8 +937,8 @@ async function viewRuns() {
       h("th", {}, "Trials"), h("th", { class: "num" }, "Pass"), h("th", { class: "num" }, "Avg steps"), anyTok ? h("th", { class: "num" }, "Tokens") : null,
       anyCost ? h("th", { class: "num" }, "Cost") : null, h("th", {}, "Date"), h("th", { class: "num" }, "Score"))),
       h("tbody", {}, runs.map((r) => h("tr", {},
-        h("td", { class: "wide" }, h("a", { class: "name", href: runURL(r.experiment, r.id) }, labels[r.experiment]?.(r) || r.name),
-          r.model && r.model !== r.name ? h("div", { class: "sub" }, chip(r.model, "model", "model")) : null),
+        h("td", { class: "wide" }, h("span", { class: "model-name" }, modelTile(r.model || r.name), h("a", { class: "name", href: runURL(r.experiment, r.id) }, labels[r.experiment]?.(r) || r.name)),
+          namesModel(r) ? null : h("div", { class: "sub mono" }, r.model)),
         h("td", { class: "clip" }, h("a", { href: expURL(r.experiment), title: expTitle(r.experiment) }, expTitle(r.experiment))),
         h("td", { class: "nowrap" }, r.harness || "–"),
         h("td", { class: "mono-cell" }, trialsText(r.counts, r.finished, r.trials)),
@@ -911,7 +998,7 @@ async function viewRun(exp, id, query) {
   if (groups.length) drawGroup(groups[0].key);
   show(
     pageHead({ crumbs: [h("a", { href: "#/" }, "Experiments"), h("a", { href: expURL(exp) }, x.title)], title: r.name,
-      chips: [r.model && r.model !== r.name ? chip(r.model, "model", "model") : null, r.harness ? chip(r.harness, "type", "runs") : null,
+      chips: [r.model && r.model !== r.name ? modelChip(r.model) : null, r.harness ? chip(r.harness, "type", "runs") : null,
         ...(r.links || []).map((l) => chip(l.label, "source", "source", l.url))],
       meta: [r.date ? day(r.date) : null], lede: r.note }),
     cards(

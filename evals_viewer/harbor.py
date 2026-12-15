@@ -57,7 +57,8 @@ def task_info(task_dir: Path) -> dict:
     fields = {k: v for k, v in {"difficulty": meta.get("difficulty"), "category": meta.get("category"),
                                 "tags": meta.get("tags")}.items() if v not in (None, "", [])}
     return {"title": t.get("description").rstrip(".") if plain and t.get("description") else name,
-            "summary": None if plain else t.get("description"), "fields": fields}
+            "summary": None if plain else t.get("description"), "fields": fields,
+            "version": str(t["version"]) if t.get("version") not in (None, "") else None}
 
 
 HARBOR_FIELDS = [{"key": "difficulty", "name": "Difficulty"}, {"key": "category", "name": "Category"},
@@ -222,7 +223,7 @@ def add_harbor(exp: Experiment, *, jobs: list[Path], tasks: list[Path] | None = 
         seen.add(task_id)
         if task_id in task_dirs:
             meta = task_info(task_dirs[task_id])
-            exp.add_task(task_id, folder=task_dirs[task_id], title=meta["title"], summary=meta["summary"],
+            exp.add_task(task_id, folder=task_dirs[task_id], title=meta["title"], summary=meta["summary"], version=meta["version"],
                          fields={k: v for k, v in meta["fields"].items() if k in {f["key"] for f in exp.meta["tasks"]["fields"]}})
             counts["tasks"] += 1
         elif not exp.has_task(task_id):

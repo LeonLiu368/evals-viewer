@@ -262,10 +262,11 @@ def build(repo: Path, out: Path, *, repo_slug: str | None = None, token: str | N
         grid = defaultdict(dict)
         for run in runs.values():
             for t in run["trials"]:
-                grid[t["task"]].setdefault(run["id"], []).append({k: t[k] for k in ("id", "status", "reward", "note", "error") if t.get(k) is not None})
+                grid[t["task"]].setdefault(run["id"], []).append({k: t[k] for k in ("id", "status", "reward", "note", "error", "task_version") if t.get(k) is not None})
         for tid, task in tasks.items():
             _write(data / "e" / eid / "t" / f"{tid}.json", {
                 "id": tid, "experiment": eid, "type": meta.get("type"), "title": task.get("title") or tid, "summary": task.get("summary"),
+                "version": task.get("version"),
                 "fields": task.get("fields") or {}, "prompt": task.get("prompt"), "reference": task.get("reference"),
                 "files": task_files(task["folder"], groups, blobs)})
             all_tasks.append({"experiment": eid, "id": tid, "title": task.get("title") or tid, "summary": task.get("summary"),
@@ -283,6 +284,7 @@ def build(repo: Path, out: Path, *, repo_slug: str | None = None, token: str | N
         exps.append(head)
         _write(data / "e" / f"{eid}.json", {**head, "leaderboard": summaries,
                                             "rows": [{"task": tid, "title": tasks[tid].get("title") or tid, "fields": tasks[tid].get("fields") or {},
+                                                      "version": tasks[tid].get("version"),
                                                       "cells": grid.get(tid, {})} for tid in sorted(tasks)]})
     exps.sort(key=lambda e: ((e["origin"].get("added") or {}).get("date") or (e["origin"].get("draft") or {}).get("updated_at")
                              or e["last_run"] or "", e["id"]), reverse=True)
