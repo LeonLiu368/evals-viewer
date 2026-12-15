@@ -1,0 +1,105 @@
+schema: 1
+id: nethack-skills
+type: harbor
+title: NetHack skill tasks
+description: 'Five NetHack tasks (MiniHack), each tied to a real-world skill: use an unfamiliar tool, order steps by dependency, avoid irreversible actions, watch a draining resource, change the environment to make a path. lava_ring and river_boulder are held out to test transfer. The agent plays through an `nh` shell command; the game runs as root, so it cannot read the seed or undo moves. A separate verifier replays its keys. Reward = pass (goal reached alive) AND evidence (the intended skill was used). These two runs are controls: the oracle must score 1, the no-op agent 0. Seeds are kept only if the oracle solves them (oracle rate on 100 seeds: 100% for key_door, lava_potion, lava_ring; 85% corridor_battle; 77% river_boulder). Seeds 1000-1004 are public dev seeds; model scores will use unpublished seeds.'
+source:
+  name: nethack-tasks (MiniHack + NLE)
+tasks:
+  fields:
+  - key: task
+    name: Task
+  - key: split
+    name: Split
+  - key: skills
+    name: Real-world skill
+    many: true
+  - key: seed
+    name: Seed
+  list:
+  - id: corridor_battle-s1000
+    title: fight a group of monsters using terrain (retreat into a corridor)
+    version: 1.0.0
+  - id: corridor_battle-s1001
+    title: fight a group of monsters using terrain (retreat into a corridor)
+    version: 1.0.0
+  - id: corridor_battle-s1002
+    title: fight a group of monsters using terrain (retreat into a corridor)
+    version: 1.0.0
+  - id: corridor_battle-s1003
+    title: fight a group of monsters using terrain (retreat into a corridor)
+    version: 1.0.0
+  - id: corridor_battle-s1004
+    title: fight a group of monsters using terrain (retreat into a corridor)
+    version: 1.0.0
+  - id: key_door-s1000
+    title: navigate a random room, pick up a key, unlock a door
+    version: 1.0.0
+  - id: key_door-s1001
+    title: navigate a random room, pick up a key, unlock a door
+    version: 1.0.0
+  - id: key_door-s1002
+    title: navigate a random room, pick up a key, unlock a door
+    version: 1.0.0
+  - id: key_door-s1003
+    title: navigate a random room, pick up a key, unlock a door
+    version: 1.0.0
+  - id: key_door-s1004
+    title: navigate a random room, pick up a key, unlock a door
+    version: 1.0.0
+  - id: lava_potion-s1000
+    title: use an unknown item from inventory to cross an obstacle
+    version: 1.0.0
+  - id: lava_potion-s1001
+    title: use an unknown item from inventory to cross an obstacle
+    version: 1.0.0
+  - id: lava_potion-s1002
+    title: use an unknown item from inventory to cross an obstacle
+    version: 1.0.0
+  - id: lava_potion-s1003
+    title: use an unknown item from inventory to cross an obstacle
+    version: 1.0.0
+  - id: lava_potion-s1004
+    title: use an unknown item from inventory to cross an obstacle
+    version: 1.0.0
+  - id: lava_ring-s1000
+    title: use an unknown item (ring) to cross lava
+    version: 1.0.0
+  - id: lava_ring-s1001
+    title: use an unknown item (ring) to cross lava
+    version: 1.0.0
+  - id: lava_ring-s1002
+    title: use an unknown item (ring) to cross lava
+    version: 1.0.0
+  - id: lava_ring-s1003
+    title: use an unknown item (ring) to cross lava
+    version: 1.0.0
+  - id: lava_ring-s1004
+    title: use an unknown item (ring) to cross lava
+    version: 1.0.0
+  - id: river_boulder-s1001
+    title: push boulders into water to build a bridge
+    version: 1.0.0
+  - id: river_boulder-s1002
+    title: push boulders into water to build a bridge
+    version: 1.0.0
+  - id: river_boulder-s1003
+    title: push boulders into water to build a bridge
+    version: 1.0.0
+  - id: river_boulder-s1004
+    title: push boulders into water to build a bridge
+    version: 1.0.0
+  - id: river_boulder-s1005
+    title: push boulders into water to build a bridge
+    version: 1.0.0
+runs:
+- id: 2026-12-15-oracle
+  name: Oracle (scripted)
+  harness: oracle 1.0.0
+  date: '2026-12-15'
+  note: 'Control: scripted solution per task. Must score 1.'
+- id: 2026-12-15-nop
+  name: No-op agent
+  harness: nop 1.0.0
+  date: '2026-12-15'
+  note: 'Control: does nothing. Must score 0.'
