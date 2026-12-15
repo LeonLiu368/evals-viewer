@@ -196,6 +196,10 @@ def add_harbor(exp: Experiment, *, jobs: list[Path], tasks: list[Path] | None = 
                reward_key: str = "reward", pass_at: float = 0.999, expected: list[str] | None = None) -> dict:
     """Add one run (every trial under `jobs`) and the tasks it ran (copied from `tasks`) to an experiment. Tasks
     listed in `expected` that no trial reached are recorded as not run. Returns counts."""
+    if exp.meta.get("type") != "harbor":
+        if exp.meta["tasks"]["list"]:
+            raise ExperimentError(f"{exp.root.name} holds {exp.meta.get('type')} tasks, not Harbor ones")
+        exp.meta["type"] = "harbor"
     trials = read_trials(jobs)
     if not trials:
         raise ExperimentError(f"no Harbor trials under {', '.join(map(str, jobs))}")

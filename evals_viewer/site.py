@@ -31,10 +31,12 @@ from evals_viewer.experiment import STATUSES, TYPES, find, load
 
 STATIC = Path(__file__).resolve().parent / "static"
 MAX_FILE = 5_000_000
+RUNNABLE = {".html", ".htm", ".xhtml", ".xht", ".svg", ".svgz", ".xml", ".xsl", ".js", ".mjs"}
 SKIP_PARTS = {"__pycache__", ".git", ".DS_Store", "node_modules", ".venv"}
 # How a Harbor task's files are grouped in the file list (a prefix match; an experiment can add its own).
 HARBOR_GROUPS = [("instruction.md", "Prompt"), ("solution/", "Reference solution"), ("tests/", "Verification"),
                  ("environment/", "Environment"), ("task.toml", "Task metadata"), ("README.md", "Task metadata")]
+GENERIC_GROUPS = [("instruction.md", "Prompt"), ("prompt.md", "Prompt"), ("prompt.txt", "Prompt"), ("README.md", "About")]
 
 
 def _write(path: Path, payload) -> None:
@@ -107,7 +109,7 @@ def by_field(run: dict, tasks: dict, fields: list[dict]) -> list[dict]:
 def file_kind(path: str) -> str:
     p = path.lower()
     return ("pdf" if p.endswith(".pdf") else "markdown" if p.endswith((".md", ".markdown"))
-            else "image" if p.endswith((".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp")) else "text")
+            else "image" if p.endswith((".png", ".jpg", ".jpeg", ".gif", ".webp")) else "text")
 
 
 def group_of(path: str, groups: list[tuple[str, str]]) -> str:
@@ -130,6 +132,8 @@ class Blobs:
         if key not in self.cache:
             data = path.read_bytes()
             ext = path.suffix.lower() if 1 < len(path.suffix) <= 9 and path.suffix[1:].isalnum() else ""
+            if ext in RUNNABLE:  # a browser would run these if opened from the site: store them as plain text
+                ext += ".txt"
             name = hashlib.sha256(data).hexdigest() + ext
             if not (self.dir / name).exists():
                 (self.dir / name).write_bytes(data)
@@ -209,8 +213,9 @@ def site_config(repo: Path) -> dict:
 
 
 def build(repo: Path, out: Path, *, repo_slug: str | None = None, token: str | None = None,
-          experiments_dir: Path | None = None, links: bool = True) -> dict:
-    """Write the site for every experiment under `experiments_dir` (default <repo>/experiments)."""
+          experiments_dir: Path | None = None, links: bool = True, drafts: list[dict] | None = None) -> dict:
+    """Write the site for every experiment under `experiments_dir` (default <repo>/experiments), plus `drafts`:
+    experiments from open pull requests (see drafts.py), each {"dir", "root", "pr"}, shown as not merged."""
     repo = Path(repo)
     experiments_dir = Path(experiments_dir) if experiments_dir else repo / "experiments"
     repo_slug = repo_slug if repo_slug is not None else os.environ.get("GITHUB_REPOSITORY")
@@ -223,14 +228,20 @@ def build(repo: Path, out: Path, *, repo_slug: str | None = None, token: str | N
     blobs = Blobs(out)
     data = out / "data"
     exps, all_tasks, all_runs = [], [], []
-    for exp_dir in find(experiments_dir):
-        ex = load(exp_dir, repo)
+    merged = find(experiments_dir)
+    sources = [(d, repo, None) for d in merged] + [(d["dir"], d["root"], d["pr"]) for d in drafts or []]
+    taken = {d.name for d in merged}
+    for exp_dir, root, draft in sources:
+        ex = load(exp_dir, root)
         meta, tasks, runs = ex["meta"], ex["tasks"], ex["runs"]
         eid = meta["id"]
+        if draft:  # a pull request that changes a merged experiment shows beside it, not over it
+            eid = f"{eid}.pr{draft['number']}" if eid in taken else eid
+            taken.add(eid)
         fields = (meta.get("tasks") or {}).get("fields") or []
-        groups = (HARBOR_GROUPS if meta.get("type") == "harbor" else []) + \
+        groups = (HARBOR_GROUPS if meta.get("type") == "harbor" else GENERIC_GROUPS) + \
             [(g["path"], g["name"]) for g in (meta.get("tasks") or {}).get("file_groups") or []]
-        origin = provenance(repo, exp_dir, repo_slug, token) if links else {}
+        origin = {"draft": draft} if draft else provenance(repo, exp_dir, repo_slug, token) if links else {}
         summaries = []
         for run in runs.values():
             s = {**{k: run.get(k) for k in ("id", "name", "model", "harness", "date", "note", "cost_usd", "settings", "links")},
@@ -250,14 +261,15 @@ def build(repo: Path, out: Path, *, repo_slug: str | None = None, token: str | N
         for tid, task in tasks.items():
             _write(data / "e" / eid / "t" / f"{tid}.json", {
                 "id": tid, "experiment": eid, "type": meta.get("type"), "title": task.get("title") or tid, "summary": task.get("summary"),
-                "fields": task.get("fields") or {}, "files": task_files(task["folder"], groups, blobs)})
+                "fields": task.get("fields") or {}, "prompt": task.get("prompt"), "reference": task.get("reference"),
+                "files": task_files(task["folder"], groups, blobs)})
             all_tasks.append({"experiment": eid, "id": tid, "title": task.get("title") or tid, "summary": task.get("summary"),
                               "fields": task.get("fields") or {},
                               "results": {rid: [[c["status"], c.get("reward"), c["id"]] for c in cells] for rid, cells in grid.get(tid, {}).items()}})
         trials = [t for r in runs.values() for t in r["trials"]]
         dates = sorted(r.get("date") or "" for r in runs.values() if r.get("date"))
         head = {"id": eid, "type": meta.get("type"), "title": meta.get("title") or eid, "description": meta.get("description"),
-                "source": meta.get("source"), "origin": origin, "fields": fields, "runs": [s["id"] for s in summaries],
+                "source": meta.get("source"), "origin": origin, "draft": bool(draft), "fields": fields, "runs": [s["id"] for s in summaries],
                 "first_run": dates[0] if dates else None, "last_run": dates[-1] if dates else None,
                 "task_count": len(tasks), "cost_usd": round(sum(s.get("cost_usd") or 0 for s in summaries), 4),
                 "best": summaries[0]["name"] if summaries and summaries[0]["reward"] is not None else None,
@@ -266,13 +278,14 @@ def build(repo: Path, out: Path, *, repo_slug: str | None = None, token: str | N
         _write(data / "e" / f"{eid}.json", {**head, "leaderboard": summaries,
                                             "rows": [{"task": tid, "title": tasks[tid].get("title") or tid, "fields": tasks[tid].get("fields") or {},
                                                       "cells": grid.get(tid, {})} for tid in sorted(tasks)]})
-    exps.sort(key=lambda e: ((e["origin"].get("added") or {}).get("date") or e["last_run"] or "", e["id"]), reverse=True)
+    exps.sort(key=lambda e: ((e["origin"].get("added") or {}).get("date") or (e["origin"].get("draft") or {}).get("updated_at")
+                             or e["last_run"] or "", e["id"]), reverse=True)
     _write(data / "experiments.json", exps)
     _write(data / "tasks.json", all_tasks)
     _write(data / "runs.json", sorted(all_runs, key=lambda r: (r.get("date") or "", r["id"]), reverse=True))
     _write(data / "site.json", {
         "title": config.get("title", "Evals"), "description": config.get("description"), "links": config.get("links", []),
         "repo": repo_slug, "types": list(TYPES), "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "experiments": [{"id": e["id"], "title": e["title"], "fields": e["fields"]} for e in exps],
+        "experiments": [{"id": e["id"], "title": e["title"], "fields": e["fields"], "draft": e["draft"]} for e in exps],
         "counts": {"experiments": len(exps), "runs": len(all_runs), "tasks": len(all_tasks), "trials": sum(e["trials"] for e in exps)}})
     return {"experiments": len(exps), "runs": len(all_runs), "tasks": len(all_tasks), "out": str(out)}

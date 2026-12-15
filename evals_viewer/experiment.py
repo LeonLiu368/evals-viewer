@@ -28,7 +28,11 @@ from pathlib import Path
 import yaml
 
 SCHEMA = 1
-TYPES = ("harbor",)  # the kinds of task an experiment can hold; the site shows each its own way
+# The kinds of task an experiment can hold; the site shows each its own way. `generic` is anything: a task is a
+# folder of files, or just a prompt in experiment.yaml. `harbor` is a Harbor task folder (task.toml and the rest).
+TYPES = ("generic", "harbor")
+TRIAL_KEYS = ("status", "reward", "scores", "turns", "seconds", "tokens", "cost_usd", "note", "error")
+DETAIL_KEYS = ("started_at", "finished_at", "phases", "rewards", "exception", "agent", "steps", "artifacts", "logs", "panels")
 STATUSES = ("pass", "partial", "fail", "error", "skipped")
 SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$")
 SKIP_PARTS = {"__pycache__", ".git", ".DS_Store", "node_modules", ".venv"}
@@ -74,7 +78,7 @@ class Experiment:
         self.root = Path(root)
         path = self.root / "experiment.yaml"
         self.meta = yaml.safe_load(path.read_text()) if path.is_file() else {
-            "schema": SCHEMA, "id": self.root.name, "type": type or "harbor", "title": title or self.root.name,
+            "schema": SCHEMA, "id": self.root.name, "type": type or "generic", "title": title or self.root.name,
             "description": description, "source": None, "tasks": {"from": None, "fields": [], "file_groups": [], "list": []},
             "runs": []}
         if not isinstance(self.meta, dict):
@@ -117,8 +121,9 @@ class Experiment:
         return self.root / "tasks"
 
     def add_task(self, task_id: str, *, folder: Path | None = None, title: str | None = None, summary: str | None = None,
-                 fields: dict | None = None, copy: bool = True) -> dict:
-        """Add or replace a task. With `folder` and copy=True its files are copied into the tasks folder."""
+                 fields: dict | None = None, prompt: str | None = None, reference: str | None = None, copy: bool = True) -> dict:
+        """Add or replace a task. With `folder` and copy=True its files are copied into the tasks folder. `prompt` and
+        `reference` (markdown) are for tasks that are just text: what the model was asked, and a reference answer."""
         _check_id("task", task_id)
         if folder is not None and copy:
             target = self.tasks_dir() / task_id
@@ -126,7 +131,8 @@ class Experiment:
                 if target.exists():
                     shutil.rmtree(target)
                 shutil.copytree(folder, target, ignore=shutil.ignore_patterns(*SKIP_PARTS))
-        entry = _clean({"id": task_id, "title": title, "summary": summary, "fields": fields or None})
+        entry = _clean({"id": task_id, "title": title, "summary": summary, "fields": fields or None, "prompt": prompt,
+                        "reference": reference})
         tasks = [t for t in self.meta["tasks"]["list"] if t["id"] != task_id]
         self.meta["tasks"]["list"] = tasks + [entry]
         return entry
@@ -255,9 +261,10 @@ def check(root: Path | str, repo_root: Path | None = None) -> list[str]:
     for task in data["tasks"].values():
         if not safe_id(task["id"]):
             problems.append(f"{where}: task id {task['id']!r} isn't a plain name")
-        elif not task["folder"].is_dir():
-            problems.append(f"{where}: task {task['id']} has no folder at {task['folder']}")
-        elif meta.get("type") == "harbor" and not (task["folder"] / "task.toml").is_file():
+        elif not task["folder"].is_dir() and (meta.get("type") == "harbor" or not task.get("prompt")):
+            problems.append(f"{where}: task {task['id']} has no folder at {task['folder']}"
+                            + ("" if meta.get("type") == "harbor" else " and no prompt"))
+        elif meta.get("type") == "harbor" and task["folder"].is_dir() and not (task["folder"] / "task.toml").is_file():
             problems.append(f"{where}: task {task['id']} has no task.toml (a Harbor task needs one)")
         for key in (task.get("fields") or {}):
             if key not in fields:
@@ -279,3 +286,33 @@ def check(root: Path | str, repo_root: Path | None = None) -> list[str]:
             if t.get("detail") and not (run["dir"] / "trials" / f"{t['id']}.json.gz").is_file():
                 problems.append(f"run {run['id']}: trial {t['id']} says it has details, but the file is missing")
     return problems
+
+
+def add_results(exp: Experiment, path: Path | str, run_id: str, *, pass_at: float = 0.999, **run) -> dict:
+    """Add a run from a JSONL file, one trial per line: {"task": id, "reward": 0.5, ...}. Any of TRIAL_KEYS and
+    "trial" (its id) go on the trial; DETAIL_KEYS, and "output" (the model's final answer, as text), make up its full
+    record. A task that isn't in the experiment yet is added, with the line's "prompt" and "reference" if any."""
+    exp.add_run(run_id, **run)
+    counts, seen = {"trials": 0, "tasks_added": 0}, {}
+    for n, line in enumerate(Path(path).read_text().splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+            task = str(row["task"])
+        except (ValueError, KeyError, TypeError) as exc:
+            raise ExperimentError(f"{path}:{n}: each line needs to be a JSON object with a \"task\"") from exc
+        if not exp.has_task(task):
+            exp.add_task(task, title=row.get("title"), prompt=row.get("prompt"), reference=row.get("reference"))
+            counts["tasks_added"] += 1
+        seen[task] = seen.get(task, 0) + 1
+        detail = {k: row[k] for k in DETAIL_KEYS if k in row}
+        if row.get("output") is not None:
+            detail.setdefault("panels", []).insert(0, {"kind": "text", "title": "Output", "text": str(row["output"])})
+        trial_id = str(row.get("trial") or (task if seen[task] == 1 else f"{task}__{seen[task]}"))
+        exp.add_trial(run_id, task, trial_id=trial_id, pass_at=pass_at, detail=detail or None,
+                      **{k: row[k] for k in TRIAL_KEYS if k in row})
+        counts["trials"] += 1
+    if not counts["trials"]:
+        raise ExperimentError(f"{path} has no trials")
+    return counts

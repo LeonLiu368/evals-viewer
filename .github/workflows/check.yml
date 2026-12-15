@@ -1,12 +1,16 @@
 name: Check experiments
-# On a pull request that adds or changes an experiment: check it and build the site as a preview.
+# On a pull request that adds or changes an experiment: check it and build the site as a preview. When this
+# finishes, the Site workflow rebuilds the public site, which shows the pull request's experiments as not merged
+# if the owner or a collaborator opened it.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, closed]
     paths: ["experiments/**", "task-sets/**", "site.yaml"]
 permissions:
   contents: read
 jobs:
   check:
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,3 +29,8 @@ jobs:
           name: site-preview
           path: _site
           retention-days: 14
+  closed:
+    if: github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Closed; the Site workflow will drop its draft experiments."

@@ -231,10 +231,10 @@ dl.pairs dt { color: var(--quiet); } dl.pairs dd { margin: 0; word-break: break-
 .timeline { display: grid; gap: 8px; }
 .timeline ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 0.9rem; }
 .timeline li { display: flex; justify-content: space-between; gap: 12px; }
-.timeline li::before { content: ""; width: 10px; height: 10px; margin: 6px 8px 0 0; background: var(--p); flex: none; }
+.timeline li::before { content: ""; width: 10px; height: 10px; margin: 6px 8px 0 0; background: var(--p, var(--error)); flex: none; }
 .timeline li span:first-of-type { margin-right: auto; }
 .track { position: relative; height: 8px; background: var(--sunk); }
-.track span { position: absolute; top: 0; bottom: 0; background: var(--p); }
+.track span { position: absolute; top: 0; bottom: 0; background: var(--p, var(--error)); }
 .p-environment_setup { --p: #9a948a; } .p-agent_setup { --p: #c3bcb0; } .p-agent_execution { --p: var(--trial); } .p-verifier { --p: var(--pass); } .p-other { --p: var(--error); }
 .notice { padding: 10px 14px; border-left: 3px solid var(--s, var(--rule-2)); background: var(--sunk); font-size: 0.9rem; }
 
@@ -272,3 +272,7 @@ details > summary { cursor: pointer; color: var(--ink-2); font-size: 0.88rem; }
 }
 th.num { font-family: inherit; }
 .group-tables td:first-child { white-space: nowrap; }
+.draft { color: var(--run); }
+.drafts { margin-top: 48px; }
+.draft-note { margin-top: 14px; }
+.files.no-files { grid-template-columns: minmax(0, 1fr); }

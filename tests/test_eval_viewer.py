@@ -50,7 +50,7 @@ def test_experiment_writes_yaml_trials_and_details(tmp_path):
     exp.save()
 
     meta = yaml.safe_load((tmp_path / "experiments" / "e1" / "experiment.yaml").read_text())
-    assert list(meta)[:4] == ["schema", "id", "type", "title"] and meta["id"] == "e1" and meta["type"] == "harbor"
+    assert list(meta)[:4] == ["schema", "id", "type", "title"] and meta["id"] == "e1" and meta["type"] == "generic"
     assert [t["id"] for t in meta["tasks"]["list"]] == ["t1", "t2"] and meta["tasks"]["fields"][1]["many"] is True
     assert meta["runs"][0] == {"id": "r1", "name": "model one", "model": "org/m1", "date": "2026-12-01"}
     data = load(tmp_path / "experiments" / "e1")
@@ -134,7 +134,7 @@ def test_harbor_adapter_reads_job_and_task_folders(tmp_path):
     ids = make_tasks(tmp_path / "tasks")[:3]
     make_job(tmp_path / "job", tmp_path / "tasks", ids, model="m1", skill=0.5, attempts=2, seed=7,
              start=datetime(2026, 1, 1, tzinfo=timezone.utc))
-    exp = Experiment(tmp_path / "experiments" / "e", title="E")
+    exp = Experiment(tmp_path / "experiments" / "e", title="E", type="harbor")
     counts = add_harbor(exp, jobs=[tmp_path / "job"], tasks=[tmp_path / "tasks"], run_id="r", expected=ids + ["never-ran"])
     exp.save()
     assert counts["trials"] == 6 and counts["tasks"] == 3 and counts["missing_tasks"] == ["never-ran"]
@@ -273,3 +273,81 @@ def test_cli_new_check_and_help(tmp_path, capsys):
         with pytest.raises(SystemExit) as exc:
             main(args)
         assert exc.value.code == 0
+
+
+def test_generic_tasks_can_be_just_a_prompt_and_results_a_jsonl(tmp_path):
+    lines = [{"task": "q1", "prompt": "What is **2+2**?", "reference": "4", "reward": 1.0, "output": "4", "seconds": 1.5},
+             {"task": "q2", "prompt": "Name a prime over 10.", "reward": 0.0, "output": "9", "note": "not prime",
+              "steps": [{"source": "user", "message": "Name a prime over 10."}, {"source": "agent", "message": "9"}]},
+             {"task": "q2", "reward": 1.0, "output": "11"}]
+    (tmp_path / "results.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines))
+    from evals_viewer.cli import main
+
+    exp_dir = tmp_path / "experiments" / "arith"
+    assert main(["add", "results", str(exp_dir), "--file", str(tmp_path / "results.jsonl"), "--run", "r1",
+                 "--model", "m", "--title", "Arithmetic"]) == 0
+    assert check(exp_dir, tmp_path) == []
+    data = load(exp_dir)
+    assert data["meta"]["type"] == "generic" and data["tasks"]["q1"]["prompt"].startswith("What is")
+    assert [t["id"] for t in data["runs"]["r1"]["trials"]] == ["q1", "q2", "q2__2"]
+    detail = json.loads(gzip.decompress((exp_dir / "runs/r1/trials/q2.json.gz").read_bytes()))
+    assert detail["panels"][0] == {"kind": "text", "title": "Output", "text": "9"} and len(detail["steps"]) == 2
+    out = tmp_path / "site"
+    build(tmp_path, out, links=False)
+    task = json.loads((out / "data/e/arith/t/q1.json").read_text())
+    assert task["files"] == [] and task["reference"] == "4"
+    (tmp_path / "bad.jsonl").write_text('{"reward": 1}\n')
+    with pytest.raises(ExperimentError, match="task"):
+        from evals_viewer.experiment import add_results
+        add_results(Experiment(tmp_path / "experiments" / "x"), tmp_path / "bad.jsonl", "r")
+
+
+def test_files_a_browser_would_run_are_stored_as_text(tmp_path):
+    from evals_viewer.site import Blobs
+
+    (tmp_path / "page.html").write_text("<script>alert(1)</script>")
+    (tmp_path / "pic.svg").write_text("<svg onload='x()'/>")
+    blobs = Blobs(tmp_path / "out")
+    assert blobs.put(tmp_path / "page.html").endswith(".html.txt") and blobs.put(tmp_path / "pic.svg").endswith(".svg.txt")
+
+
+def test_drafts_come_from_approved_open_pull_requests_only(tmp_path, monkeypatch):
+    import evals_viewer.drafts as drafts
+
+    env = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com", "GIT_COMMITTER_NAME": "t",
+           "GIT_COMMITTER_EMAIL": "t@example.com", "PATH": "/usr/bin:/bin", "HOME": str(tmp_path)}
+
+    def git(where, *args):
+        return subprocess.run(["git", "-C", str(where), *args], check=True, capture_output=True, text=True, env=env).stdout
+
+    origin, work = tmp_path / "origin.git", tmp_path / "work"
+    git(tmp_path, "init", "-q", "--bare", "-b", "main", str(origin))
+    git(tmp_path, "clone", "-q", str(origin), str(work))
+    make_demo(work / "experiments" / "demo")
+    git(work, "add", ".")
+    git(work, "commit", "-qm", "demo")
+    git(work, "push", "-q", "origin", "HEAD:main")
+    for n, eid in ((1, "from-a-collaborator"), (2, "from-a-stranger")):
+        git(work, "checkout", "-q", "-b", f"b{n}", "main")
+        exp = Experiment(work / "experiments" / eid, title=eid)
+        exp.add_task("t", prompt="Say hi.")
+        exp.add_run("r")
+        exp.add_trial("r", "t", reward=1.0)
+        exp.save()
+        git(work, "add", ".")
+        git(work, "commit", "-qm", eid)
+        git(work, "push", "-q", "origin", f"HEAD:refs/pull/{n}/head")
+    git(work, "checkout", "-q", "main")
+    pulls = [{"number": 1, "author_association": "COLLABORATOR", "user": {"login": "friend"}, "html_url": "https://github.com/o/r/pull/1"},
+             {"number": 2, "author_association": "NONE", "user": {"login": "stranger"}, "html_url": "https://github.com/o/r/pull/2"}]
+    monkeypatch.setattr(drafts, "open_pulls", lambda slug, token: pulls)
+    found = drafts.fetch_drafts(work, tmp_path / "drafts", "o/r", None, log=lambda *_: None)
+    assert [d["dir"].name for d in found] == ["from-a-collaborator"] and found[0]["pr"]["author"] == "friend"
+    out = tmp_path / "site"
+    assert build(work, out, links=False, drafts=found)["experiments"] == 2
+    exps = {e["id"]: e for e in json.loads((out / "data/experiments.json").read_text())}
+    assert exps["from-a-collaborator"]["draft"] and exps["from-a-collaborator"]["origin"]["draft"]["number"] == 1
+    assert not exps["demo"]["draft"]
+
+    monkeypatch.setattr(drafts, "open_pulls", lambda slug, token: (_ for _ in ()).throw(OSError("offline")))
+    assert drafts.fetch_drafts(work, tmp_path / "d2", "o/r", None, log=lambda *_: None) == []

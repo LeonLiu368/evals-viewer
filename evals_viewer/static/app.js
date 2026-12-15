@@ -20,17 +20,20 @@ const GROUP_ORDER = ["About", "Prompt", "Documents", "Reference solution", "Veri
 
 // Task types. A type decides how a task's trials are shown; add one here and in evals_viewer/experiment.py TYPES.
 const TYPES = {
+  generic: { name: "General", tabs: [["summary", "Summary"], ["steps", "Steps"], ["artifacts", "Outputs"], ["logs", "Logs"]] },
   harbor: { name: "Harbor", tabs: [["summary", "Summary"], ["steps", "Steps"], ["artifacts", "Artifacts"], ["logs", "Verifier logs"]] },
 };
 
 // ---- helpers -------------------------------------------------------------------------------------
 
+const SAFE_URL = /^(https?:\/\/|#|mailto:|(data|blobs|vendor)\/|blob:)/i;
 function h(tag, attrs, ...kids) {
   const svg = tag === "svg" || attrs?.svg;
   const el = document.createElementNS(svg ? "http://www.w3.org/2000/svg" : "http://www.w3.org/1999/xhtml", tag);
   for (const [k, v] of Object.entries(attrs || {})) {
     if (v === null || v === undefined || v === false || k === "svg") continue;
     if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if ((k === "href" || k === "src") && !SAFE_URL.test(String(v))) continue; // no javascript: or data: links from experiment files
     else el.setAttribute(k, v === true ? "" : v);
   }
   for (const kid of kids.flat(Infinity)) {
@@ -104,7 +107,7 @@ function copyTSV(btn, header, rows) {
 const expURL = (e) => `#/e/${enc(e)}`;
 const runURL = (e, r) => `#/e/${enc(e)}/r/${enc(r)}`;
 const taskURL = (e, t, r, trial, tab) => `#/e/${enc(e)}/t/${enc(t)}${r ? `/${enc(r)}/${enc(trial)}${tab ? `/${tab}` : ""}` : ""}`;
-const expTitle = (id) => SITE.experiments.find((x) => x.id === id)?.title || id;
+const expTitle = (id) => { const e = SITE.experiments.find((x) => x.id === id); return e ? `${e.title}${e.draft ? " (draft)" : ""}` : id; };
 
 // ---- small parts ---------------------------------------------------------------------------------
 
@@ -146,7 +149,8 @@ function scoreStrip(dims) {
 }
 function originLine(origin) {
   const out = [];
-  const add = origin?.added, chg = origin?.changed;
+  const add = origin?.added, chg = origin?.changed, draft = origin?.draft;
+  if (draft) out.push(h("span", { class: "draft" }, "not merged: ", h("a", { href: draft.url }, `#${draft.number}`), draft.author ? ` by ${draft.author}` : ""));
   if (add?.pr) out.push(h("span", {}, "added in ", h("a", { href: add.pr.url }, `#${add.pr.number}`), add.pr.author ? ` by ${add.pr.author}` : "", `, ${day(add.date)}`));
   else if (add) out.push(h("span", {}, "added ", add.commit_url ? h("a", { href: add.commit_url }, add.sha.slice(0, 7)) : add.sha.slice(0, 7), `, ${day(add.date)}`));
   if (chg?.pr) out.push(h("span", {}, "updated in ", h("a", { href: chg.pr.url }, `#${chg.pr.number}`), `, ${day(chg.date)}`));
@@ -247,23 +251,30 @@ function panel(p) {
 
 // ---- experiments ---------------------------------------------------------------------------------
 
+function entry(e) {
+  return h("article", { class: "entry" },
+    h("div", {}, h("h2", {}, h("a", { href: expURL(e.id) }, e.title)),
+      e.description ? h("p", { class: "desc" }, e.description.split("\n")[0]) : null,
+      h("p", { class: "byline" }, h("span", {}, TYPES[e.type]?.name || e.type), sourceLink(e.source),
+        h("span", {}, plural(e.task_count, "task")), h("span", {}, plural(e.runs.length, "run")), originLine(e.origin))),
+    h("div", { class: "tally" }, h("div", {}, h("span", { class: "big" }, num(e.reward)), " mean reward"),
+      e.best && e.runs.length > 1 ? h("div", { class: "quiet small" }, `best: ${e.best}`) : null,
+      resultsBar(e.counts), key(e.counts)));
+}
+
 async function viewHome() {
   const exps = await getJSON("data/experiments.json");
+  const merged = exps.filter((e) => !e.draft), drafts = exps.filter((e) => e.draft);
   show(
     h("section", { class: "page-head" }, h("h1", {}, SITE.title), SITE.description ? h("p", { class: "lede" }, SITE.description) : null,
       h("p", { class: "byline" }, h("span", {}, plural(exps.length, "experiment")), h("span", {}, plural(SITE.counts.runs, "run")),
         h("span", {}, `${SITE.counts.trials.toLocaleString()} trials`))),
-    exps.length ? h("div", { class: "entries" }, exps.map((e) => h("article", { class: "entry" },
-      h("div", {}, h("h2", {}, h("a", { href: expURL(e.id) }, e.title)),
-        e.description ? h("p", { class: "desc" }, e.description.split("\n")[0]) : null,
-        h("p", { class: "byline" }, h("span", {}, TYPES[e.type]?.name || e.type), sourceLink(e.source),
-          h("span", {}, plural(e.task_count, "task")), h("span", {}, plural(e.runs.length, "run")), originLine(e.origin))),
-      h("div", { class: "tally" }, h("div", {}, h("span", { class: "big" }, num(e.reward)), " mean reward"),
-        e.best && e.runs.length > 1 ? h("div", { class: "quiet small" }, `best: ${e.best}`) : null,
-        resultsBar(e.counts), key(e.counts)))))
-      : h("p", { class: "quiet" }, "No experiments yet. ", SITE.repo
-        ? h("a", { href: `https://github.com/${SITE.repo}/blob/main/docs/publishing.md` }, "How to add one")
-        : "docs/publishing.md says how to add one", "."));
+    merged.length ? h("div", { class: "entries" }, merged.map(entry)) : null,
+    drafts.length ? h("section", { class: "drafts" }, h("div", { class: "section-head" }, h("h2", {}, "Not merged yet"),
+      h("span", { class: "aside" }, "from open pull requests, before review")), h("div", { class: "entries" }, drafts.map(entry))) : null,
+    exps.length ? null : h("p", { class: "quiet" }, "No experiments yet. ", SITE.repo
+      ? h("a", { href: `https://github.com/${SITE.repo}/blob/main/docs/publishing.md` }, "How to add one")
+      : "docs/publishing.md says how to add one", "."));
 }
 
 async function viewExperiment(id) {
@@ -274,7 +285,8 @@ async function viewExperiment(id) {
   show(
     h("section", { class: "page-head" }, h("p", { class: "crumbs" }, h("a", { href: "#/" }, "Experiments"), " / ", x.id),
       h("h1", {}, x.title), x.description ? h("p", { class: "lede" }, x.description) : null,
-      h("p", { class: "byline" }, h("span", {}, `${TYPES[x.type]?.name || x.type} tasks`), sourceLink(x.source), originLine(x.origin))),
+      h("p", { class: "byline" }, h("span", {}, `${TYPES[x.type]?.name || x.type} tasks`), sourceLink(x.source), originLine(x.origin)),
+      x.draft ? h("p", { class: "notice draft-note" }, "This experiment is in an open pull request and hasn't been reviewed or merged. It may change.") : null),
     h("div", { class: "figures" },
       figure("Mean reward", num(x.reward), x.pass_rate !== null ? `${pct(x.pass_rate)} of trials pass` : null),
       h("div", { class: "figure wide" }, h("span", { class: "label" }, "Trials"),
@@ -484,9 +496,11 @@ function fileView(t, f) {
   const body = h("div", { class: "viewer-body" });
   if (!f) {
     const readme = t.files.find((x) => x.path === "README.md" && x.blob);
-    body.append(h("h2", {}, t.title), t.summary ? h("p", {}, t.summary) : null,
+    body.append(...[h("h2", {}, t.title), t.summary ? h("p", {}, t.summary) : null,
       Object.keys(t.fields || {}).length ? h("dl", { class: "pairs" }, Object.entries(t.fields).flatMap(([k, v]) =>
-        [h("dt", {}, (SITE.experiments.find((e) => e.id === t.experiment)?.fields || []).find((x) => x.key === k)?.name || k), h("dd", {}, [].concat(v).join(", "))])) : null);
+        [h("dt", {}, (SITE.experiments.find((e) => e.id === t.experiment)?.fields || []).find((x) => x.key === k)?.name || k), h("dd", {}, [].concat(v).join(", "))])) : null].filter(Boolean));
+    if (t.prompt) body.append(h("h3", {}, "Prompt"), markdown(t.prompt));
+    if (t.reference) body.append(h("h3", {}, "Reference answer"), markdown(t.reference));
     if (readme) getText(`blobs/${enc(readme.blob)}`).then((tx) => body.append(markdown(tx)), () => null);
     return [bar, body];
   }
@@ -532,10 +546,11 @@ function filesPane(t) {
       ? h("button", { type: "button", "data-path": f.path, title: f.path, onclick: () => open(f) }, h("span", {}, f.path.slice(pre.length) || f.path), h("span", {}, size(f.size)))
       : h("button", { type: "button", "data-path": "", onclick: () => open(null) }, h("span", {}, "Overview"), h("span", {})))));
   }
-  const pick = t.files.find((f) => f.path === fileState.path) || (fileState.path === null ? null : t.files.find((f) => f.path === "instruction.md"));
+  const pick = t.files.find((f) => f.path === fileState.path)
+    || (fileState.path === null ? null : t.files.find((f) => f.group === "Prompt") || t.files.find((f) => f.path === "instruction.md"));
   open(pick || null);
-  return h("section", { class: "pane" }, h("div", { class: "pane-head" }, h("span", { class: "kind task" }, "Task"), h("h2", {}, "Files")),
-    h("div", { class: "files" }, list, viewer));
+  return h("section", { class: "pane" }, h("div", { class: "pane-head" }, h("span", { class: "kind task" }, "Task"), h("h2", {}, t.files.length ? "Files" : "The task")),
+    h("div", { class: `files${t.files.length ? "" : " no-files"}` }, t.files.length ? list : null, viewer));
 }
 
 function timeline(d) {
@@ -601,8 +616,8 @@ async function trialPane(t, trials, cur, tab) {
   let body;
   if (!d) body = h("p", { class: "quiet" }, cur.status === "skipped" ? "This run didn't get to this task." : "No details were kept for this trial.");
   else if (tabNow === "steps") body = stepsView(d);
-  else if (tabNow === "artifacts") body = filesList(d.artifacts, "The agent left no files behind.");
-  else if (tabNow === "logs") body = filesList(d.logs, "The verifier wrote no logs.");
+  else if (tabNow === "artifacts") body = filesList(d.artifacts, "No files were kept from this trial.");
+  else if (tabNow === "logs") body = filesList(d.logs, "No logs were kept for this trial.");
   else {
     const rewards = Object.entries(d.rewards || {}).filter(([, v]) => typeof v === "number");
     body = h("div", { style: "display:grid;gap:22px" },
