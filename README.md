@@ -11,6 +11,8 @@ It reads [Harbor](https://github.com/laude-institute/harbor) job folders directl
 
 **Try it:** the [demo](https://leonliu368.github.io/evals-viewer/) shows made-up runs on twelve toy tasks.
 
+**In use:** [ttune's results](https://leonliu368.github.io/ttune/): 400 benefits-eligibility Harbor tasks with their PDFs, five runs and every agent trajectory.
+
 ## Install
 
 Python 3.11 or later, no dependencies:
