@@ -9,10 +9,11 @@ description: 'Nine NetHack tasks (MiniHack), each tied to real-world skills: use
   transfer: lava_ring, river_boulder, lava_hard, river_boulder_hard. The agent plays through an `nh` shell
   command; the game runs as root, so it cannot read the seed or undo moves. A separate verifier replays
   its keys. Reward = pass (goal reached alive) AND evidence (the intended skill was used). Runs: two controls
-  (oracle must score 1, nop 0) and one model smoke run (DeepSeek V4 Flash, one seed per
-  task, full trajectories). Seeds are kept only if the scripted oracle solves them (oracle rate on seeds
-  1000-1029: 93-100% per task). Seed policy: 1000-1004 public dev seeds; 2000-2099 smoke and control seeds,
-  published here; 2100+ scoring seeds, never published.'
+  (oracle must score 1, nop 0) and model smoke runs (DeepSeek V4 Flash, Qwen3.7 Plus; one seed per task,
+  full trajectories). A run''s -60 or -150 is its agent turn budget; (hard) means hard tier only. Seeds
+  are kept only if the scripted oracle solves them (oracle rate on seeds 1000-1029: 93-100% per task).
+  Seed policy: 1000-1004 public dev seeds; 2000-2099 smoke and control seeds, published here; 2100+ scoring
+  seeds, never published.'
 source:
   name: nethack-tasks (MiniHack + NLE)
 tasks:
@@ -641,10 +642,67 @@ runs:
   date: '2026-12-16'
   note: 'Control: does nothing. Must score 0.'
 - id: 2026-12-16-deepseek-v4-flash-smoke
-  name: DeepSeek V4 Flash
+  name: DeepSeek V4 Flash -60 (30 min)
   model: deepseek/deepseek-v4-flash-0731
   harness: terminus-2 2.0.0
   date: '2026-12-16'
-  note: 'Smoke: 1 seed per task (2000; 2001 for river_boulder_hard), up to 60 turns, 8192 output tokens
-    per call, 30 min agent timeout'
+  note: 'Smoke, easy + hard tiers: 1 seed per task, up to 60 agent turns, 30 min agent timeout'
   cost_usd: 0.1646
+  settings:
+    tiers: easy + hard
+    max_turns: 60
+    agent_timeout_min: 30
+    max_output_tokens_per_call: 8192
+    seeds: 2000 (2001 for river_boulder_hard)
+- id: 2026-12-16-deepseek-v4-flash-t60
+  name: DeepSeek V4 Flash -60 (hard)
+  model: deepseek/deepseek-v4-flash
+  harness: terminus-2 2.0.0
+  date: '2026-12-16'
+  note: 'Smoke, hard tier: 1 seed per task, up to 60 agent turns, 90 min agent timeout'
+  cost_usd: 0.0906
+  settings:
+    tiers: hard
+    max_turns: 60
+    agent_timeout_min: 90
+    max_output_tokens_per_call: 8192
+    seeds: 2000 (2001 for river_boulder_hard)
+- id: 2026-12-16-qwen3.7-plus-t60
+  name: Qwen3.7 Plus -60
+  model: qwen/qwen3.7-plus
+  harness: terminus-2 2.0.0
+  date: '2026-12-16'
+  note: 'Smoke, easy + hard tiers: 1 seed per task, up to 60 agent turns, 90 min agent timeout'
+  cost_usd: 0.4267
+  settings:
+    tiers: easy + hard
+    max_turns: 60
+    agent_timeout_min: 90
+    max_output_tokens_per_call: 8192
+    seeds: 2000 (2001 for river_boulder_hard)
+- id: 2026-12-16-deepseek-v4-flash-t150
+  name: DeepSeek V4 Flash -150 (hard)
+  model: deepseek/deepseek-v4-flash
+  harness: terminus-2 2.0.0
+  date: '2026-12-16'
+  cost_usd: 0.2276
+  settings:
+    tiers: hard
+    max_turns: 150
+    agent_timeout_min: 180
+    max_output_tokens_per_call: 8192
+    seeds: 2000 (2001 for river_boulder_hard)
+  note: 'Smoke, hard tier: 1 seed per task, up to 150 agent turns, 180 min agent timeout'
+- id: 2026-12-16-qwen3.7-plus-t150
+  name: Qwen3.7 Plus -150 (hard)
+  model: qwen/qwen3.7-plus
+  harness: terminus-2 2.0.0
+  date: '2026-12-16'
+  cost_usd: 0.1965
+  settings:
+    tiers: hard
+    max_turns: 150
+    agent_timeout_min: 180
+    max_output_tokens_per_call: 8192
+    seeds: 2000 (2001 for river_boulder_hard)
+  note: 'Smoke, hard tier: 1 seed per task, up to 150 agent turns, 180 min agent timeout'
