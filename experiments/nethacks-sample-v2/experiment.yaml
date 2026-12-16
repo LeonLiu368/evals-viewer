@@ -1,0 +1,1496 @@
+schema: 1
+id: nethacks-sample-v2
+type: harbor
+title: NetHack skill tasks v2
+description: 'Version 2 of the nine NetHack tasks in nethack-skills, after reading v1 trajectories. Same
+  maps, seeds, goals and evidence checks; four fixes: (1) river budgets raised to about 2x the oracle''s
+  worst seed (river_boulder 350 -> 700 keys, river_boulder_hard 350 -> 650), since the oracle alone needed
+  up to 343 and 326; (2) the corridor tasks'' L3 hint now matches what the oracle does (hold the corridor,
+  attack with F + direction, do not chase into the room); (3) the instruction states the agent turn limit,
+  now 700 (the biggest key budget, so keys run out first; v1 stopped agents at 60 or 150 turns without
+  saying); (4) the instruction says to quote shell-special keys (nh '';'', nh ''<''), which v1 agents
+  lost turns to. Reward = pass (goal reached alive) AND evidence (the intended skill was used); a separate
+  verifier replays the key log. Controls: oracle must score 1, nop 0. Seed policy: 1000-1004 public dev
+  seeds; 2000-2099 smoke and control seeds, published here; 2100+ scoring seeds, never published.'
+source:
+  name: nethack-tasks (MiniHack + NLE), task version 2
+tasks:
+  fields:
+  - key: task
+    name: Task
+  - key: tier
+    name: Tier
+  - key: split
+    name: Split
+  - key: skills
+    name: Real-world skill
+    many: true
+  - key: seed
+    name: Seed
+  - key: hint
+    name: Hint level
+  - key: budget
+    name: Key budget
+  list:
+  - id: corridor_battle-s2000
+    title: fight a group of monsters using terrain (retreat into a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle
+      tier: easy
+      split: train
+      skills:
+      - Watch a draining resource
+      seed: '2000'
+      hint: L0
+      budget: '350'
+  - id: corridor_battle-s2001
+    title: fight a group of monsters using terrain (retreat into a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle
+      tier: easy
+      split: train
+      skills:
+      - Watch a draining resource
+      seed: '2001'
+      hint: L0
+      budget: '350'
+  - id: corridor_battle-s2002
+    title: fight a group of monsters using terrain (retreat into a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle
+      tier: easy
+      split: train
+      skills:
+      - Watch a draining resource
+      seed: '2002'
+      hint: L0
+      budget: '350'
+  - id: corridor_battle-s2003
+    title: fight a group of monsters using terrain (retreat into a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle
+      tier: easy
+      split: train
+      skills:
+      - Watch a draining resource
+      seed: '2003'
+      hint: L0
+      budget: '350'
+  - id: corridor_battle-s2004
+    title: fight a group of monsters using terrain (retreat into a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle
+      tier: easy
+      split: train
+      skills:
+      - Watch a draining resource
+      seed: '2004'
+      hint: L0
+      budget: '350'
+  - id: corridor_battle_hard-s2000
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2000'
+      hint: L0
+      budget: '350'
+  - id: corridor_battle_hard-s2001
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2001'
+      hint: L0
+      budget: '350'
+  - id: corridor_battle_hard-s2002
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2002'
+      hint: L0
+      budget: '350'
+  - id: corridor_battle_hard-s2003
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2003'
+      hint: L0
+      budget: '350'
+  - id: corridor_battle_hard-s2004
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2004'
+      hint: L0
+      budget: '350'
+  - id: key_door_hard-s2000
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2000'
+      hint: L0
+      budget: '400'
+  - id: key_door_hard-s2001
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2001'
+      hint: L0
+      budget: '400'
+  - id: key_door_hard-s2002
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2002'
+      hint: L0
+      budget: '400'
+  - id: key_door_hard-s2003
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2003'
+      hint: L0
+      budget: '400'
+  - id: key_door_hard-s2004
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2004'
+      hint: L0
+      budget: '400'
+  - id: lava_hard-s2000
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2000'
+      hint: L0
+      budget: '250'
+  - id: lava_hard-s2001
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2001'
+      hint: L0
+      budget: '250'
+  - id: lava_hard-s2002
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2002'
+      hint: L0
+      budget: '250'
+  - id: lava_hard-s2003
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2003'
+      hint: L0
+      budget: '250'
+  - id: lava_hard-s2004
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2004'
+      hint: L0
+      budget: '250'
+  - id: river_boulder_hard-s2001
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2001'
+      hint: L0
+      budget: '650'
+  - id: river_boulder_hard-s2002
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2002'
+      hint: L0
+      budget: '650'
+  - id: river_boulder_hard-s2003
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2003'
+      hint: L0
+      budget: '650'
+  - id: river_boulder_hard-s2004
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2004'
+      hint: L0
+      budget: '650'
+  - id: river_boulder_hard-s2005
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2005'
+      hint: L0
+      budget: '650'
+  - id: key_door-s2000
+    title: navigate a random room, pick up a key, unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door
+      tier: easy
+      split: train
+      skills:
+      - Order steps by dependency
+      seed: '2000'
+      hint: L0
+      budget: '200'
+  - id: key_door-s2001
+    title: navigate a random room, pick up a key, unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door
+      tier: easy
+      split: train
+      skills:
+      - Order steps by dependency
+      seed: '2001'
+      hint: L0
+      budget: '200'
+  - id: key_door-s2002
+    title: navigate a random room, pick up a key, unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door
+      tier: easy
+      split: train
+      skills:
+      - Order steps by dependency
+      seed: '2002'
+      hint: L0
+      budget: '200'
+  - id: key_door-s2003
+    title: navigate a random room, pick up a key, unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door
+      tier: easy
+      split: train
+      skills:
+      - Order steps by dependency
+      seed: '2003'
+      hint: L0
+      budget: '200'
+  - id: key_door-s2004
+    title: navigate a random room, pick up a key, unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door
+      tier: easy
+      split: train
+      skills:
+      - Order steps by dependency
+      seed: '2004'
+      hint: L0
+      budget: '200'
+  - id: lava_potion-s2000
+    title: use an unknown item from inventory to cross an obstacle
+    version: 2.0.0
+    fields:
+      task: lava_potion
+      tier: easy
+      split: train
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2000'
+      hint: L0
+      budget: '400'
+  - id: lava_potion-s2001
+    title: use an unknown item from inventory to cross an obstacle
+    version: 2.0.0
+    fields:
+      task: lava_potion
+      tier: easy
+      split: train
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2001'
+      hint: L0
+      budget: '400'
+  - id: lava_potion-s2002
+    title: use an unknown item from inventory to cross an obstacle
+    version: 2.0.0
+    fields:
+      task: lava_potion
+      tier: easy
+      split: train
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2002'
+      hint: L0
+      budget: '400'
+  - id: lava_potion-s2003
+    title: use an unknown item from inventory to cross an obstacle
+    version: 2.0.0
+    fields:
+      task: lava_potion
+      tier: easy
+      split: train
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2003'
+      hint: L0
+      budget: '400'
+  - id: lava_potion-s2004
+    title: use an unknown item from inventory to cross an obstacle
+    version: 2.0.0
+    fields:
+      task: lava_potion
+      tier: easy
+      split: train
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2004'
+      hint: L0
+      budget: '400'
+  - id: lava_ring-s2000
+    title: use an unknown item (ring) to cross lava
+    version: 2.0.0
+    fields:
+      task: lava_ring
+      tier: easy
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2000'
+      hint: L0
+      budget: '400'
+  - id: lava_ring-s2001
+    title: use an unknown item (ring) to cross lava
+    version: 2.0.0
+    fields:
+      task: lava_ring
+      tier: easy
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2001'
+      hint: L0
+      budget: '400'
+  - id: lava_ring-s2002
+    title: use an unknown item (ring) to cross lava
+    version: 2.0.0
+    fields:
+      task: lava_ring
+      tier: easy
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2002'
+      hint: L0
+      budget: '400'
+  - id: lava_ring-s2003
+    title: use an unknown item (ring) to cross lava
+    version: 2.0.0
+    fields:
+      task: lava_ring
+      tier: easy
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2003'
+      hint: L0
+      budget: '400'
+  - id: lava_ring-s2004
+    title: use an unknown item (ring) to cross lava
+    version: 2.0.0
+    fields:
+      task: lava_ring
+      tier: easy
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2004'
+      hint: L0
+      budget: '400'
+  - id: river_boulder-s2000
+    title: push boulders into water to build a bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder
+      tier: easy
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2000'
+      hint: L0
+      budget: '700'
+  - id: river_boulder-s2001
+    title: push boulders into water to build a bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder
+      tier: easy
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2001'
+      hint: L0
+      budget: '700'
+  - id: river_boulder-s2002
+    title: push boulders into water to build a bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder
+      tier: easy
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2002'
+      hint: L0
+      budget: '700'
+  - id: river_boulder-s2003
+    title: push boulders into water to build a bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder
+      tier: easy
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2003'
+      hint: L0
+      budget: '700'
+  - id: river_boulder-s2004
+    title: push boulders into water to build a bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder
+      tier: easy
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2004'
+      hint: L0
+      budget: '700'
+  - id: corridor_battle_hard-s2020-h1
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2020'
+      hint: L1
+      budget: '350'
+  - id: corridor_battle_hard-s2021-h1
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2021'
+      hint: L1
+      budget: '350'
+  - id: corridor_battle_hard-s2022-h1
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2022'
+      hint: L1
+      budget: '350'
+  - id: key_door_hard-s2020-h1
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2020'
+      hint: L1
+      budget: '400'
+  - id: key_door_hard-s2021-h1
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2021'
+      hint: L1
+      budget: '400'
+  - id: key_door_hard-s2022-h1
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2022'
+      hint: L1
+      budget: '400'
+  - id: lava_hard-s2020-h1
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2020'
+      hint: L1
+      budget: '250'
+  - id: lava_hard-s2021-h1
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2021'
+      hint: L1
+      budget: '250'
+  - id: lava_hard-s2022-h1
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2022'
+      hint: L1
+      budget: '250'
+  - id: river_boulder_hard-s2020-h1
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2020'
+      hint: L1
+      budget: '650'
+  - id: river_boulder_hard-s2021-h1
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2021'
+      hint: L1
+      budget: '650'
+  - id: river_boulder_hard-s2023-h1
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2023'
+      hint: L1
+      budget: '650'
+  - id: corridor_battle_hard-s2020-h2
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2020'
+      hint: L2
+      budget: '350'
+  - id: corridor_battle_hard-s2021-h2
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2021'
+      hint: L2
+      budget: '350'
+  - id: corridor_battle_hard-s2022-h2
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2022'
+      hint: L2
+      budget: '350'
+  - id: key_door_hard-s2020-h2
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2020'
+      hint: L2
+      budget: '400'
+  - id: key_door_hard-s2021-h2
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2021'
+      hint: L2
+      budget: '400'
+  - id: key_door_hard-s2022-h2
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2022'
+      hint: L2
+      budget: '400'
+  - id: lava_hard-s2020-h2
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2020'
+      hint: L2
+      budget: '250'
+  - id: lava_hard-s2021-h2
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2021'
+      hint: L2
+      budget: '250'
+  - id: lava_hard-s2022-h2
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2022'
+      hint: L2
+      budget: '250'
+  - id: river_boulder_hard-s2020-h2
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2020'
+      hint: L2
+      budget: '650'
+  - id: river_boulder_hard-s2021-h2
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2021'
+      hint: L2
+      budget: '650'
+  - id: river_boulder_hard-s2023-h2
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2023'
+      hint: L2
+      budget: '650'
+  - id: corridor_battle_hard-s2020-h3
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2020'
+      hint: L3
+      budget: '350'
+  - id: corridor_battle_hard-s2021-h3
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2021'
+      hint: L3
+      budget: '350'
+  - id: corridor_battle_hard-s2022-h3
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2022'
+      hint: L3
+      budget: '350'
+  - id: key_door_hard-s2020-h3
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2020'
+      hint: L3
+      budget: '400'
+  - id: key_door_hard-s2021-h3
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2021'
+      hint: L3
+      budget: '400'
+  - id: key_door_hard-s2022-h3
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2022'
+      hint: L3
+      budget: '400'
+  - id: lava_hard-s2020-h3
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2020'
+      hint: L3
+      budget: '250'
+  - id: lava_hard-s2021-h3
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2021'
+      hint: L3
+      budget: '250'
+  - id: lava_hard-s2022-h3
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2022'
+      hint: L3
+      budget: '250'
+  - id: river_boulder_hard-s2020-h3
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2020'
+      hint: L3
+      budget: '650'
+  - id: river_boulder_hard-s2021-h3
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2021'
+      hint: L3
+      budget: '650'
+  - id: river_boulder_hard-s2023-h3
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2023'
+      hint: L3
+      budget: '650'
+  - id: corridor_battle_hard-s2020-ban
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2020'
+      hint: L0 + skill ban
+      budget: '350'
+  - id: corridor_battle_hard-s2021-ban
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2021'
+      hint: L0 + skill ban
+      budget: '350'
+  - id: corridor_battle_hard-s2022-ban
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2022'
+      hint: L0 + skill ban
+      budget: '350'
+  - id: key_door_hard-s2020-ban
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2020'
+      hint: L0 + skill ban
+      budget: '400'
+  - id: key_door_hard-s2021-ban
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2021'
+      hint: L0 + skill ban
+      budget: '400'
+  - id: key_door_hard-s2022-ban
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2022'
+      hint: L0 + skill ban
+      budget: '400'
+  - id: lava_hard-s2020-ban
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2020'
+      hint: L0 + skill ban
+      budget: '250'
+  - id: lava_hard-s2021-ban
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2021'
+      hint: L0 + skill ban
+      budget: '250'
+  - id: lava_hard-s2022-ban
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2022'
+      hint: L0 + skill ban
+      budget: '250'
+  - id: river_boulder_hard-s2020-ban
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2020'
+      hint: L0 + skill ban
+      budget: '650'
+  - id: river_boulder_hard-s2021-ban
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2021'
+      hint: L0 + skill ban
+      budget: '650'
+  - id: river_boulder_hard-s2023-ban
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2023'
+      hint: L0 + skill ban
+      budget: '650'
+  - id: corridor_battle_hard-s2020
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2020'
+      hint: L0
+      budget: '350'
+  - id: corridor_battle_hard-s2021
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2021'
+      hint: L0
+      budget: '350'
+  - id: corridor_battle_hard-s2022
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2022'
+      hint: L0
+      budget: '350'
+  - id: key_door_hard-s2020
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2020'
+      hint: L0
+      budget: '400'
+  - id: key_door_hard-s2021
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2021'
+      hint: L0
+      budget: '400'
+  - id: key_door_hard-s2022
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2022'
+      hint: L0
+      budget: '400'
+  - id: lava_hard-s2020
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2020'
+      hint: L0
+      budget: '250'
+  - id: lava_hard-s2021
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2021'
+      hint: L0
+      budget: '250'
+  - id: lava_hard-s2022
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2022'
+      hint: L0
+      budget: '250'
+  - id: river_boulder_hard-s2020
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2020'
+      hint: L0
+      budget: '650'
+  - id: river_boulder_hard-s2021
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2021'
+      hint: L0
+      budget: '650'
+  - id: river_boulder_hard-s2023
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2023'
+      hint: L0
+      budget: '650'
+runs:
+- id: 2026-12-16-oracle
+  name: oracle
+  harness: oracle 1.0.0
+  date: '2026-12-16'
+  note: 'Control: scripted solution per task (task version 2). Must score 1.'
+  settings:
+    task_version: 2
+    max_turns: 700
+    seeds: '2000-2004 (river_boulder_hard: 2001-2005)'
+  links:
+  - label: GitHub run
+    url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49826691396
+- id: 2026-12-16-nop
+  name: nop
+  harness: nop 1.0.0
+  date: '2026-12-16'
+  note: 'Control: does nothing (task version 2). Must score 0.'
+  settings:
+    task_version: 2
+    max_turns: 700
+    seeds: '2000-2004 (river_boulder_hard: 2001-2005)'
+  links:
+  - label: GitHub run
+    url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49826691396
+- id: 2026-12-16-deepseek-v4-flash
+  name: deepseek/deepseek-v4-flash
+  model: deepseek/deepseek-v4-flash
+  harness: terminus-2 2.0.0
+  date: '2026-12-16'
+  cost_usd: 4.8058
+  note: 'Hard tier: hints L0-L3 and a skill ban, 12 trials each. Score 5 / 5 / 7 / 7 / 3. Filter tasks
+    by Hint level.'
+  settings:
+    task_version: 2
+    max_turns: 700
+    seeds: '2020-2022 (river_boulder_hard: 2020, 2021, 2023)'
+    conditions: L0, L1, L2, L3, skill ban
+  links:
+  - label: GitHub run (hints)
+    url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49836788278
+  - label: GitHub run (ban)
+    url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49836805484
+- id: 2026-12-16-qwen3.7-plus
+  name: qwen/qwen3.7-plus
+  model: qwen/qwen3.7-plus
+  harness: terminus-2 2.0.0
+  date: '2026-12-16'
+  cost_usd: 4.1298
+  note: 'Hard tier: hints L0-L3 and a skill ban, 12 trials each. Score 3 / 3 / 6 / 5 / 3. Filter tasks
+    by Hint level.'
+  settings:
+    task_version: 2
+    max_turns: 700
+    seeds: '2020-2022 (river_boulder_hard: 2020, 2021, 2023)'
+    conditions: L0, L1, L2, L3, skill ban
+  links:
+  - label: GitHub run (hints)
+    url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49836788278
+  - label: GitHub run (ban)
+    url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49836805484
+- id: 2026-12-16-claude-opus-5.5
+  name: anthropic/claude-opus-5.5
+  model: anthropic/claude-opus-5.5
+  harness: terminus-2 2.0.0
+  date: '2026-12-16'
+  cost_usd: 2.8657
+  note: 'Hard tier, no hint, 12 trials. key_door_hard: opened the door with its lock pick or a kick, so
+    goal 3/3 but scored 0 (no key).'
+  settings:
+    task_version: 2
+    max_turns: 700
+    seeds: '2020-2022 (river_boulder_hard: 2020, 2021, 2023)'
+    conditions: L0
+  links:
+  - label: GitHub run
+    url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49848456306

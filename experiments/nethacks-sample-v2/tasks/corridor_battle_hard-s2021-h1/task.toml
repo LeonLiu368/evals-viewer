@@ -1,0 +1,43 @@
+schema_version = "1.4"
+artifacts = ["/var/lib/nh/keys.jsonl"]
+
+[task]
+name = "nethack-tasks/corridor_battle_hard-s2021-h1"
+version = "2.0.0"
+description = "fight a group in the dark using terrain (hold a corridor)"
+authors = []
+keywords = ["nethack", "minihack", "train", "hard"]
+
+[metadata]
+task = "corridor_battle_hard"
+seed = 2021
+split = "train"
+tier = "hard"
+difficulty = "hard"
+skills = ["Watch a draining resource", "Explore before committing"]
+hint_level = 1
+task_version = 2
+skill_ban = false
+key_budget = 350
+max_turns = 700
+env_id = "MiniHack-CorridorBattle-Dark-v0"
+skill = "fight a group in the dark using terrain (hold a corridor)"
+evidence = "message 'You kill/destroy ...' (combat actually happened)"
+
+[verifier]
+timeout_sec = 120.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 1800.0
+user = "player"
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 1
+memory_mb = 2048
+
+[environment.healthcheck]
+command = "/opt/nh/venv/bin/python -I -m nethack_tasks.daemon ensure"
+timeout_sec = 60.0
+retries = 3
