@@ -55,7 +55,7 @@ tasks:
   list:
     - id: q1
       title: Add three numbers
-      summary: One line shown under the title.
+      summary: A line or two about the task (markdown), shown in a Description box.
       version: "2"               # the task's current version (optional; see Task versions)
       fields: {difficulty: easy, tags: [addition]}
       prompt: |                  # what the model was asked (markdown), for tasks without a folder
@@ -82,7 +82,7 @@ Required: `schema`, `id`, `type`, `title`, at least one task in `tasks.list` and
 A task can have a folder, a `prompt`, or both.
 
 - **A folder** lives at `tasks/<task id>/` in the experiment, or in a task set (below). Its files are listed on the task's page. Markdown is rendered, PDFs are drawn with pdf.js, images are shown, and anything else is shown as text. Files over 5 MB are listed but not included. HTML, SVG, XML and JavaScript files are always shown as text, never run.
-- **A `prompt`** (and optional `reference`) is written in experiment.yaml and shown on the task's Overview. It's the simplest choice for tasks that are just text.
+- **A `prompt`** (and optional `reference`) is written in experiment.yaml and shown in Prompt and Reference answer boxes on the task's page. It's the simplest choice for tasks that are just text. A task without a `prompt` shows its prompt file (`instruction.md` or `prompt.md`) in the Prompt box instead.
 
 Files are grouped into sections by path. For `generic`, `instruction.md`, `prompt.md` and `prompt.txt` are the Prompt, `README.md` goes under About, and everything else under Other files. Harbor tasks are grouped as Prompt, Reference solution, Verification, Environment and Task metadata. Add your own sections with `tasks.file_groups`:
 

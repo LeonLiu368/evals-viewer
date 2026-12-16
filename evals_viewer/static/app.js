@@ -725,10 +725,8 @@ function fileView(t, f) {
   const body = h("div", { class: "viewer-body" });
   if (!f) {
     const readme = t.files.find((x) => x.path === "README.md" && x.blob);
-    if (t.prompt) body.append(h("h3", {}, "Prompt"), markdown(t.prompt));
-    if (t.reference) body.append(h("h3", {}, "Reference answer"), markdown(t.reference));
     if (readme) getText(`blobs/${enc(readme.blob)}`).then((tx) => body.append(markdown(tx)), () => null);
-    if (!t.prompt && !t.reference && !readme) body.append(h("p", { class: "quiet" }, "No files"));
+    else body.append(h("p", { class: "quiet" }, "No files"));
     return [bar, body];
   }
   if (!f.blob) { body.append(h("p", { class: "notice" }, "Over 5 MB, not included")); return [bar, body]; }
@@ -748,12 +746,47 @@ function fileView(t, f) {
   return [bar, body];
 }
 
+// The task as experiment.yaml describes it: its summary, the prompt and the reference answer, each in a box.
+// A task whose prompt is a file (instruction.md, prompt.md) shows that file as its prompt.
+function promptFile(t) {
+  if (t.prompt) return null;
+  return t.files.find((f) => f.group === "Prompt" && f.blob && ["markdown", "text"].includes(f.kind)) || null;
+}
+function longBox(title, extra, fill) {
+  const body = h("div", { class: "box-body" });
+  const more = h("button", { type: "button", class: "btn more", hidden: true }, "Show all");
+  // Long text is cut to a few screens' worth; "Show all" opens it.
+  const fit = () => requestAnimationFrame(() => {
+    const over = body.scrollHeight > body.clientHeight + 4;
+    body.classList.toggle("clipped", over);
+    more.hidden = !over && !body.classList.contains("open");
+  });
+  more.addEventListener("click", () => { const open = body.classList.toggle("open"); more.textContent = open ? "Show less" : "Show all"; fit(); });
+  fill(body, fit);
+  fit();
+  return panelBox(h("h2", {}, title), extra, body, more);
+}
+function taskBoxes(t) {
+  const file = promptFile(t);
+  const boxes = [
+    t.summary ? panelBox(h("h2", {}, "Description"), null, h("div", { class: "box-body short" }, markdown(t.summary))) : null,
+    t.prompt || file ? longBox("Prompt", file ? [h("span", { class: "quiet small mono" }, file.path)] : null, (body, fit) => {
+      if (t.prompt) { body.append(markdown(t.prompt)); return; }
+      body.append(h("p", { class: "quiet" }, "Loading…"));
+      getText(`blobs/${enc(file.blob)}`).then((tx) => { body.replaceChildren(file.kind === "markdown" ? markdown(tx) : h("pre", { class: "text" }, tx)); fit(); },
+        () => body.replaceChildren(h("p", { class: "quiet" }, `Couldn't load ${file.path}`)));
+    }) : null,
+    t.reference ? longBox("Reference answer", null, (body) => body.append(markdown(t.reference))) : null,
+  ].filter(Boolean);
+  return boxes.length ? h("div", { class: "task-boxes" }, boxes) : null;
+}
+
 const fileState = { key: null, path: undefined };
 function filesPane(t) {
   const list = h("nav", { class: "file-list", "aria-label": "Task files" });
   const viewer = h("div", { class: "viewer" });
   const readme = t.files.some((x) => x.path === "README.md");
-  const hasOverview = Boolean(t.prompt || t.reference || readme);
+  const hasOverview = readme;
   const groups = new Map();
   for (const f of t.files) { if (!groups.has(f.group)) groups.set(f.group, []); groups.get(f.group).push(f); }
   const order = [...groups.keys()].sort((a, b) => (GROUP_ORDER.indexOf(a) + 1 || 50) - (GROUP_ORDER.indexOf(b) + 1 || 50));
@@ -775,11 +808,12 @@ function filesPane(t) {
     list.append(h("div", { class: "file-group" }, h("h3", {}, g), files.map((f) =>
       h("button", { type: "button", "data-path": f.path, title: f.path, onclick: () => open(f) }, h("span", {}, f.path.slice(pre.length) || f.path), h("span", {}, size(f.size))))));
   }
+  // Open what was open before; else the README, or the first file that isn't already shown as the prompt.
+  const shown = promptFile(t);
   const pick = t.files.find((f) => f.path === fileState.path)
-    || (fileState.path === null ? null : t.files.find((f) => f.group === "Prompt") || t.files.find((f) => f.path === "instruction.md"));
-  open(pick || (hasOverview || !t.files.length ? null : t.files[0]));
-  return h("section", { class: "pane" }, h("div", { class: "pane-head" }, h("h2", {}, t.files.length ? "Files" : "Task")),
-    h("div", { class: `files${t.files.length ? "" : " no-files"}` }, t.files.length ? list : null, viewer));
+    || (fileState.path === null || hasOverview ? null : t.files.find((f) => f !== shown) || t.files[0]);
+  open(pick || null);
+  return h("section", { class: "pane" }, h("div", { class: "pane-head" }, h("h2", {}, "Files")), h("div", { class: "files" }, list, viewer));
 }
 
 function timeline(d) {
@@ -914,16 +948,17 @@ async function viewTask(exp, id, runId, trialId, tab) {
   show(
     pageHead({ crumbs: [h("a", { href: "#/" }, "Experiments"), h("a", { href: expURL(exp) }, x.title)], title: t.title,
       chips: [current ? h("span", { class: "chip version" }, vtag(current)) : null, ...fieldChips],
-      meta: [t.title !== t.id ? h("span", { class: "mono" }, t.id) : null], lede: t.summary }),
+      meta: [t.title !== t.id ? h("span", { class: "mono" }, t.id) : null] }),
     cards(
       card("Trials", "trials", trials.length, `${plural(byRun.length, "run")} · ${counts.pass} pass`, trials.length ? resultsBar(counts) : null),
       card("Best score", "score", score(bestRun?.[1] ?? null), bestRun?.[0]),
       secs.length ? card("Median time", "clock", dur(secs[Math.floor(secs.length / 2)])) : null,
       tok ? card("Tokens", "tokens", big(tok), `${big(Math.round(tok / trials.length))} per trial`) : null),
+    taskBoxes(t),
     byRun.length || versionSel ? h("section", {}, h("div", { class: "section-head" }, h("h2", {}, "Runs"), h("span", { class: "count" }, `${plural(byRun.length, "run")} · ${plural(trials.length, "trial")}`),
       versionSel ? h("div", { class: "toolbar end" }, versionSel) : null),
       h("div", { class: "run-cards" }, byRun.map(([r, l]) => runCard(t, r, l, cur, tab, Boolean(versionSel))))) : null,
-    h("div", { class: "task-split" }, filesPane(t), right));
+    t.files.length ? h("div", { class: "task-split" }, filesPane(t), right) : right);
 }
 
 // ---- runs --------------------------------------------------------------------------------------------

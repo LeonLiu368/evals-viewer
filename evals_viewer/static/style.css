@@ -287,7 +287,6 @@ details > summary { cursor: pointer; color: var(--ink-2); font-size: 0.88rem; }
   table.list td.wide .sub { max-width: 40ch; }
   .opt { display: none; }
 }
-.files.no-files { grid-template-columns: minmax(0, 1fr); }
 
 /* ---- components shared by every page: icons, result squares, scores, chips, cards, panels -------------- */
 
@@ -419,3 +418,14 @@ table.grid td.center .cell { justify-content: center; }
   background: color-mix(in srgb, var(--partial) 12%, transparent); border: 1px solid color-mix(in srgb, var(--partial) 45%, transparent); }
 .chip.version { font-family: var(--mono); color: var(--ink-2); }
 .section-head .toolbar.end { margin-left: auto; }
+
+/* The task's description, prompt and reference answer, in boxes. */
+.task-boxes { display: grid; gap: 16px; }
+.box-body { max-height: 22rem; overflow: hidden; position: relative; font-size: 0.95rem; }
+.box-body.short { max-height: none; }
+.box-body.open { max-height: none; }
+.box-body.clipped::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2.5rem; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--paper-2)); }
+.box-body > :first-child { margin-top: 0; }
+.box-body > :last-child { margin-bottom: 0; }
+.panel .btn.more { justify-self: start; }
