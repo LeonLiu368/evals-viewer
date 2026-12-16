@@ -88,11 +88,12 @@ def test_check_reports_what_would_break_the_site(tmp_path):
     exp.set_fields([{"key": "split", "name": "Split"}])
     exp.add_task("has-folder", folder=small_task(tmp_path / "src" / "has-folder"), fields={"split": "x", "colour": "red"})
     exp.add_task("no-folder")
+    exp.add_task("summary-only", summary="Only the trajectory was kept.")
     exp.add_run("r")
     exp.add_trial("r", "unknown-task", reward=1.0)
     exp.save()
     problems = "\n".join(check(tmp_path / "experiments" / "e", tmp_path))
-    assert "no-folder has no folder" in problems
+    assert "no-folder has no folder" in problems and "summary-only" not in problems
     assert "colour" in problems and "unknown-task" in problems
 
 
