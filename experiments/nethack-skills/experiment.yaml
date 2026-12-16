@@ -9,7 +9,7 @@ description: 'Nine NetHack tasks (MiniHack), each tied to real-world skills: use
   transfer: lava_ring, river_boulder, lava_hard, river_boulder_hard. The agent plays through an `nh` shell
   command; the game runs as root, so it cannot read the seed or undo moves. A separate verifier replays
   its keys. Reward = pass (goal reached alive) AND evidence (the intended skill was used). Runs: two controls
-  (the oracle must score 1, the no-op agent 0) and one model smoke run (DeepSeek V4 Flash, one seed per
+  (oracle must score 1, nop 0) and one model smoke run (DeepSeek V4 Flash, one seed per
   task, full trajectories). Seeds are kept only if the scripted oracle solves them (oracle rate on seeds
   1000-1029: 93-100% per task). Seed policy: 1000-1004 public dev seeds; 2000-2099 smoke and control seeds,
   published here; 2100+ scoring seeds, never published.'
@@ -631,12 +631,12 @@ tasks:
       seed: '2001'
 runs:
 - id: 2026-12-16-oracle
-  name: Oracle (scripted)
+  name: oracle
   harness: oracle 1.0.0
   date: '2026-12-16'
   note: 'Control: scripted solution per task. Must score 1.'
 - id: 2026-12-16-nop
-  name: No-op agent
+  name: nop
   harness: nop 1.0.0
   date: '2026-12-16'
   note: 'Control: does nothing. Must score 0.'

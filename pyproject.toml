@@ -23,3 +23,7 @@ include = ["evals_viewer*"]
 
 [tool.setuptools.package-data]
 evals_viewer = ["static/*", "static/**/*"]
+
+[tool.pytest.ini_options]
+# Only our tests: task folders under experiments/ carry their own test suites.
+testpaths = ["tests"]

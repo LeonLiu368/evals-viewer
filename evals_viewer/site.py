@@ -112,8 +112,11 @@ BASELINES = {"oracle": "oracle", "nop": "nop", "noop": "nop", "no-op": "nop"}
 
 
 def baseline_of(run: dict) -> str | None:
-    for value in (run.get("model"), run.get("name"), run.get("id")):
-        key = str(value or "").strip().lower()
+    """`oracle` or `nop` when the run is one: its model, name or id says so, or its harness is Harbor's
+    `oracle` or `nop` agent ("oracle 1.0.0"), whatever the run is called ("Oracle (scripted)", "No-op agent")."""
+    harness = str(run.get("harness") or "").split()
+    for key in (*(str(v or "").strip().lower() for v in (run.get("model"), run.get("name"), run.get("id"))),
+                harness[0].lower() if harness else ""):
         if key in BASELINES:
             return BASELINES[key]
     return None

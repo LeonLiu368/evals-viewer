@@ -101,7 +101,7 @@ When a task changes (a fixed test, a clearer prompt), give it a `version`. Each 
 
 ### Baselines: oracle and nop
 
-A run whose `model`, `name` or `id` is `oracle` is the oracle baseline (it runs the reference solution, so every task should pass). One that is `nop`, `noop` or `no-op` is the nop baseline (it does nothing, so every task should fail). They check the tasks rather than a model: the site names them `oracle` and `nop` with their own icons, puts them first in the task table, and never counts them as the best run. `evals-viewer add harbor` names runs of Harbor's `oracle` and `nop` agents this way.
+A run whose `model`, `name` or `id` is `oracle`, or whose `harness` is Harbor's `oracle` agent (`oracle 1.0.0`), is the oracle baseline (it runs the reference solution, so every task should pass). One that is `nop`, `noop` or `no-op`, or whose harness is the `nop` agent, is the nop baseline (it does nothing, so every task should fail). They check the tasks rather than a model: the site names them `oracle` and `nop` with their own icons, puts them first in the task table, and never counts them as the best run. `evals-viewer add harbor` names runs of Harbor's `oracle` and `nop` agents this way.
 
 Other runs are shown with their model's maker's logo, worked out from the model id (`openai/…`, `anthropic/…`, `qwen/…` and so on).
 
