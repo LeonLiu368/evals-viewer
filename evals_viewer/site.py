@@ -106,9 +106,9 @@ def by_field(run: dict, tasks: dict, fields: list[dict]) -> list[dict]:
 
 # --- task files ---------------------------------------------------------------------------------------
 
-# Baselines: the oracle (runs the reference solution, so it should score 1) and noop (does nothing, so it should
+# Baselines: the oracle (runs the reference solution, so it should score 1) and nop (does nothing, so it should
 # score 0). They check the tasks rather than a model, so they're named the same everywhere and never "best".
-BASELINES = {"oracle": "oracle", "nop": "noop", "noop": "noop", "no-op": "noop"}
+BASELINES = {"oracle": "oracle", "nop": "nop", "noop": "nop", "no-op": "nop"}
 
 
 def baseline_of(run: dict) -> str | None:

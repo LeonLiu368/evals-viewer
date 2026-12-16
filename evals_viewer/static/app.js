@@ -157,7 +157,7 @@ const ICONS = {
   moon: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",
   auto: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 3v18",
   oracle: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.3 12.3l2.5 2.5 4.9-5.1",
-  noop: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.7 5.7l12.6 12.6",
+  nop: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.7 5.7l12.6 12.6",
 };
 function icon(name, cls = "") {
   return s("svg", { class: `icon ${cls}`, viewBox: "0 0 24 24", "aria-hidden": "true", fill: "none", stroke: "currentColor", "stroke-width": 1.8,
@@ -232,7 +232,7 @@ function modelTile(model, cls = "") {
   }
   return h("span", { class: `model-tile plain ${cls}`, title: mk.name || null, "aria-hidden": "true" }, mk.letter);
 }
-// A run's icon: the oracle and noop baselines have their own, everything else its model's maker.
+// A run's icon: the oracle and nop baselines have their own, everything else its model's maker.
 const runIcon = (r, cls = "") => (r.baseline ? icon(r.baseline, `model-logo baseline ${cls}`) : modelTile(r.model || r.name, cls));
 // Long ids wrap after "/" and "-" rather than mid-word.
 const breakable = (text) => String(text).split(/(?<=[/-])/).flatMap((part, i) => (i ? [h("wbr", {}), part] : [part]));
@@ -507,7 +507,7 @@ function filtersMenu(selects, onclear) {
 }
 
 function gridSection(x, allRuns, query) {
-  const rank = (b) => (b.baseline === "noop" ? 0 : b.baseline === "oracle" ? 1 : 2);
+  const rank = (b) => (b.baseline === "nop" ? 0 : b.baseline === "oracle" ? 1 : 2);
   const board = [...allRuns].sort((a, b) => rank(a) - rank(b));
   const defs = x.fields || [], keys = defs.map((f) => f.key);
   const label = runLabels(board);

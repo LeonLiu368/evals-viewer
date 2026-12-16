@@ -375,16 +375,16 @@ def test_trials_remember_the_task_version_they_ran_on(tmp_path):
     assert json.loads((tmp_path / "site/data/e/v/t/t1.json").read_text())["version"] == "2"
 
 
-def test_oracle_and_noop_are_baselines_never_best(tmp_path):
+def test_oracle_and_nop_are_baselines_never_best(tmp_path):
     root = tmp_path / "repo"
     exp = Experiment(root / "experiments" / "b", type="generic", title="Baselines")
     exp.add_task("t1", prompt="Do it.")
-    for run_id, name, reward in (("oracle", None, 1.0), ("nop", "nop", 0.0), ("m", "qwen/qwen3-4b", 0.5)):
+    for run_id, name, reward in (("oracle", None, 1.0), ("noop", "noop", 0.0), ("m", "qwen/qwen3-4b", 0.5)):
         exp.add_run(run_id, name=name)
         exp.add_trial(run_id, "t1", reward=reward)
     exp.save()
     build(root, tmp_path / "site", links=False)
     x = json.loads((tmp_path / "site/data/e/b.json").read_text())
-    assert {b["id"]: b.get("baseline") for b in x["leaderboard"]} == {"oracle": "oracle", "nop": "noop", "m": None}
-    assert {b["id"]: b["name"] for b in x["leaderboard"]}["nop"] == "noop"
+    assert {b["id"]: b.get("baseline") for b in x["leaderboard"]} == {"oracle": "oracle", "noop": "nop", "m": None}
+    assert {b["id"]: b["name"] for b in x["leaderboard"]}["noop"] == "nop"
     assert x["best"] == "qwen/qwen3-4b" and x["best_reward"] == 0.5

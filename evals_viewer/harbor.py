@@ -209,7 +209,7 @@ def add_harbor(exp: Experiment, *, jobs: list[Path], tasks: list[Path] | None = 
     info = first.get("agent_info") or {}
     model = model or ((info.get("model_info") or {}).get("name"))
     if not name and str(info.get("name", "")).lower() in ("oracle", "nop", "noop"):
-        name = "oracle" if str(info["name"]).lower() == "oracle" else "noop"
+        name = "oracle" if str(info["name"]).lower() == "oracle" else "nop"
     started = min((r.get("started_at") or "" for r, _ in trials), default="") or None
     known = {f["key"] for f in exp.meta["tasks"].get("fields", [])}
     if not known:
