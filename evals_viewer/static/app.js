@@ -501,6 +501,15 @@ function filterSelect(label, options, value, onchange) {
   return sel;
 }
 
+// "Models only": hides the oracle and nop baselines, and the tasks that only they ran, until pressed again.
+function modelsOnlyButton(on, onchange) {
+  const btn = h("button", { type: "button", class: "btn toggle", "aria-pressed": String(on),
+    title: "Hide the oracle and nop runs, and tasks only they ran",
+    onclick: () => { btn.setAttribute("aria-pressed", String(btn.getAttribute("aria-pressed") !== "true")); onchange(); } }, "Models only");
+  btn.isOn = () => btn.getAttribute("aria-pressed") === "true";
+  return btn;
+}
+
 // Field filters sit in one "Filters" menu, so the toolbar stays a single row however many fields there are.
 function filtersMenu(selects, onclear) {
   const label = h("span", {});
@@ -549,8 +558,11 @@ function gridSection(x, allRuns, query) {
   const cols = new Set(board.map((b) => b.id));
   const colLabel = h("span", {});
   const columns = board.length > 1 ? h("details", { class: "menu" }, h("summary", { class: "btn" }, colLabel),
-    h("div", { class: "menu-body" }, board.map((b) => h("label", { class: "check" }, h("input", { type: "checkbox", checked: true,
+    h("div", { class: "menu-body" }, board.map((b) => h("label", { class: "check" }, h("input", { type: "checkbox", checked: true, "data-baseline": b.baseline || null,
       onchange: (e) => { if (e.target.checked) cols.add(b.id); else cols.delete(b.id); render(); } }), runIcon(b), label(b))))) : null;
+  const modelsOnly = board.some((b) => b.baseline) && board.some((b) => !b.baseline)
+    ? modelsOnlyButton(query.get("models") === "1", () => render()) : null;
+  const shownRuns = () => board.filter((b) => cols.has(b.id) && !(modelsOnly?.isOn() && b.baseline));
   const count = h("p", { class: "panel-sub", "aria-live": "polite" });
   const copy = h("button", { type: "button", class: "btn" }, "Copy as TSV");
   const head = h("thead"), body = h("tbody");
@@ -559,6 +571,7 @@ function gridSection(x, allRuns, query) {
   function keep(row, runs) {
     const cells = runs.map((b) => cellsOf(row, b));
     const all = cells.flat(), view = viewSel.value;
+    if (modelsOnly?.isOn() && !all.length) return false;
     if (versionSel?.value && versionSel.value !== "latest" && !all.length) return false;
     const statuses = cells.map((c) => (c.length ? c.map((t) => t.status).sort().join() : "skipped"));
     if (view === "all_fail" && !(all.length && all.every((c) => c.status === "fail"))) return false;
@@ -591,12 +604,13 @@ function gridSection(x, allRuns, query) {
       sub.length ? h("div", { class: "sub" }, sub.join(" · ")) : null);
   }
   function render() {
-    const runs = board.filter((b) => cols.has(b.id));
+    const runs = shownRuns();
+    columns?.querySelectorAll("input[data-baseline]").forEach((box) => { box.disabled = Boolean(modelsOnly?.isOn()); });
     colLabel.textContent = `Runs ${runs.length}/${board.length}`;
     head.replaceChildren(h("tr", {}, h("th", {}, "Task"), runs.map((b) => runHead(b, runs))));
     visible = x.rows.filter((r) => keep(r, runs));
     filters?.update();
-    keepQuery(expURL(x.id), { q: search.value, result: viewSel.value, version: versionSel?.value,
+    keepQuery(expURL(x.id), { q: search.value, result: viewSel.value, version: versionSel?.value, models: modelsOnly?.isOn() ? "1" : "",
       ...Object.fromEntries(fieldSels.map((sel) => [sel.dataset.key, sel.value])) });
     count.textContent = `Showing ${visible.length.toLocaleString()} of ${x.rows.length.toLocaleString()}`;
     more.textContent = visible.length > 1000 ? `First 1,000 shown` : "";
@@ -614,7 +628,7 @@ function gridSection(x, allRuns, query) {
       }))));
   }
   copy.addEventListener("click", () => {
-    const runs = board.filter((b) => cols.has(b.id));
+    const runs = shownRuns();
     copyTSV(copy, ["task", "title", ...(versionSel ? ["version"] : []), ...keys, ...runs.flatMap((b) => [`${label(b)} result`, `${label(b)} reward`])],
       visible.map((r) => [r.task, r.title, ...(versionSel ? [currentOf(r) || ""] : []), ...keys.map((k) => [].concat(r.fields?.[k] ?? []).join(" ")), ...runs.flatMap((b) => {
         const cells = cellsOf(r, b), rw = cells.map((c) => c.reward).filter((v) => v !== undefined && v !== null);
@@ -623,7 +637,7 @@ function gridSection(x, allRuns, query) {
   });
   search.addEventListener("input", render);
   render();
-  return panelBox(h("h2", {}, "Tasks"), [search, viewSel, versionSel, filters?.menu, columns, copy], count,
+  return panelBox(h("h2", {}, "Tasks"), [search, viewSel, versionSel, filters?.menu, columns, modelsOnly, copy], count,
     h("div", { class: "table tall" }, h("table", { class: "list grid" }, head, body)), more);
 }
 
@@ -638,6 +652,10 @@ async function viewTasks(query) {
   const search = h("input", { type: "search", class: "search", value: query.get("q") || "", placeholder: "Search tasks", "aria-label": "Search tasks" });
   const resultSel = filterSelect("Latest result", [["", "Any result"], ...STATUS.map(([k, l]) => [k, `Latest: ${l.toLowerCase()}`])], query.get("result"), () => render());
   const fieldBox = h("span", { class: "toolbar-group" });
+  const isBaseline = (exp, rid) => Boolean(runInfo[`${exp}/${rid}`]?.baseline);
+  const modelsOnly = runs.some((r) => r.baseline) ? modelsOnlyButton(query.get("models") === "1", () => render()) : null;
+  // A task's results, without the baselines' while "Models only" is on.
+  const resultsOf = (t) => Object.entries(t.results).filter(([rid]) => !(modelsOnly?.isOn() && isBaseline(t.experiment, rid)));
   let filters = null;
   const count = h("p", { class: "panel-sub", "aria-live": "polite" });
   const copy = h("button", { type: "button", class: "btn" }, "Copy as TSV");
@@ -665,18 +683,19 @@ async function viewTasks(query) {
   }
   function latest(t) {
     const when = (rid) => `${runInfo[`${t.experiment}/${rid}`]?.date || ""} ${rid}`;
-    const ids = Object.keys(t.results).sort((a, b) => when(b).localeCompare(when(a)));
+    const ids = resultsOf(t).map(([rid]) => rid).sort((a, b) => when(b).localeCompare(when(a)));
     return ids.length ? t.results[ids[0]][0][0] : null;
   }
   function render() {
     visible = tasks.filter((t) => {
       if (expSel.value && t.experiment !== expSel.value) return false;
+      if (modelsOnly?.isOn() && !resultsOf(t).length) return false;
       for (const sel of selects) if (sel.value && ![].concat(t.fields?.[sel.dataset.key] ?? []).map(String).includes(sel.value)) return false;
       if (resultSel.value && (latest(t) || "skipped") !== resultSel.value) return false;
       return matches([t.id, t.title, t.summary || "", t.experiment, ...Object.values(t.fields || {}).flat().map(String)].join(" ").toLowerCase(), search.value);
     });
     filters?.update();
-    keepQuery("#/tasks", { exp: expSel.value, ...Object.fromEntries(selects.map((sel) => [sel.dataset.key, sel.value])), result: resultSel.value, q: search.value });
+    keepQuery("#/tasks", { exp: expSel.value, ...Object.fromEntries(selects.map((sel) => [sel.dataset.key, sel.value])), result: resultSel.value, q: search.value, models: modelsOnly?.isOn() ? "1" : "" });
     const total = expSel.value ? tasks.filter((t) => t.experiment === expSel.value).length : tasks.length;
     count.textContent = `Showing ${visible.length.toLocaleString()} of ${total.toLocaleString()}`;
     more.textContent = visible.length > 600 ? "First 600 shown" : "";
@@ -687,7 +706,7 @@ async function viewTasks(query) {
         h("td", { class: "wide" }, h("a", { class: "task-link name", href: taskURL(t.experiment, t.id) }, t.title),
           h("div", { class: "sub" }, t.summary ? h("span", {}, t.summary) : fieldValues(t.fields, defs))),
         expSel.value ? null : h("td", { class: "clip" }, h("a", { class: "exp-link", href: expURL(t.experiment), title: expTitle(t.experiment) }, expTitle(t.experiment))),
-        h("td", {}, h("span", { class: "marks" }, Object.entries(t.results).flatMap(([rid, cells]) => cells.map(([st, rw, trial]) =>
+        h("td", {}, h("span", { class: "marks" }, resultsOf(t).flatMap(([rid, cells]) => cells.map(([st, rw, trial]) =>
           mark(st, { href: taskURL(t.experiment, t.id, rid, trial), label: `${runName(t.experiment, rid)}: ${STATUS_NAME[st]}${rw !== null && rw !== undefined ? `, reward ${num(rw)}` : ""}` }))))));
     }));
   }
@@ -695,7 +714,7 @@ async function viewTasks(query) {
   search.addEventListener("input", render);
   buildFieldSelects();
   render();
-  show(panelBox(h("h1", {}, "Tasks"), [search, expSel, fieldBox, resultSel, copy], count,
+  show(panelBox(h("h1", {}, "Tasks"), [search, expSel, fieldBox, resultSel, modelsOnly, copy], count,
     h("div", { class: "table tall" }, h("table", { class: "list" }, head, body)), more));
 }
 

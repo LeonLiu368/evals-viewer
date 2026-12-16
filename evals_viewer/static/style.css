@@ -172,6 +172,7 @@ select { height: var(--ctl); max-width: 220px; padding: 0 6px; border: 1px solid
 select.set { border-color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, var(--paper-2)); font-weight: 500; }
 .section-head select { height: 28px; }
 summary.btn.set { border-color: var(--ink); font-weight: 500; }
+.btn.toggle[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 details.menu .menu-body.fields { left: 0; right: auto; min-width: 300px; gap: 8px; }
 details.menu .menu-body.fields label { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 10px; align-items: center; font-size: 0.86rem; color: var(--ink-2); }
 details.menu .menu-body.fields select { max-width: none; width: 100%; }

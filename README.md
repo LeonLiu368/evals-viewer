@@ -4,7 +4,7 @@ Agent eval results, one experiment per pull request, published as a site: **http
 
 An experiment is a set of tasks and the runs on them. For each one the site shows:
 
-- **The experiment:** its runs ranked by mean reward, pass@k when runs made several attempts, and a task-by-run grid you can search and filter, with one square per attempt.
+- **The experiment:** its runs ranked by mean reward, pass@k when runs made several attempts, and a task-by-run grid you can search and filter, with one square per attempt. "Models only" hides the oracle and nop columns and the tasks only they ran (on the Tasks page too).
 - **Tasks:** every task across experiments, filterable by the details each experiment records (split, difficulty, tags, and so on).
 - **One task:** its files as the agent got them (instructions, PDFs, solution, tests, environment) side by side with any trial, each in its own scrolling pane, stepping between trials with ‹ › (or a swipe). Drag the divider to resize the panes, or expand the trial to full width; the layout is remembered in your browser. Each trial shows the timeline, rewards, every agent step with its commands and output, the files it left, and the verifier's logs.
 - **Runs:** a run's numbers, its results broken down by each task detail, every trial, and its report.
