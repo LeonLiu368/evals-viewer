@@ -17,7 +17,7 @@ const STATUS = [["pass", "Pass"], ["partial", "Partial"], ["fail", "Fail"], ["er
 const STATUS_NAME = Object.fromEntries(STATUS);
 // A trial with no grade that did run (it has steps) is "not graded", not "not run".
 const statusName = (t) => (t.status === "skipped" && (t.detail || t.turns) ? "Not graded" : STATUS_NAME[t.status]);
-const SERIES = ["#a1620a", "#127a6b", "#6d4fc2", "#b3305b", "#3a64b0", "#1d8a4b"];
+const SERIES = ["#a1620a", "#127a6b", "#6d4fc2", "#b3305b", "#3a64b0", "#1d8a4b", "#c2410c", "#0e7490", "#a21caf", "#65730f"];
 const GROUP_ORDER = ["About", "Prompt", "Documents", "Reference solution", "Verification", "Environment", "Task metadata", "Other files"];
 
 // Task types. A type decides how a task's trials are shown; add one here and in evals_viewer/experiment.py TYPES.
@@ -287,24 +287,105 @@ function fieldValues(fields, defs) {
 function twoOrOne(a, b) {
   return b ? h("div", { class: "two" }, a, b) : a;
 }
-function passAtK(runs) {
-  const series = runs.filter((r) => Object.keys(r.pass_at_k || {}).length > 1);
+// Pass@k, worked out in the page from each task's attempts: the chance that at least one of k attempts passes
+// (the unbiased estimate of Chen et al. 2021). The whole curve is taken over one set of tasks, those with the
+// most attempts, so it never dips because the tasks changed between k and k+1.
+const comb = (n, k) => { let v = 1; for (let i = 1; i <= k; i++) v = (v * (n - k + i)) / i; return v; };
+function passCurve(outcomes) {
+  const tasks = [...outcomes.values()].filter((a) => a.length);
+  const K = Math.max(0, ...tasks.map((a) => a.length));
+  const pool = tasks.filter((a) => a.length >= K);
+  return Array.from({ length: K }, (_, i) => {
+    const k = i + 1;
+    const v = pool.reduce((sum, a) => { const n = a.length, c = a.filter(Boolean).length; return sum + (n - c < k ? 1 : 1 - comb(n - c, k) / comb(n, k)); }, 0);
+    return { k, value: v / pool.length, tasks: pool.length, of: tasks.length };
+  });
+}
+// Percentages to one decimal below 10%, so 1.3% and 0.4% don't both read "1%".
+const pctFine = (v) => (v === null || v === undefined ? "–" : v > 0 && v < 0.1 ? `${(v * 100).toFixed(1)}%` : `${Math.round(v * 100)}%`);
+// One series per model: runs of the same model, harness and settings are attempts at the same tasks, so they
+// pool (Oddish-style); a run without a model is its own series. The oracle and nop baselines are left out.
+function passSeries(runs, rows, label) {
+  const groups = new Map();
+  for (const r of runs.filter((b) => !b.baseline)) {
+    const key = r.model ? `${r.model}|${r.harness || ""}|${JSON.stringify(r.settings || {})}` : `run:${r.id}`;
+    if (!groups.has(key)) groups.set(key, { runs: [], outcomes: new Map() });
+    groups.get(key).runs.push(r);
+  }
+  for (const g of groups.values()) {
+    for (const row of rows) {
+      const tries = g.runs.flatMap((r) => (row.cells?.[r.id] || [])).filter((c) => c.status !== "skipped").map((c) => c.status === "pass");
+      if (tries.length) g.outcomes.set(row.task, tries);
+    }
+  }
+  return [...groups.values()].map((g, i) => ({ run: g.runs[0], runs: g.runs, color: SERIES[i % SERIES.length],
+    name: g.runs.length > 1 ? g.runs[0].model.split("/").pop() : label(g.runs[0]), points: passCurve(g.outcomes) }))
+    .filter((sr) => sr.points.length);
+}
+function passAtK(series, { curveOnly = false } = {}) {
   if (!series.length) return null;
-  const kmax = Math.max(...series.map((r) => Object.keys(r.pass_at_k).length));
-  const W = 420, H = 200, L = 40, R = 12, T = 10, B = 26;
-  const x = (k) => L + ((k - 1) / Math.max(kmax - 1, 1)) * (W - L - R);
-  const y = (v) => T + (1 - v) * (H - T - B);
-  return h("section", { class: "chart" }, h("div", { class: "section-head" }, h("h2", {}, "Pass@k")),
-    s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Pass at k for each run" },
-      [0, 0.5, 1].map((v) => [s("line", { class: "grid", x1: L, x2: W - R, y1: y(v), y2: y(v) }), s("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end" }, `${v * 100}%`)]),
-      Array.from({ length: kmax }, (_, i) => s("text", { x: x(i + 1), y: H - 6, "text-anchor": "middle" }, `k=${i + 1}`)),
-      series.map((r, i) => {
-        const pts = Object.entries(r.pass_at_k).map(([k, v]) => [x(+k), y(v)]);
-        const c = SERIES[i % SERIES.length];
-        return [s("polyline", { points: pts.map((p) => p.join(",")).join(" "), fill: "none", stroke: c, "stroke-width": 2 }),
-          pts.map(([px, py], j) => s("circle", { cx: px, cy: py, r: 3, fill: c }, s("title", {}, `${r.name}: pass@${j + 1} = ${pct(Object.values(r.pass_at_k)[j])}`)))];
-      })),
-    h("div", { class: "legend" }, series.map((r, i) => h("span", {}, h("i", { style: `background:${SERIES[i % SERIES.length]}` }), r.name))));
+  const K = Math.max(...series.map((sr) => sr.points.length));
+  if (K === 1 && curveOnly) return null;
+  const legend = h("div", { class: "pk-legend" }, series.map((sr) => {
+    const first = sr.points[0], last = sr.points[sr.points.length - 1];
+    return h("div", { class: "pk-item", "data-series": sr.color }, h("i", { style: `background:${sr.color}` }), runIcon(sr.run),
+      h("span", { class: "pk-name", title: sr.runs.map((r) => r.name).join(", ") }, sr.name,
+        sr.runs.length > 1 ? h("span", { class: "quiet" }, ` · ${sr.runs.length} runs`) : null),
+      h("span", { class: "pk-vals mono-cell" }, `${pctFine(first.value)}`, last.k > 1 ? h("span", { class: "quiet" }, ` → ${pctFine(last.value)} @${last.k}`) : null));
+  }));
+  if (K === 1) {
+    // One attempt per task so far: the pass@1 bars, until repeat attempts draw the curve.
+    return panelBox(h("h2", {}, "Pass@k"), null, h("p", { class: "panel-sub" }, "One attempt per task so far, so only pass@1. Run a model again on the same tasks to draw its curve."),
+      h("div", { class: "pk-bars" }, series.map((sr) => h("div", { class: "pk-bar-row" }, h("span", { class: "model-name" }, runIcon(sr.run), h("span", { class: "pk-name" }, sr.name)),
+        h("span", { class: "pk-track" }, h("span", { class: "pk-fill", style: `width:${(sr.points[0].value * 100).toFixed(1)}%;background:${sr.color}` })),
+        h("span", { class: "mono-cell pk-val" }, pctFine(sr.points[0].value)), h("span", { class: "quiet small" }, plural(sr.points[0].tasks, "task"))))));
+  }
+  const W = 640, H = 280, L = 44, R = 16, T = 14, B = 30;
+  const logx = K > 10;
+  const x = (k) => L + (logx ? Math.log2(k) / Math.log2(K) : (k - 1) / (K - 1)) * (W - L - R);
+  // The y axis reaches the next step above the best value, so low scores still show their shape.
+  const top = [0.05, 0.1, 0.25, 0.5, 1].find((m) => m >= Math.max(...series.flatMap((sr) => sr.points.map((pt) => pt.value))) * 1.08) || 1;
+  const y = (v) => T + (1 - v / top) * (H - T - B);
+  const STEP = { 0.05: 0.01, 0.1: 0.02, 0.25: 0.05, 0.5: 0.1, 1: 0.25 };
+  const ticks = logx ? [...new Set([...Array.from({ length: Math.floor(Math.log2(K)) + 1 }, (_, i) => 2 ** i), K])] : Array.from({ length: K }, (_, i) => i + 1);
+  const cross = s("line", { class: "pk-cross", y1: T, y2: H - B, x1: -10, x2: -10 });
+  const tip = h("div", { class: "pk-tip", hidden: true });
+  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Pass at k for k from 1 to ${K}` },
+    Array.from({ length: Math.round(top / STEP[top]) + 1 }, (_, i) => i * STEP[top]).map((v) => [s("line", { class: "grid", x1: L, x2: W - R, y1: y(v), y2: y(v) }),
+      s("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end" }, `${+(v * 100).toFixed(2)}%`)]),
+    ticks.map((k) => s("text", { x: x(k), y: H - 8, "text-anchor": "middle" }, String(k))),
+    cross,
+    series.map((sr) => {
+      const pts = sr.points.map((p) => [x(p.k), y(p.value)]);
+      return s("g", { "data-series": sr.color }, s("polyline", { points: pts.map((pt) => pt.join(",")).join(" "), fill: "none", stroke: sr.color, "stroke-width": 2.2, "stroke-linejoin": "round" }),
+        pts.map(([px, py]) => s("circle", { cx: px, cy: py, r: 3.6, fill: sr.color, class: "pk-dot" })));
+    }));
+  const plot = h("div", { class: "pk-plot" }, svg, tip, h("div", { class: "pk-axis quiet small" }, "k attempts"));
+  // Hover: a line at the nearest k and each series' value there.
+  plot.addEventListener("pointermove", (e) => {
+    const box = svg.getBoundingClientRect(), vx = ((e.clientX - box.left) / box.width) * W;
+    if (vx < L - 10 || vx > W - R + 10) { tip.hidden = true; cross.setAttribute("x1", -10); cross.setAttribute("x2", -10); return; }
+    const kk = Array.from({ length: K }, (_, i) => i + 1).reduce((b, c) => (Math.abs(x(c) - vx) < Math.abs(x(b) - vx) ? c : b), 1);
+    cross.setAttribute("x1", x(kk)); cross.setAttribute("x2", x(kk));
+    tip.replaceChildren(h("div", { class: "pk-tip-k" }, `pass@${kk}`), ...series.map((sr) => {
+      const p = sr.points[kk - 1];
+      return h("div", { class: "pk-tip-row" }, h("i", { style: `background:${sr.color}` }), h("span", {}, sr.name),
+        h("span", { class: "mono-cell" }, p ? pctFine(p.value) : "–"), p ? h("span", { class: "quiet" }, plural(p.tasks, "task")) : null);
+    }));
+    tip.hidden = false;
+    const left = (x(kk) / W) * box.width;
+    tip.style.left = `${Math.min(Math.max(left + 12, 0), box.width - tip.offsetWidth)}px`;
+    if (left + 12 + tip.offsetWidth > box.width) tip.style.left = `${Math.max(left - 12 - tip.offsetWidth, 0)}px`;
+  });
+  // Pointing at a model in the legend brings its line forward.
+  legend.addEventListener("pointerover", (e) => {
+    const on = e.target.closest(".pk-item")?.dataset.series;
+    svg.querySelectorAll("g[data-series]").forEach((g) => g.classList.toggle("dim", Boolean(on) && g.dataset.series !== on));
+  });
+  legend.addEventListener("pointerleave", () => svg.querySelectorAll("g.dim").forEach((g) => g.classList.remove("dim")));
+  plot.addEventListener("pointerleave", () => { tip.hidden = true; cross.setAttribute("x1", -10); cross.setAttribute("x2", -10); });
+  return panelBox(h("h2", {}, "Pass@k"), null, h("p", { class: "panel-sub" }, `Chance at least one of k attempts passes, each model over its tasks with ${series.every((sr) => sr.points.length === K) ? `${K} attempts` : "its most attempts"}${series.some((sr) => sr.points[0].tasks < sr.points[0].of) ? ` (${series.map((sr) => `${sr.points[0].tasks} of ${sr.points[0].of}`).join(", ")})` : ""}.`),
+    h("div", { class: "pk" }, plot, legend));
 }
 
 // Markdown for task instructions, READMEs and reports: built from text nodes; links only to http(s).
@@ -489,7 +570,8 @@ async function viewExperiment(id, query) {
           anyCost ? h("td", { class: "num mono-cell" }, money(b.cost_usd)) : null,
           h("td", { class: "small nowrap" }, day(b.date)),
           h("td", { class: "num mono-cell" }, score(b.reward)))))))),
-      passAtK(board)),
+      null),
+    passAtK(passSeries(board, x.rows, label)),
     gridSection(x, board, query));
 }
 
@@ -1362,7 +1444,8 @@ async function viewRun(exp, id, query) {
       r.median_seconds !== null ? card("Median time", "clock", dur(r.median_seconds), r.median_turns !== null ? `${r.median_turns} steps` : null) : null,
       r.tokens ? card("Tokens", "tokens", big(r.tokens), `${big(Math.round(r.tokens / Math.max(r.finished, 1)))} per trial`) : null,
       r.cost_usd ? card("Cost", "cost", money(r.cost_usd)) : null),
-    passAtK([r]),
+    passAtK(passSeries([r], Object.values(r.trial_rows.reduce((m, tr) => {
+      (m[tr.task] ||= { task: tr.task, cells: { [r.id]: [] } }).cells[r.id].push(tr); return m; }, {})), (b) => b.name), { curveOnly: true }),
     panelBox(h("h2", {}, "Trials"), [search, statusSel], count,
       h("div", { class: "table tall" }, h("table", { class: "list" }, h("thead", {}, h("tr", {}, h("th", {}, "Task"), h("th", { class: "num" }, "Reward"),
         col.turns ? h("th", { class: "num" }, "Steps") : null, col.seconds ? h("th", { class: "num" }, "Agent time") : null,

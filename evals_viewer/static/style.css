@@ -192,11 +192,39 @@ details.menu .menu-body { position: absolute; z-index: 20; top: calc(100% + 4px)
 .count { color: var(--quiet); font-size: 0.88rem; font-variant-numeric: tabular-nums; margin-left: auto; }
 
 /* Pass@k */
-.chart svg { width: 100%; max-width: 460px; height: auto; }
-.chart line.grid { stroke: var(--rule); }
-.chart text { fill: var(--quiet); font: 11px var(--mono); }
-.chart .legend { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 0.84rem; color: var(--ink-2); }
-.chart .legend i { display: inline-block; width: 14px; height: 2px; margin-right: 6px; vertical-align: middle; }
+/* Pass@k: a line per model with a legend beside it; bars while there is one attempt per task. */
+.pk { display: grid; grid-template-columns: minmax(0, 680px) minmax(220px, 1fr); gap: 28px; align-items: center; }
+.pk-plot { position: relative; touch-action: pan-y; }
+.pk-plot svg { width: 100%; height: auto; display: block; }
+.pk-plot line.grid { stroke: var(--rule); }
+.pk-plot text { fill: var(--quiet); font: 11px var(--mono); }
+.pk-cross { stroke: var(--quiet); stroke-dasharray: 3 3; }
+.pk-dot { stroke: var(--paper-2); stroke-width: 1.5; }
+.pk-axis { text-align: center; margin-top: -2px; }
+.pk-legend { display: grid; grid-template-columns: 14px auto minmax(0, max-content) auto; justify-content: start; align-items: center; gap: 8px; font-size: 0.88rem; }
+.pk-legend .pk-item { display: contents; cursor: default; }
+.pk-plot g[data-series] { transition: opacity 0.12s; }
+.pk-plot g.dim { opacity: 0.15; }
+.pk-item .pk-vals { margin-left: 8px; }
+.pk-item > i, .pk-tip-row > i { width: 14px; height: 3px; border-radius: 2px; }
+.pk-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-vals { white-space: nowrap; }
+.pk-tip { position: absolute; top: 6px; min-width: 180px; padding: 8px 10px; border: 1px solid var(--rule-2); border-radius: var(--radius);
+  background: var(--paper); box-shadow: 0 6px 18px rgb(0 0 0 / 0.1); font-size: 0.82rem; pointer-events: none; display: grid; gap: 4px; }
+.pk-tip[hidden] { display: none; }
+.pk-tip-k { font-weight: 600; }
+.pk-tip-row { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
+.pk-bars { display: grid; gap: 10px; }
+.pk-bar-row { display: grid; grid-template-columns: minmax(140px, 260px) minmax(0, 1fr) 56px auto; gap: 12px; align-items: center; font-size: 0.88rem; }
+.pk-track { height: 10px; border-radius: 5px; background: var(--rule); overflow: hidden; }
+.pk-fill { display: block; height: 100%; border-radius: 5px; }
+.pk-val { text-align: right; }
+@media (max-width: 700px) {
+  .pk { grid-template-columns: minmax(0, 1fr); }
+  .pk-bar-row { grid-template-columns: minmax(0, 1fr) 56px; }
+  .pk-bar-row .pk-track { grid-column: 1 / -1; grid-row: 2; }
+  .pk-bar-row > .quiet { display: none; }
+}
 .two { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 32px; align-items: start; }
 
 /* ---- one task: its files beside a trial -------------------------------------------------------- */
