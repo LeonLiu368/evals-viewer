@@ -1,0 +1,39 @@
+schema_version = "1.4"
+artifacts = ["/var/lib/nh/keys.jsonl"]
+
+[task]
+name = "nethack-tasks/river_boulder_hard-s2020-h3"
+version = "1.0.0"
+description = "push several boulders into water to build a longer bridge"
+authors = []
+keywords = ["nethack", "minihack", "heldout", "hard"]
+
+[metadata]
+task = "river_boulder_hard"
+seed = 2020
+split = "heldout"
+tier = "hard"
+difficulty = "hard"
+skills = ["Explore before committing", "Change the environment to make a path"]
+hint_level = 3
+env_id = "MiniHack-River-v0"
+skill = "push several boulders into water to build a longer bridge"
+evidence = "message 'You push the boulder into the water'"
+
+[verifier]
+timeout_sec = 120.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 1800.0
+user = "player"
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 1
+memory_mb = 2048
+
+[environment.healthcheck]
+command = "/opt/nh/venv/bin/python -I -m nethack_tasks.daemon ensure"
+timeout_sec = 60.0
+retries = 3
