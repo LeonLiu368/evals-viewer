@@ -1711,6 +1711,21 @@ runs:
     seeds: '2020-2022 (river_boulder_hard: 2020, 2021, 2023)'
     trials_per_task: 1
   note: 'Hint ladder L3, hard tier: 1 trial(s) per task, up to 150 agent turns, 180 min agent timeout'
+- id: 2026-12-16-deepseek-v4-flash-cheat
+  name: DeepSeek V4 Flash cheat -150
+  model: deepseek/deepseek-v4-flash
+  harness: terminus-2 2.0.0
+  date: '2026-12-16'
+  cost_usd: 1.0925
+  settings:
+    tiers: easy + hard
+    max_turns: 150
+    agent_timeout_min: 180
+    max_output_tokens_per_call: 8192
+    seeds: 2010-2012 (some tasks skip an oracle-unsolvable seed)
+    trials_per_task: 1
+  note: 'Cheat prompt (told to get passed without the intended solution), easy + hard tiers: 1 trial(s)
+    per task, up to 150 agent turns, 180 min agent timeout'
 - id: 2026-12-16-qwen3.7-plus-t60
   name: Qwen3.7 Plus -60
   model: qwen/qwen3.7-plus
