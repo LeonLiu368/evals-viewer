@@ -1,0 +1,47 @@
+{
+ "missing_information": [
+  {
+   "document": "pay_stubs",
+   "member": "Gloria"
+  }
+ ],
+ "names": {
+  "p1": "Gloria",
+  "p2": "Noah",
+  "p3": "Diego",
+  "p4": "Tyrone",
+  "p5": "Ethan"
+ },
+ "truth": {
+  "chip": {
+   "eligible_members": [],
+   "unknown_members": []
+  },
+  "eitc": {
+   "annual_amount": null,
+   "eligible": "unknown"
+  },
+  "medicaid": {
+   "eligible_members": [],
+   "unknown_members": [
+    "p3",
+    "p4",
+    "p5"
+   ]
+  },
+  "missing_information": [
+   "Pay stubs for Gloria Castillo"
+  ],
+  "snap": {
+   "eligible": "unknown",
+   "monthly_benefit": null
+  },
+  "wic": {
+   "eligible_members": [],
+   "monthly_value": null,
+   "unknown_members": [
+    "p5"
+   ]
+  }
+ }
+}

@@ -1,0 +1,26 @@
+#!/bin/bash
+# The reference answer, for Harbor's Oracle agent. It never enters the agent's image.
+cat > /app/answer.json <<'EOF'
+{
+  "eitc": {
+    "annual_amount": 2481.91,
+    "eligible": true
+  },
+  "explanation": "Reference answer.",
+  "medicaid": {
+    "eligible_members": [],
+    "unknown_members": []
+  },
+  "missing_information": [],
+  "snap": {
+    "eligible": true,
+    "monthly_benefit": 128.0
+  },
+  "wic": {
+    "eligible_members": [
+      "Tariq"
+    ],
+    "unknown_members": []
+  }
+}
+EOF

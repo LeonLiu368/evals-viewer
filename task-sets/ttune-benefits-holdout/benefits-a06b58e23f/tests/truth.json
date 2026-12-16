@@ -1,0 +1,45 @@
+{
+ "missing_information": [
+  {
+   "document": "pay_stubs",
+   "member": "Xavier"
+  }
+ ],
+ "names": {
+  "p1": "Xavier",
+  "p2": "Grace",
+  "p3": "Olivia",
+  "p4": "Sofia",
+  "p5": "Imani"
+ },
+ "truth": {
+  "chip": {
+   "eligible_members": [],
+   "unknown_members": [
+    "p3",
+    "p4",
+    "p5"
+   ]
+  },
+  "eitc": {
+   "annual_amount": null,
+   "eligible": "unknown"
+  },
+  "medicaid": {
+   "eligible_members": [],
+   "unknown_members": []
+  },
+  "missing_information": [
+   "Pay stubs for Xavier Castillo"
+  ],
+  "snap": {
+   "eligible": false,
+   "monthly_benefit": 0.0
+  },
+  "wic": {
+   "eligible_members": [],
+   "monthly_value": 0.0,
+   "unknown_members": []
+  }
+ }
+}

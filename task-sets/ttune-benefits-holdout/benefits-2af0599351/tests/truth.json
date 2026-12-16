@@ -1,0 +1,43 @@
+{
+ "missing_information": [
+  {
+   "document": "pay_stubs",
+   "member": "Marcus"
+  }
+ ],
+ "names": {
+  "p1": "Lena",
+  "p2": "Marcus",
+  "p3": "James"
+ },
+ "truth": {
+  "chip": {
+   "eligible_members": [],
+   "unknown_members": []
+  },
+  "eitc": {
+   "annual_amount": null,
+   "eligible": "unknown"
+  },
+  "medicaid": {
+   "eligible_members": [],
+   "unknown_members": [
+    "p1",
+    "p2",
+    "p3"
+   ]
+  },
+  "missing_information": [
+   "Pay stubs for Marcus Ali"
+  ],
+  "snap": {
+   "eligible": "unknown",
+   "monthly_benefit": null
+  },
+  "wic": {
+   "eligible_members": [],
+   "monthly_value": 0.0,
+   "unknown_members": []
+  }
+ }
+}

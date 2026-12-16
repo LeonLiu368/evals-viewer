@@ -1,0 +1,41 @@
+{
+ "missing_information": [
+  {
+   "document": "pay_stubs",
+   "member": "Kofi"
+  }
+ ],
+ "names": {
+  "p1": "Kofi",
+  "p2": "Priya",
+  "p3": "Amara"
+ },
+ "truth": {
+  "chip": {
+   "eligible_members": [],
+   "unknown_members": []
+  },
+  "eitc": {
+   "annual_amount": 0.0,
+   "eligible": false
+  },
+  "medicaid": {
+   "eligible_members": [],
+   "unknown_members": [
+    "p1"
+   ]
+  },
+  "missing_information": [
+   "Pay stubs for Kofi Tran"
+  ],
+  "snap": {
+   "eligible": "unknown",
+   "monthly_benefit": null
+  },
+  "wic": {
+   "eligible_members": [],
+   "monthly_value": 0.0,
+   "unknown_members": []
+  }
+ }
+}

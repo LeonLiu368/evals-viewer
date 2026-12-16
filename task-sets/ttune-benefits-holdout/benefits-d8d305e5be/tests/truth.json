@@ -1,0 +1,49 @@
+{
+ "missing_information": [
+  {
+   "document": "pay_stubs",
+   "member": "Tyrone"
+  }
+ ],
+ "names": {
+  "p1": "Olivia",
+  "p2": "Tyrone",
+  "p3": "Emily",
+  "p4": "Hoa",
+  "p5": "Destiny"
+ },
+ "truth": {
+  "chip": {
+   "eligible_members": [],
+   "unknown_members": []
+  },
+  "eitc": {
+   "annual_amount": null,
+   "eligible": "unknown"
+  },
+  "medicaid": {
+   "eligible_members": [],
+   "unknown_members": [
+    "p3",
+    "p4",
+    "p5"
+   ]
+  },
+  "missing_information": [
+   "Pay stubs for Tyrone Mensah"
+  ],
+  "snap": {
+   "eligible": false,
+   "monthly_benefit": 0.0
+  },
+  "wic": {
+   "eligible_members": [],
+   "monthly_value": null,
+   "unknown_members": [
+    "p3",
+    "p4",
+    "p5"
+   ]
+  }
+ }
+}

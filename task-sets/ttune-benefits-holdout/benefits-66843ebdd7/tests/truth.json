@@ -1,0 +1,43 @@
+{
+ "missing_information": [
+  {
+   "document": "pay_stubs",
+   "member": "Grace"
+  }
+ ],
+ "names": {
+  "p1": "Grace",
+  "p2": "Aisha"
+ },
+ "truth": {
+  "chip": {
+   "eligible_members": [],
+   "unknown_members": [
+    "p2"
+   ]
+  },
+  "eitc": {
+   "annual_amount": 0.0,
+   "eligible": false
+  },
+  "medicaid": {
+   "eligible_members": [],
+   "unknown_members": [
+    "p1",
+    "p2"
+   ]
+  },
+  "missing_information": [
+   "Pay stubs for Grace Davis"
+  ],
+  "snap": {
+   "eligible": "unknown",
+   "monthly_benefit": null
+  },
+  "wic": {
+   "eligible_members": [],
+   "monthly_value": 0.0,
+   "unknown_members": []
+  }
+ }
+}

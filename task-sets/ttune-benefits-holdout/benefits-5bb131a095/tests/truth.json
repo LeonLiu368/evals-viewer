@@ -1,0 +1,43 @@
+{
+ "missing_information": [
+  {
+   "document": "child_support_history",
+   "member": "Yesenia"
+  }
+ ],
+ "names": {
+  "p1": "Yesenia",
+  "p2": "Emily"
+ },
+ "truth": {
+  "chip": {
+   "eligible_members": [],
+   "unknown_members": []
+  },
+  "eitc": {
+   "annual_amount": 4427.0,
+   "eligible": true
+  },
+  "medicaid": {
+   "eligible_members": [
+    "p1",
+    "p2"
+   ],
+   "unknown_members": []
+  },
+  "missing_information": [
+   "Child support payment history for Yesenia Davis"
+  ],
+  "snap": {
+   "eligible": "unknown",
+   "monthly_benefit": null
+  },
+  "wic": {
+   "eligible_members": [
+    "p2"
+   ],
+   "monthly_value": 60.42,
+   "unknown_members": []
+  }
+ }
+}
