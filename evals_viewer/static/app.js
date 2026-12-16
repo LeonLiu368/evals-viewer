@@ -15,6 +15,8 @@ let SITE = null;
 
 const STATUS = [["pass", "Pass"], ["partial", "Partial"], ["fail", "Fail"], ["error", "Error"], ["skipped", "Not run"]];
 const STATUS_NAME = Object.fromEntries(STATUS);
+// A trial with no grade that did run (it has steps) is "not graded", not "not run".
+const statusName = (t) => (t.status === "skipped" && (t.detail || t.turns) ? "Not graded" : STATUS_NAME[t.status]);
 const SERIES = ["#a1620a", "#127a6b", "#6d4fc2", "#b3305b", "#3a64b0", "#1d8a4b"];
 const GROUP_ORDER = ["About", "Prompt", "Documents", "Reference solution", "Verification", "Environment", "Task metadata", "Other files"];
 
@@ -603,7 +605,7 @@ function gridSection(x, allRuns, query) {
         if (!cells.length) return h("td", { class: "quiet center" }, "–");
         const rw = cells.map((c) => c.reward).filter((v) => v !== undefined && v !== null);
         return h("td", { class: "center" }, h("div", { class: "cell" }, h("span", { class: "marks" }, cells.map((c) => mark(c.status, {
-          href: taskURL(x.id, row.task, b.id, c.id), label: `${STATUS_NAME[c.status]}${c.reward !== undefined && c.reward !== null ? `, reward ${num(c.reward)}` : ""}${c.task_version ? `, task ${vtag(c.task_version)}` : ""}${c.note ? `, ${c.note}` : ""}` }))),
+          href: taskURL(x.id, row.task, b.id, c.id), label: `${statusName(c)}${c.reward !== undefined && c.reward !== null ? `, reward ${num(c.reward)}` : ""}${c.task_version ? `, task ${vtag(c.task_version)}` : ""}${c.note ? `, ${c.note}` : ""}` }))),
           rw.length ? h("span", { class: "r" }, score(rw.reduce((a, v) => a + v, 0) / rw.length)) : null));
       }))));
   }
@@ -855,7 +857,38 @@ function timeline(d) {
 // close them all. The open step is kept in the address (?step=N), so a link can point at it.
 // A step's title: its text on one line, cut short.
 const firstLine = (text, n = 160) => { const line = String(text || "").replace(/\s+/g, " ").trim(); return line.length > n ? `${line.slice(0, n - 1)}…` : line; };
-const callText = (c) => { const a = c.args || {}; const v = a.keystrokes ?? a.command ?? a.cmd ?? a.code ?? a.query; return v !== undefined ? String(v).replace(/\n$/, "") : null; };
+// Split a shell command line into words, as sh would (quotes and backslashes); null if a quote is left open.
+function shellWords(line) {
+  const words = []; let word = null, q = null;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (q === "'") { if (ch === "'") q = null; else word += ch; continue; }
+    if (q === '"') {
+      if (ch === '"') q = null;
+      else if (ch === "\\" && '$`"\\\n'.includes(line[i + 1] ?? "")) word += line[++i];
+      else word += ch;
+      continue;
+    }
+    if (/\s/.test(ch)) { if (word !== null) words.push(word); word = null; continue; }
+    word = word ?? "";
+    if (ch === "'" || ch === '"') q = ch;
+    else if (ch === "\\" && i + 1 < line.length) word += line[++i];
+    else word += ch;
+  }
+  if (q) return null;
+  if (word !== null) words.push(word);
+  return words;
+}
+// `bash -lc '<command>'` (how some harnesses run every command) shows as just the command.
+function unwrapShell(cmd) {
+  const w = /^\S*sh\s+-\w*c\s/.test(cmd) ? shellWords(cmd) : null;
+  return w && w.length === 3 && /(^|\/)(ba|z|da|k)?sh$/.test(w[0]) && /^-\w*c$/.test(w[1]) ? w[2] : cmd;
+}
+const rawCall = (c) => { const a = c.args || {}; const v = a.keystrokes ?? a.command ?? a.cmd ?? a.code ?? a.query; return v !== undefined ? String(v).replace(/\n$/, "") : null; };
+const callText = (c) => { const v = rawCall(c); return v === null ? null : unwrapShell(v); };
+// A message that only says which command ran ("Executed command: …") adds nothing to the call below it.
+const echoesCall = (st) => (st.calls || []).length === 1 && rawCall(st.calls[0]) !== null &&
+  String(st.message).replace(/^[\w ]{1,30}command:\s*/i, "").trim() === rawCall(st.calls[0]).trim();
 function stepTitle(st) {
   const calls = st.calls || [];
   if (st.source === "user") return firstLine(st.message) || "Prompt";
@@ -880,7 +913,7 @@ function stepDetail(st) {
   if (st.analysis || st.plan) {
     out.push(h("div", { class: "thought" }, st.analysis ? h("div", {}, h("h4", {}, "Analysis"), h("p", {}, inline(st.analysis))) : null,
       st.plan ? h("div", {}, h("h4", {}, "Plan"), h("p", {}, inline(st.plan))) : null));
-  } else if (st.message) {
+  } else if (st.message && !echoesCall(st)) {
     out.push(h("div", { class: "said" }, h("h4", {}, st.source === "user" ? "Prompt" : "Message"),
       st.message.length > 4000 ? h("details", { class: "long" }, h("summary", {}, `${st.message.length.toLocaleString()} characters`), h("pre", { class: "text" }, st.message)) : h("pre", { class: "text" }, st.message)));
   }
@@ -1004,7 +1037,7 @@ async function trialPane(t, cur, tab) {
   let tabNow = type.tabs.some(([k]) => k === tab) ? tab : "summary";
   const d = cur.detail ? await getGz(`data/e/${enc(t.experiment)}/r/${enc(cur.run)}/trials/${enc(cur.id)}.json.gz`).catch(() => null) : null;
   const tok = cur.tokens ? (cur.tokens.input || 0) + (cur.tokens.output || 0) : null;
-  const numbers = h("div", { class: "trial-numbers" }, h("span", { class: `status-pill s-${cur.status}` }, mark(cur.status), STATUS_NAME[cur.status]),
+  const numbers = h("div", { class: "trial-numbers" }, h("span", { class: `status-pill s-${cur.status}` }, mark(cur.status), statusName(cur)),
     h("span", {}, "reward ", score(cur.reward)), cur.turns ? h("span", {}, icon("steps"), h("b", {}, cur.turns), " steps") : null,
     cur.seconds ? h("span", {}, icon("clock"), h("b", {}, dur(cur.seconds))) : null, tok ? h("span", {}, icon("tokens"), h("b", {}, big(tok))) : null,
     cur.cost_usd ? h("span", {}, icon("cost"), h("b", {}, money(cur.cost_usd))) : null);
@@ -1056,7 +1089,7 @@ function runCard(t, r, list, cur, tab, versions) {
       h("span", { class: "run-card-stats" }, stat("trials", list.length), stat("avg score", score(rw)), secs !== null ? stat("avg time", dur(secs)) : null,
         r.date ? stat("run", day(r.date)) : null)),
     h("div", { class: "marks big" }, list.map((tr) => mark(tr.status, { href: taskURL(t.experiment, t.id, r.id, tr.id, tab), current: cur && tr.run === cur.run && tr.id === cur.id,
-      label: `${STATUS_NAME[tr.status]}${tr.reward !== undefined && tr.reward !== null ? `, reward ${num(tr.reward)}` : ""}${tr.note ? `, ${tr.note}` : ""}`,
+      label: `${statusName(tr)}${tr.reward !== undefined && tr.reward !== null ? `, reward ${num(tr.reward)}` : ""}${tr.note ? `, ${tr.note}` : ""}`,
       onclick: () => { keepScroll = true; } }))));
 }
 

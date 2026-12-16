@@ -130,6 +130,19 @@ def test_atif_steps_keep_commands_output_and_tokens():
     assert s["output"] == ["out"] and s["tokens"] == {"prompt_tokens": 10, "completion_tokens": 2}
 
 
+def test_atif_steps_merge_a_started_command_into_its_result():
+    call = {"tool_call_id": "c1", "function_name": "shell", "arguments": {"command": "ls"}}
+    steps = steps_from_atif({"steps": [
+        {"step_id": 1, "source": "agent", "message": "Started", "tool_calls": [call], "extra": {"status": "in_progress"}},
+        {"step_id": 2, "source": "agent", "message": "Executed", "tool_calls": [call],
+         "observation": {"results": [{"source_call_id": "c1", "content": "a"}]}, "extra": {"status": "completed"}},
+        {"step_id": 3, "source": "agent", "message": "Started, never finished", "extra": {"status": "in_progress"},
+         "tool_calls": [{"tool_call_id": "c2", "function_name": "shell", "arguments": {"command": "sleep 9"}}]},
+        {"step_id": 4, "source": "agent", "message": "Done"}]})
+    assert [(s["id"], s["message"]) for s in steps] == [(1, "Executed"), (2, "Started, never finished"), (3, "Done")]
+    assert steps[0]["output"] == ["a"]
+
+
 def test_harbor_adapter_reads_job_and_task_folders(tmp_path):
     ids = make_tasks(tmp_path / "tasks")[:3]
     make_job(tmp_path / "job", tmp_path / "tasks", ids, model="m1", skill=0.5, attempts=2, seed=7,

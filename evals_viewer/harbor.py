@@ -99,9 +99,32 @@ def split_message(text: str) -> dict:
     return {}
 
 
+def _call_ids(step: dict) -> set:
+    return {c.get("tool_call_id") for c in step.get("tool_calls") or [] if c.get("tool_call_id")}
+
+
+def _merge_started(raw: list[dict]) -> list[dict]:
+    """Drop a step that only announces tool calls ("in_progress") when a later step finishes the same calls.
+
+    Codex writes every command twice, once as it starts and once with its output; one step per command reads better.
+    """
+    finished = [_call_ids(s) if s.get("observation") else set() for s in raw]
+    keep = []
+    for i, step in enumerate(raw):
+        ids = _call_ids(step)
+        started = (step.get("extra") or {}).get("status") == "in_progress" and not step.get("observation")
+        if started and ids and any(ids <= later for later in finished[i + 1:]):
+            continue
+        keep.append(step)
+    return keep
+
+
 def steps_from_atif(trajectory: dict) -> list[dict]:
     steps = []
-    for i, step in enumerate(trajectory.get("steps") or []):
+    raw = trajectory.get("steps") or []
+    merged = _merge_started(raw)
+    renumber = len(merged) != len(raw)
+    for i, step in enumerate(merged):
         message = _text(step.get("message"))
         metrics = step.get("metrics") or {}
         calls = [{"name": c.get("function_name"), "args": c.get("arguments")} for c in step.get("tool_calls") or []]
@@ -110,7 +133,7 @@ def steps_from_atif(trajectory: dict) -> list[dict]:
             text = _text(r.get("content"))
             outputs.append(text if len(text) <= MAX_OUTPUT else text[:MAX_OUTPUT] + f"\n… ({len(text) - MAX_OUTPUT:,} more characters)")
         steps.append({k: v for k, v in {
-            "id": step.get("step_id", i + 1), "source": step.get("source"), "time": step.get("timestamp"),
+            "id": i + 1 if renumber else step.get("step_id", i + 1), "source": step.get("source"), "time": step.get("timestamp"),
             "model": step.get("model_name"), "message": message, "reasoning": step.get("reasoning_content"),
             **(split_message(message) if step.get("source") == "agent" else {}),
             "calls": calls, "output": outputs,

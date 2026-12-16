@@ -167,7 +167,7 @@ The trial in full, as gzipped JSON. Every field is optional:
 ```
 
 - `phases` draw the timeline. The keys `environment_setup`, `agent_setup`, `agent_execution` and `verifier` get their own colours; any other key gets a neutral one.
-- `steps` are the transcript, shown on the Trajectory tab one step at a time (with a timeline when steps have a `time`). `source` is `user`, `agent` or `system`. A step can have a plain `message`, or `analysis` and `plan`, plus tool `calls` (`name` and `args`) and their `output`, in the same order as the calls, and `tokens` (`prompt_tokens`, `cached_tokens`, `completion_tokens`).
+- `steps` are the transcript, shown on the Trajectory tab one step at a time (with a timeline when steps have a `time`). `source` is `user`, `agent` or `system`. A step can have a plain `message`, or `analysis` and `plan`, plus tool `calls` (`name` and `args`) and their `output`, in the same order as the calls, and `tokens` (`prompt_tokens`, `cached_tokens`, `completion_tokens`). From a Harbor trajectory (ATIF), a step that only announces a command, followed by a step with the same call and its output (as codex writes them), becomes one step. A command wrapped as `bash -lc '…'` is shown unwrapped, and a message that only repeats the command is hidden; the raw step keeps both. A skipped trial that has steps reads "Not graded" rather than "Not run".
 - `artifacts` are files the trial produced (the Outputs or Artifacts tab); `logs` are grader or verifier output.
 - `panels` are extra sections on the trial's Summary tab:
 
