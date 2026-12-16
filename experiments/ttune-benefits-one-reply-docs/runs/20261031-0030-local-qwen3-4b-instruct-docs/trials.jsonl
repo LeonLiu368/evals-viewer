@@ -1,0 +1,400 @@
+{"detail": true, "id": "benefits-0171c1f09f", "reward": 0.4, "scores": {"eligibility": 0.4}, "status": "partial", "task": "benefits-0171c1f09f", "tokens": {"input": 1975, "output": 4568}}
+{"detail": true, "id": "benefits-0258f5c97f", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-0258f5c97f", "tokens": {"input": 1613, "output": 3565}}
+{"detail": true, "id": "benefits-0288f5f359", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-0288f5f359", "tokens": {"input": 2039, "output": 4437}}
+{"detail": true, "id": "benefits-02928161db", "reward": 0.25, "scores": {"eligibility": 0.25}, "status": "partial", "task": "benefits-02928161db", "tokens": {"input": 1734, "output": 1799}}
+{"detail": true, "id": "benefits-02ffd61558", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-02ffd61558", "tokens": {"input": 2554, "output": 3089}}
+{"detail": true, "id": "benefits-03a1566aa0", "reward": 0.6667, "scores": {"amount": 0.0, "eligibility": 1.0}, "status": "partial", "task": "benefits-03a1566aa0", "tokens": {"input": 1781, "output": 5494}}
+{"detail": true, "id": "benefits-053fcbdf92", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-053fcbdf92", "tokens": {"input": 2021, "output": 2754}}
+{"detail": true, "id": "benefits-0571abc94d", "reward": 0.5, "scores": {"eligibility": 0.5}, "status": "partial", "task": "benefits-0571abc94d", "tokens": {"input": 1797, "output": 2388}}
+{"detail": true, "id": "benefits-06a1adc55a", "reward": 0.8333, "scores": {"eligibility": 0.8333}, "status": "partial", "task": "benefits-06a1adc55a", "tokens": {"input": 1718, "output": 2309}}
+{"detail": true, "id": "benefits-06aae42423", "reward": 0.85, "scores": {"eligibility": 0.85}, "status": "partial", "task": "benefits-06aae42423", "tokens": {"input": 2315, "output": 3171}}
+{"detail": true, "id": "benefits-0833a44d5e", "reward": 0.1111, "scores": {"amount": 0.0, "eligibility": 0.1667}, "status": "partial", "task": "benefits-0833a44d5e", "tokens": {"input": 2241, "output": 2829}}
+{"detail": true, "id": "benefits-090bf070b6", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-090bf070b6", "tokens": {"input": 2778, "output": 2780}}
+{"detail": true, "id": "benefits-09a1cddcbb", "reward": 0.6667, "scores": {"amount": 0.0, "eligibility": 1.0}, "status": "partial", "task": "benefits-09a1cddcbb", "tokens": {"input": 1817, "output": 2871}}
+{"detail": true, "id": "benefits-0a276bd14e", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-0a276bd14e", "tokens": {"input": 1664, "output": 2531}}
+{"detail": true, "id": "benefits-0b31b513c5", "reward": 0.0, "scores": {"eligibility": 0.0}, "status": "fail", "task": "benefits-0b31b513c5", "tokens": {"input": 1871, "output": 1861}}
+{"detail": true, "id": "benefits-0bfa4a9c43", "reward": 0.0417, "scores": {"amount": 0.0, "eligibility": 0.0625}, "status": "partial", "task": "benefits-0bfa4a9c43", "tokens": {"input": 2152, "output": 3408}}
+{"detail": true, "id": "benefits-0c0c0e9399", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-0c0c0e9399", "tokens": {"input": 1629, "output": 1659}}
+{"detail": true, "id": "benefits-0c8536d621", "reward": 0.0667, "scores": {"amount": 0.0, "eligibility": 0.1}, "status": "partial", "task": "benefits-0c8536d621", "tokens": {"input": 2044, "output": 3229}}
+{"detail": true, "id": "benefits-0d41e51359", "reward": 0.3333, "scores": {"amount": 0.5, "eligibility": 0.25}, "status": "partial", "task": "benefits-0d41e51359", "tokens": {"input": 2402, "output": 3019}}
+{"detail": true, "id": "benefits-0d564ebec9", "reward": 0.5, "scores": {"amount": 0.0, "eligibility": 0.75}, "status": "partial", "task": "benefits-0d564ebec9", "tokens": {"input": 2334, "output": 3134}}
+{"detail": true, "id": "benefits-0d99ce61bf", "reward": 0.5, "scores": {"amount": 0.0, "eligibility": 0.75}, "status": "partial", "task": "benefits-0d99ce61bf", "tokens": {"input": 1852, "output": 4079}}
+{"detail": true, "id": "benefits-0e5e2527d2", "reward": 0.5, "scores": {"amount": 0.0, "eligibility": 0.75}, "status": "partial", "task": "benefits-0e5e2527d2", "tokens": {"input": 1787, "output": 2853}}
+{"detail": true, "id": "benefits-102176e2d0", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-102176e2d0", "tokens": {"input": 2486, "output": 4115}}
+{"detail": true, "id": "benefits-10bc03ac18", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-10bc03ac18", "tokens": {"input": 1607, "output": 1542}}
+{"detail": true, "id": "benefits-12cc557693", "reward": 0.1667, "scores": {"amount": 0.5, "eligibility": 0.0}, "status": "partial", "task": "benefits-12cc557693", "tokens": {"input": 2277, "output": 4835}}
+{"detail": true, "id": "benefits-13ea746177", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-13ea746177", "tokens": {"input": 1586, "output": 1915}}
+{"detail": true, "id": "benefits-145a2b74d9", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-145a2b74d9", "tokens": {"input": 2276, "output": 2660}}
+{"detail": true, "id": "benefits-14ca604941", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-14ca604941", "tokens": {"input": 1758, "output": 3119}}
+{"detail": true, "id": "benefits-169b810501", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-169b810501", "tokens": {"input": 1757, "output": 4002}}
+{"detail": true, "id": "benefits-16fa43ca1f", "reward": 0.6667, "scores": {"amount": 0.0, "eligibility": 1.0}, "status": "partial", "task": "benefits-16fa43ca1f", "tokens": {"input": 1811, "output": 3095}}
+{"detail": true, "id": "benefits-171814a2b9", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-171814a2b9", "tokens": {"input": 1692, "output": 1721}}
+{"detail": true, "id": "benefits-1757ba7925", "reward": 0.3125, "scores": {"eligibility": 0.3125}, "status": "partial", "task": "benefits-1757ba7925", "tokens": {"input": 1325, "output": 2233}}
+{"detail": true, "id": "benefits-176a47c3d3", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-176a47c3d3", "tokens": {"input": 1851, "output": 2632}}
+{"detail": true, "id": "benefits-17911bae6c", "reward": 0.65, "scores": {"eligibility": 0.65}, "status": "partial", "task": "benefits-17911bae6c", "tokens": {"input": 2500, "output": 4632}}
+{"detail": true, "id": "benefits-17b6c082bb", "reward": 0.2606, "scores": {"amount": 0.2819, "eligibility": 0.25}, "status": "partial", "task": "benefits-17b6c082bb", "tokens": {"input": 1905, "output": 2710}}
+{"detail": true, "id": "benefits-18f44e8891", "reward": 0.6667, "scores": {"amount": 0.0, "eligibility": 1.0}, "status": "partial", "task": "benefits-18f44e8891", "tokens": {"input": 1960, "output": 2555}}
+{"detail": true, "id": "benefits-19b0037273", "reward": 0.1333, "scores": {"amount": 0.0, "eligibility": 0.2}, "status": "partial", "task": "benefits-19b0037273", "tokens": {"input": 2108, "output": 5189}}
+{"detail": true, "id": "benefits-1a6a6d0a23", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-1a6a6d0a23", "tokens": {"input": 1945, "output": 4681}}
+{"detail": true, "id": "benefits-1b7af3630f", "reward": 0.5, "scores": {"eligibility": 0.5}, "status": "partial", "task": "benefits-1b7af3630f", "tokens": {"input": 2113, "output": 3495}}
+{"detail": true, "id": "benefits-1be8d345c7", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-1be8d345c7", "tokens": {"input": 2549, "output": 2763}}
+{"detail": true, "id": "benefits-1d26356ded", "reward": 0.8023, "scores": {"amount": 0.9069, "eligibility": 0.75}, "status": "partial", "task": "benefits-1d26356ded", "tokens": {"input": 1727, "output": 2152}}
+{"detail": true, "id": "benefits-1e1daed3c0", "reward": 0.9167, "scores": {"eligibility": 0.9167}, "status": "partial", "task": "benefits-1e1daed3c0", "tokens": {"input": 1172, "output": 3475}}
+{"detail": true, "id": "benefits-1e2285431b", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-1e2285431b", "tokens": {"input": 1660, "output": 1843}}
+{"detail": true, "id": "benefits-1ee7a3537e", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-1ee7a3537e", "tokens": {"input": 2429, "output": 5879}}
+{"detail": true, "id": "benefits-1f3fd3ee7d", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-1f3fd3ee7d", "tokens": {"input": 1973, "output": 2803}}
+{"detail": true, "id": "benefits-1fc8fa5bb4", "reward": 0.3578, "scores": {"amount": 0.0734, "eligibility": 0.5}, "status": "partial", "task": "benefits-1fc8fa5bb4", "tokens": {"input": 1805, "output": 2755}}
+{"detail": true, "id": "benefits-203134e5b7", "reward": 0.2917, "scores": {"eligibility": 0.2917}, "status": "partial", "task": "benefits-203134e5b7", "tokens": {"input": 2788, "output": 6000}}
+{"detail": true, "id": "benefits-20678aee0b", "note": "no readable answer", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-20678aee0b", "tokens": {"input": 1579, "output": 6000}}
+{"detail": true, "id": "benefits-20b512f86a", "reward": 0.6667, "scores": {"eligibility": 0.6667}, "status": "partial", "task": "benefits-20b512f86a", "tokens": {"input": 1515, "output": 2839}}
+{"detail": true, "id": "benefits-210e9d84a2", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-210e9d84a2", "tokens": {"input": 2058, "output": 2956}}
+{"detail": true, "id": "benefits-229b53f968", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-229b53f968", "tokens": {"input": 1818, "output": 3641}}
+{"detail": true, "id": "benefits-229faa0426", "reward": 0.1, "scores": {"amount": 0.0, "eligibility": 0.15}, "status": "partial", "task": "benefits-229faa0426", "tokens": {"input": 1875, "output": 5405}}
+{"detail": true, "id": "benefits-253cea0b70", "reward": 0.1111, "scores": {"amount": 0.0, "eligibility": 0.1667}, "status": "partial", "task": "benefits-253cea0b70", "tokens": {"input": 2772, "output": 3222}}
+{"detail": true, "id": "benefits-25ecff819e", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-25ecff819e", "tokens": {"input": 2472, "output": 2371}}
+{"detail": true, "id": "benefits-26096bed09", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-26096bed09", "tokens": {"input": 3314, "output": 3946}}
+{"detail": true, "id": "benefits-263a8a3675", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-263a8a3675", "tokens": {"input": 2227, "output": 3223}}
+{"detail": true, "id": "benefits-264d788477", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-264d788477", "tokens": {"input": 2096, "output": 2344}}
+{"detail": true, "id": "benefits-27c9e2fbab", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-27c9e2fbab", "tokens": {"input": 1747, "output": 1719}}
+{"detail": true, "id": "benefits-28bc8e59b5", "reward": 0.7188, "scores": {"eligibility": 0.7188}, "status": "partial", "task": "benefits-28bc8e59b5", "tokens": {"input": 1845, "output": 4063}}
+{"detail": true, "id": "benefits-28d29f8dbd", "reward": 0.5, "scores": {"eligibility": 0.5}, "status": "partial", "task": "benefits-28d29f8dbd", "tokens": {"input": 2258, "output": 2092}}
+{"detail": true, "id": "benefits-28db056f16", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-28db056f16", "tokens": {"input": 1153, "output": 1294}}
+{"detail": true, "id": "benefits-298c5f7b16", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-298c5f7b16", "tokens": {"input": 1768, "output": 1818}}
+{"detail": true, "id": "benefits-29b9eba138", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-29b9eba138", "tokens": {"input": 2315, "output": 3976}}
+{"detail": true, "id": "benefits-2a46b25658", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-2a46b25658", "tokens": {"input": 1836, "output": 3533}}
+{"detail": true, "id": "benefits-2ad887a43f", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-2ad887a43f", "tokens": {"input": 1370, "output": 1666}}
+{"detail": true, "id": "benefits-2af0599351", "reward": 0.6667, "scores": {"eligibility": 0.6667}, "status": "partial", "task": "benefits-2af0599351", "tokens": {"input": 1658, "output": 2478}}
+{"detail": true, "id": "benefits-2c25e618d0", "reward": 0.0, "scores": {"eligibility": 0.0}, "status": "fail", "task": "benefits-2c25e618d0", "tokens": {"input": 1734, "output": 2632}}
+{"detail": true, "id": "benefits-2c59ae748e", "reward": 0.5, "scores": {"eligibility": 0.5}, "status": "partial", "task": "benefits-2c59ae748e", "tokens": {"input": 1285, "output": 1690}}
+{"detail": true, "id": "benefits-2c6fb8a1e0", "reward": 0.5, "scores": {"amount": 0.0, "eligibility": 0.75}, "status": "partial", "task": "benefits-2c6fb8a1e0", "tokens": {"input": 1996, "output": 3822}}
+{"detail": true, "id": "benefits-2ce06900a7", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-2ce06900a7", "tokens": {"input": 1839, "output": 2620}}
+{"detail": true, "id": "benefits-2d0c699ae4", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-2d0c699ae4", "tokens": {"input": 1273, "output": 1644}}
+{"detail": true, "id": "benefits-2d6ef51c4f", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-2d6ef51c4f", "tokens": {"input": 2015, "output": 3784}}
+{"detail": true, "id": "benefits-2dd9e17509", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-2dd9e17509", "tokens": {"input": 1257, "output": 1637}}
+{"detail": true, "id": "benefits-2e8c01c189", "reward": 0.6333, "scores": {"amount": 0.0, "eligibility": 0.95}, "status": "partial", "task": "benefits-2e8c01c189", "tokens": {"input": 2340, "output": 4326}}
+{"detail": true, "id": "benefits-2e93b0f2dd", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-2e93b0f2dd", "tokens": {"input": 1289, "output": 1564}}
+{"detail": true, "id": "benefits-2f16602de1", "reward": 0.7658, "scores": {"amount": 0.4642, "eligibility": 0.9167}, "status": "partial", "task": "benefits-2f16602de1", "tokens": {"input": 1983, "output": 2958}}
+{"detail": true, "id": "benefits-3111a2acb3", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-3111a2acb3", "tokens": {"input": 2108, "output": 3750}}
+{"detail": true, "id": "benefits-315004bef3", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-315004bef3", "tokens": {"input": 3067, "output": 3977}}
+{"detail": true, "id": "benefits-324bbd2b35", "reward": 0.625, "scores": {"eligibility": 0.625}, "status": "partial", "task": "benefits-324bbd2b35", "tokens": {"input": 2577, "output": 3742}}
+{"detail": true, "id": "benefits-338dae31ad", "reward": 0.6667, "scores": {"amount": 0.0, "eligibility": 1.0}, "status": "partial", "task": "benefits-338dae31ad", "tokens": {"input": 1763, "output": 3392}}
+{"detail": true, "id": "benefits-3390957f8a", "reward": 0.0625, "scores": {"eligibility": 0.0625}, "status": "partial", "task": "benefits-3390957f8a", "tokens": {"input": 1751, "output": 2746}}
+{"detail": true, "id": "benefits-33c2b3180a", "reward": 0.3333, "scores": {"amount": 0.0, "eligibility": 0.5}, "status": "partial", "task": "benefits-33c2b3180a", "tokens": {"input": 2285, "output": 2931}}
+{"detail": true, "id": "benefits-3468ada860", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-3468ada860", "tokens": {"input": 2594, "output": 4909}}
+{"detail": true, "id": "benefits-34cf50b9d9", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-34cf50b9d9", "tokens": {"input": 2533, "output": 3629}}
+{"detail": true, "id": "benefits-34e9dffd88", "reward": 0.25, "scores": {"eligibility": 0.25}, "status": "partial", "task": "benefits-34e9dffd88", "tokens": {"input": 1749, "output": 3593}}
+{"detail": true, "id": "benefits-34f0386cf1", "reward": 0.6818, "scores": {"eligibility": 0.6818}, "status": "partial", "task": "benefits-34f0386cf1", "tokens": {"input": 3249, "output": 4740}}
+{"detail": true, "id": "benefits-350ff235b9", "reward": 0.625, "scores": {"eligibility": 0.625}, "status": "partial", "task": "benefits-350ff235b9", "tokens": {"input": 1811, "output": 2276}}
+{"detail": true, "id": "benefits-35c87d39a2", "reward": 0.1875, "scores": {"eligibility": 0.1875}, "status": "partial", "task": "benefits-35c87d39a2", "tokens": {"input": 1737, "output": 4816}}
+{"detail": true, "id": "benefits-36a2a95922", "reward": 0.4333, "scores": {"amount": 0.0, "eligibility": 0.65}, "status": "partial", "task": "benefits-36a2a95922", "tokens": {"input": 2280, "output": 3131}}
+{"detail": true, "id": "benefits-37b4bff55e", "reward": 0.8, "scores": {"eligibility": 0.8}, "status": "partial", "task": "benefits-37b4bff55e", "tokens": {"input": 2329, "output": 3128}}
+{"detail": true, "id": "benefits-3810f2751c", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-3810f2751c", "tokens": {"input": 1253, "output": 1665}}
+{"detail": true, "id": "benefits-384afbaeb3", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-384afbaeb3", "tokens": {"input": 2336, "output": 4713}}
+{"detail": true, "id": "benefits-38a1207659", "reward": 0.0556, "scores": {"amount": 0.0, "eligibility": 0.0833}, "status": "partial", "task": "benefits-38a1207659", "tokens": {"input": 2894, "output": 3708}}
+{"detail": true, "id": "benefits-3905b68e66", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-3905b68e66", "tokens": {"input": 1733, "output": 1581}}
+{"detail": true, "id": "benefits-39a5da9b3c", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-39a5da9b3c", "tokens": {"input": 2415, "output": 4695}}
+{"detail": true, "id": "benefits-39abcdc7b6", "reward": 0.5, "scores": {"eligibility": 0.5}, "status": "partial", "task": "benefits-39abcdc7b6", "tokens": {"input": 1763, "output": 2645}}
+{"detail": true, "id": "benefits-3c880000a3", "reward": 0.6667, "scores": {"amount": 0.0, "eligibility": 1.0}, "status": "partial", "task": "benefits-3c880000a3", "tokens": {"input": 1887, "output": 5017}}
+{"detail": true, "id": "benefits-3ca2101e2b", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-3ca2101e2b", "tokens": {"input": 2590, "output": 3619}}
+{"detail": true, "id": "benefits-3dc4ec168d", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-3dc4ec168d", "tokens": {"input": 2378, "output": 2591}}
+{"detail": true, "id": "benefits-3e3c838ed4", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-3e3c838ed4", "tokens": {"input": 1719, "output": 2158}}
+{"detail": true, "id": "benefits-3e4cce8cdb", "reward": 0.0417, "scores": {"amount": 0.0, "eligibility": 0.0625}, "status": "partial", "task": "benefits-3e4cce8cdb", "tokens": {"input": 1819, "output": 2441}}
+{"detail": true, "id": "benefits-3e6db00e3b", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-3e6db00e3b", "tokens": {"input": 1922, "output": 4176}}
+{"detail": true, "id": "benefits-3e6f3d8033", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-3e6f3d8033", "tokens": {"input": 1798, "output": 2446}}
+{"detail": true, "id": "benefits-3eb718e60a", "reward": 0.3864, "scores": {"eligibility": 0.3864}, "status": "partial", "task": "benefits-3eb718e60a", "tokens": {"input": 2372, "output": 3038}}
+{"detail": true, "id": "benefits-3f3d457870", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-3f3d457870", "tokens": {"input": 1254, "output": 2388}}
+{"detail": true, "id": "benefits-3ff0709198", "reward": 0.35, "scores": {"eligibility": 0.35}, "status": "partial", "task": "benefits-3ff0709198", "tokens": {"input": 2590, "output": 4199}}
+{"detail": true, "id": "benefits-40473b89a4", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-40473b89a4", "tokens": {"input": 2078, "output": 5251}}
+{"detail": true, "id": "benefits-409363d38c", "reward": 0.375, "scores": {"eligibility": 0.375}, "status": "partial", "task": "benefits-409363d38c", "tokens": {"input": 1693, "output": 3466}}
+{"detail": true, "id": "benefits-4121da4d51", "reward": 0.2, "scores": {"amount": 0.0, "eligibility": 0.3}, "status": "partial", "task": "benefits-4121da4d51", "tokens": {"input": 2938, "output": 3789}}
+{"detail": true, "id": "benefits-4177e7d100", "reward": 0.3667, "scores": {"amount": 0.0, "eligibility": 0.55}, "status": "partial", "task": "benefits-4177e7d100", "tokens": {"input": 2703, "output": 3499}}
+{"detail": true, "id": "benefits-4284e3829e", "reward": 0.6667, "scores": {"amount": 0.0, "eligibility": 1.0}, "status": "partial", "task": "benefits-4284e3829e", "tokens": {"input": 2099, "output": 2987}}
+{"detail": true, "id": "benefits-42f77bc7a5", "reward": 0.4167, "scores": {"eligibility": 0.4167}, "status": "partial", "task": "benefits-42f77bc7a5", "tokens": {"input": 1895, "output": 3520}}
+{"detail": true, "id": "benefits-42ffc75c6c", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-42ffc75c6c", "tokens": {"input": 2451, "output": 4635}}
+{"detail": true, "id": "benefits-442b760503", "reward": 0.6111, "scores": {"amount": 0.0, "eligibility": 0.9167}, "status": "partial", "task": "benefits-442b760503", "tokens": {"input": 1803, "output": 5251}}
+{"detail": true, "id": "benefits-444607ce60", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-444607ce60", "tokens": {"input": 1237, "output": 1925}}
+{"detail": true, "id": "benefits-447d0a44d9", "reward": 0.25, "scores": {"eligibility": 0.25}, "status": "partial", "task": "benefits-447d0a44d9", "tokens": {"input": 2562, "output": 3214}}
+{"detail": true, "id": "benefits-448b007520", "reward": 0.5833, "scores": {"amount": 0.0, "eligibility": 0.875}, "status": "partial", "task": "benefits-448b007520", "tokens": {"input": 2372, "output": 4997}}
+{"detail": true, "id": "benefits-45429855b1", "reward": 0.7756, "scores": {"amount": 0.8269, "eligibility": 0.75}, "status": "partial", "task": "benefits-45429855b1", "tokens": {"input": 1755, "output": 2073}}
+{"detail": true, "id": "benefits-456b7b371e", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-456b7b371e", "tokens": {"input": 1878, "output": 2290}}
+{"detail": true, "id": "benefits-459e7f0d51", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-459e7f0d51", "tokens": {"input": 2207, "output": 4935}}
+{"detail": true, "id": "benefits-45d86a5fce", "reward": 0.1667, "scores": {"amount": 0.5, "eligibility": 0.0}, "status": "partial", "task": "benefits-45d86a5fce", "tokens": {"input": 2009, "output": 4401}}
+{"detail": true, "id": "benefits-46073301aa", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-46073301aa", "tokens": {"input": 1788, "output": 1659}}
+{"detail": true, "id": "benefits-46baa690bd", "reward": 0.375, "scores": {"eligibility": 0.375}, "status": "partial", "task": "benefits-46baa690bd", "tokens": {"input": 1758, "output": 3584}}
+{"detail": true, "id": "benefits-4730e1e1d0", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-4730e1e1d0", "tokens": {"input": 2262, "output": 2351}}
+{"detail": true, "id": "benefits-49953dc563", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-49953dc563", "tokens": {"input": 1677, "output": 1322}}
+{"detail": true, "id": "benefits-4a47e3cf58", "reward": 0.25, "scores": {"eligibility": 0.25}, "status": "partial", "task": "benefits-4a47e3cf58", "tokens": {"input": 1777, "output": 4385}}
+{"detail": true, "id": "benefits-4ad6493373", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-4ad6493373", "tokens": {"input": 2261, "output": 4512}}
+{"detail": true, "id": "benefits-4b5d157010", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-4b5d157010", "tokens": {"input": 1223, "output": 1731}}
+{"detail": true, "id": "benefits-4b77154ae0", "note": "no readable answer", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-4b77154ae0", "tokens": {"input": 2220, "output": 6000}}
+{"detail": true, "id": "benefits-4bc633eb4f", "reward": 0.0, "scores": {"eligibility": 0.0}, "status": "fail", "task": "benefits-4bc633eb4f", "tokens": {"input": 2469, "output": 4692}}
+{"detail": true, "id": "benefits-4d39e728cd", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-4d39e728cd", "tokens": {"input": 1984, "output": 3479}}
+{"detail": true, "id": "benefits-4fa8462d05", "note": "no readable answer", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-4fa8462d05", "tokens": {"input": 2203, "output": 6000}}
+{"detail": true, "id": "benefits-500a16ad29", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-500a16ad29", "tokens": {"input": 1883, "output": 2286}}
+{"detail": true, "id": "benefits-50a6e47681", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-50a6e47681", "tokens": {"input": 2324, "output": 3700}}
+{"detail": true, "id": "benefits-50e49e99ff", "reward": 0.5, "scores": {"eligibility": 0.5}, "status": "partial", "task": "benefits-50e49e99ff", "tokens": {"input": 2472, "output": 5037}}
+{"detail": true, "id": "benefits-51398bfccc", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-51398bfccc", "tokens": {"input": 2231, "output": 1973}}
+{"detail": true, "id": "benefits-51ad4f6775", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-51ad4f6775", "tokens": {"input": 1718, "output": 3424}}
+{"detail": true, "id": "benefits-5293d0ce10", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-5293d0ce10", "tokens": {"input": 1919, "output": 1581}}
+{"detail": true, "id": "benefits-538f277276", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-538f277276", "tokens": {"input": 2491, "output": 2233}}
+{"detail": true, "id": "benefits-5413f3bb1d", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-5413f3bb1d", "tokens": {"input": 2865, "output": 3819}}
+{"detail": true, "id": "benefits-546161f0cb", "reward": 0.6667, "scores": {"eligibility": 0.6667}, "status": "partial", "task": "benefits-546161f0cb", "tokens": {"input": 2186, "output": 4275}}
+{"detail": true, "id": "benefits-5475c62438", "note": "no readable answer", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-5475c62438", "tokens": {"input": 2582, "output": 6000}}
+{"detail": true, "id": "benefits-5549666146", "reward": 0.6667, "scores": {"amount": 0.0, "eligibility": 1.0}, "status": "partial", "task": "benefits-5549666146", "tokens": {"input": 2243, "output": 5673}}
+{"detail": true, "id": "benefits-560ea008d7", "reward": 0.5, "scores": {"amount": 0.0, "eligibility": 0.75}, "status": "partial", "task": "benefits-560ea008d7", "tokens": {"input": 2626, "output": 4827}}
+{"detail": true, "id": "benefits-560fa3436f", "reward": 0.4375, "scores": {"eligibility": 0.4375}, "status": "partial", "task": "benefits-560fa3436f", "tokens": {"input": 1362, "output": 2104}}
+{"detail": true, "id": "benefits-5644b3ff71", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-5644b3ff71", "tokens": {"input": 1286, "output": 1707}}
+{"detail": true, "id": "benefits-56efc7cca7", "reward": 0.6667, "scores": {"amount": 0.0, "eligibility": 1.0}, "status": "partial", "task": "benefits-56efc7cca7", "tokens": {"input": 2331, "output": 3108}}
+{"detail": true, "id": "benefits-5806f5cac8", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-5806f5cac8", "tokens": {"input": 1830, "output": 3041}}
+{"detail": true, "id": "benefits-583182f403", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-583182f403", "tokens": {"input": 1762, "output": 2217}}
+{"detail": true, "id": "benefits-5911167c55", "reward": 0.4, "scores": {"eligibility": 0.4}, "status": "partial", "task": "benefits-5911167c55", "tokens": {"input": 2243, "output": 4979}}
+{"detail": true, "id": "benefits-5ac1de50d9", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-5ac1de50d9", "tokens": {"input": 1886, "output": 3186}}
+{"detail": true, "id": "benefits-5ad73094dd", "reward": 0.25, "scores": {"eligibility": 0.25}, "status": "partial", "task": "benefits-5ad73094dd", "tokens": {"input": 1592, "output": 1545}}
+{"detail": true, "id": "benefits-5bb131a095", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-5bb131a095", "tokens": {"input": 2026, "output": 3446}}
+{"detail": true, "id": "benefits-5d394b5a63", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-5d394b5a63", "tokens": {"input": 2158, "output": 2598}}
+{"detail": true, "id": "benefits-5d7b65a4a5", "reward": 0.1389, "scores": {"amount": 0.0, "eligibility": 0.2083}, "status": "partial", "task": "benefits-5d7b65a4a5", "tokens": {"input": 2381, "output": 5852}}
+{"detail": true, "id": "benefits-5d9339069e", "reward": 0.6, "scores": {"eligibility": 0.6}, "status": "partial", "task": "benefits-5d9339069e", "tokens": {"input": 1538, "output": 1803}}
+{"detail": true, "id": "benefits-5e5278f3df", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-5e5278f3df", "tokens": {"input": 1698, "output": 2810}}
+{"detail": true, "id": "benefits-5edd337b8d", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-5edd337b8d", "tokens": {"input": 1997, "output": 4129}}
+{"detail": true, "id": "benefits-600fe05148", "reward": 0.8, "scores": {"eligibility": 0.8}, "status": "partial", "task": "benefits-600fe05148", "tokens": {"input": 1755, "output": 3567}}
+{"detail": true, "id": "benefits-6093045711", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-6093045711", "tokens": {"input": 1635, "output": 1818}}
+{"detail": true, "id": "benefits-60bffe56e4", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-60bffe56e4", "tokens": {"input": 1247, "output": 1427}}
+{"detail": true, "id": "benefits-60e78f1334", "reward": 0.0, "scores": {"eligibility": 0.0}, "status": "fail", "task": "benefits-60e78f1334", "tokens": {"input": 1710, "output": 2359}}
+{"detail": true, "id": "benefits-61e6b7bc37", "reward": 0.5, "scores": {"eligibility": 0.5}, "status": "partial", "task": "benefits-61e6b7bc37", "tokens": {"input": 2143, "output": 4652}}
+{"detail": true, "id": "benefits-621ac40941", "reward": 0.6667, "scores": {"eligibility": 0.6667}, "status": "partial", "task": "benefits-621ac40941", "tokens": {"input": 1840, "output": 2442}}
+{"detail": true, "id": "benefits-6285824546", "reward": 0.598, "scores": {"amount": 0.4189, "eligibility": 0.6875}, "status": "partial", "task": "benefits-6285824546", "tokens": {"input": 1721, "output": 5550}}
+{"detail": true, "id": "benefits-635e59be42", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-635e59be42", "tokens": {"input": 1585, "output": 2521}}
+{"detail": true, "id": "benefits-63d023c4e7", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-63d023c4e7", "tokens": {"input": 1890, "output": 1965}}
+{"detail": true, "id": "benefits-641c085f4f", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-641c085f4f", "tokens": {"input": 1692, "output": 5630}}
+{"detail": true, "id": "benefits-648d822c1f", "reward": 0.0417, "scores": {"amount": 0.0, "eligibility": 0.0625}, "status": "partial", "task": "benefits-648d822c1f", "tokens": {"input": 2092, "output": 3362}}
+{"detail": true, "id": "benefits-64ad8cced3", "reward": 0.5, "scores": {"eligibility": 0.5}, "status": "partial", "task": "benefits-64ad8cced3", "tokens": {"input": 1777, "output": 2790}}
+{"detail": true, "id": "benefits-64d2306019", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-64d2306019", "tokens": {"input": 1673, "output": 3259}}
+{"detail": true, "id": "benefits-6554e40f4d", "reward": 0.4167, "scores": {"eligibility": 0.4167}, "status": "partial", "task": "benefits-6554e40f4d", "tokens": {"input": 1404, "output": 2113}}
+{"detail": true, "id": "benefits-656221ffbe", "reward": 0.7655, "scores": {"amount": 0.5464, "eligibility": 0.875}, "status": "partial", "task": "benefits-656221ffbe", "tokens": {"input": 1850, "output": 2736}}
+{"detail": true, "id": "benefits-65fca43a40", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-65fca43a40", "tokens": {"input": 2453, "output": 3270}}
+{"detail": true, "id": "benefits-6600cfac7e", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-6600cfac7e", "tokens": {"input": 1260, "output": 1966}}
+{"detail": true, "id": "benefits-66627cf81a", "reward": 0.3333, "scores": {"eligibility": 0.3333}, "status": "partial", "task": "benefits-66627cf81a", "tokens": {"input": 1935, "output": 2303}}
+{"detail": true, "id": "benefits-6672c79f00", "reward": 0.6667, "scores": {"amount": 0.0, "eligibility": 1.0}, "status": "partial", "task": "benefits-6672c79f00", "tokens": {"input": 1901, "output": 3659}}
+{"detail": true, "id": "benefits-66843ebdd7", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-66843ebdd7", "tokens": {"input": 1163, "output": 1380}}
+{"detail": true, "id": "benefits-66aa40a3ad", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-66aa40a3ad", "tokens": {"input": 1693, "output": 2950}}
+{"detail": true, "id": "benefits-670dd4ec56", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-670dd4ec56", "tokens": {"input": 1679, "output": 2628}}
+{"detail": true, "id": "benefits-6713c035a1", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-6713c035a1", "tokens": {"input": 1690, "output": 4031}}
+{"detail": true, "id": "benefits-6717a17208", "reward": 0.0556, "scores": {"amount": 0.0, "eligibility": 0.0833}, "status": "partial", "task": "benefits-6717a17208", "tokens": {"input": 2543, "output": 3271}}
+{"detail": true, "id": "benefits-67afe5a929", "reward": 0.4167, "scores": {"eligibility": 0.4167}, "status": "partial", "task": "benefits-67afe5a929", "tokens": {"input": 1939, "output": 2101}}
+{"detail": true, "id": "benefits-6e64df2c02", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-6e64df2c02", "tokens": {"input": 2399, "output": 2720}}
+{"detail": true, "id": "benefits-6f1de623b3", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-6f1de623b3", "tokens": {"input": 2831, "output": 4425}}
+{"detail": true, "id": "benefits-6f3ecf4207", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-6f3ecf4207", "tokens": {"input": 1784, "output": 3597}}
+{"detail": true, "id": "benefits-6f644217f4", "reward": 0.125, "scores": {"eligibility": 0.125}, "status": "partial", "task": "benefits-6f644217f4", "tokens": {"input": 1985, "output": 3367}}
+{"detail": true, "id": "benefits-7061ba52f9", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-7061ba52f9", "tokens": {"input": 2719, "output": 5258}}
+{"detail": true, "id": "benefits-72c4a971eb", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-72c4a971eb", "tokens": {"input": 2029, "output": 2674}}
+{"detail": true, "id": "benefits-7339b7680b", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-7339b7680b", "tokens": {"input": 1807, "output": 2194}}
+{"detail": true, "id": "benefits-73ed00514e", "reward": 0.5, "scores": {"amount": 0.0, "eligibility": 0.75}, "status": "partial", "task": "benefits-73ed00514e", "tokens": {"input": 1786, "output": 3103}}
+{"detail": true, "id": "benefits-7476c82ca0", "reward": 0.6667, "scores": {"amount": 0.0, "eligibility": 1.0}, "status": "partial", "task": "benefits-7476c82ca0", "tokens": {"input": 1869, "output": 4939}}
+{"detail": true, "id": "benefits-7496309d63", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-7496309d63", "tokens": {"input": 2069, "output": 3853}}
+{"detail": true, "id": "benefits-74a948d77c", "reward": 0.6875, "scores": {"eligibility": 0.6875}, "status": "partial", "task": "benefits-74a948d77c", "tokens": {"input": 1509, "output": 2615}}
+{"detail": true, "id": "benefits-7508df223f", "note": "no readable answer", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-7508df223f", "tokens": {"input": 1625, "output": 6000}}
+{"detail": true, "id": "benefits-752ab87ed2", "reward": 0.4, "scores": {"eligibility": 0.4}, "status": "partial", "task": "benefits-752ab87ed2", "tokens": {"input": 2583, "output": 3265}}
+{"detail": true, "id": "benefits-76c95563c5", "reward": 0.6667, "scores": {"amount": 0.0, "eligibility": 1.0}, "status": "partial", "task": "benefits-76c95563c5", "tokens": {"input": 2040, "output": 4091}}
+{"detail": true, "id": "benefits-76e31d4b6e", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-76e31d4b6e", "tokens": {"input": 1876, "output": 4754}}
+{"detail": true, "id": "benefits-781203ea0e", "reward": 0.1429, "scores": {"amount": 0.0, "eligibility": 0.2143}, "status": "partial", "task": "benefits-781203ea0e", "tokens": {"input": 3128, "output": 5168}}
+{"detail": true, "id": "benefits-7869738a93", "reward": 0.8333, "scores": {"amount": 0.5, "eligibility": 1.0}, "status": "partial", "task": "benefits-7869738a93", "tokens": {"input": 2190, "output": 3269}}
+{"detail": true, "id": "benefits-78b58b32a0", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-78b58b32a0", "tokens": {"input": 1815, "output": 5098}}
+{"detail": true, "id": "benefits-796634776b", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-796634776b", "tokens": {"input": 1945, "output": 3045}}
+{"detail": true, "id": "benefits-7d76649497", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-7d76649497", "tokens": {"input": 2109, "output": 2158}}
+{"detail": true, "id": "benefits-7db8c33e74", "reward": 0.0833, "scores": {"amount": 0.0, "eligibility": 0.125}, "status": "partial", "task": "benefits-7db8c33e74", "tokens": {"input": 2465, "output": 2852}}
+{"detail": true, "id": "benefits-7f67d3cdff", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-7f67d3cdff", "tokens": {"input": 1655, "output": 1739}}
+{"detail": true, "id": "benefits-7ffff06e6b", "reward": 0.6111, "scores": {"amount": 0.0, "eligibility": 0.9167}, "status": "partial", "task": "benefits-7ffff06e6b", "tokens": {"input": 2357, "output": 3737}}
+{"detail": true, "id": "benefits-804a28cccc", "reward": 0.875, "scores": {"eligibility": 0.875}, "status": "partial", "task": "benefits-804a28cccc", "tokens": {"input": 1875, "output": 3217}}
+{"detail": true, "id": "benefits-823738e833", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-823738e833", "tokens": {"input": 1916, "output": 3298}}
+{"detail": true, "id": "benefits-833c8d4a6e", "reward": 0.5, "scores": {"eligibility": 0.5}, "status": "partial", "task": "benefits-833c8d4a6e", "tokens": {"input": 1127, "output": 1280}}
+{"detail": true, "id": "benefits-8418208570", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-8418208570", "tokens": {"input": 1807, "output": 2323}}
+{"detail": true, "id": "benefits-84529df6f0", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-84529df6f0", "tokens": {"input": 2398, "output": 4047}}
+{"detail": true, "id": "benefits-84fb6368e5", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-84fb6368e5", "tokens": {"input": 1871, "output": 5398}}
+{"detail": true, "id": "benefits-856528911f", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-856528911f", "tokens": {"input": 2049, "output": 1897}}
+{"detail": true, "id": "benefits-85cda03f4a", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-85cda03f4a", "tokens": {"input": 2520, "output": 4531}}
+{"detail": true, "id": "benefits-863a8039ea", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-863a8039ea", "tokens": {"input": 1342, "output": 1580}}
+{"detail": true, "id": "benefits-882275cea4", "reward": 0.8333, "scores": {"eligibility": 0.8333}, "status": "partial", "task": "benefits-882275cea4", "tokens": {"input": 1923, "output": 2573}}
+{"detail": true, "id": "benefits-88f937faf8", "reward": 0.7812, "scores": {"eligibility": 0.7812}, "status": "partial", "task": "benefits-88f937faf8", "tokens": {"input": 1942, "output": 2737}}
+{"detail": true, "id": "benefits-8927703e34", "reward": 0.1875, "scores": {"eligibility": 0.1875}, "status": "partial", "task": "benefits-8927703e34", "tokens": {"input": 1805, "output": 2947}}
+{"detail": true, "id": "benefits-89e8c8aded", "reward": 0.5, "scores": {"eligibility": 0.5}, "status": "partial", "task": "benefits-89e8c8aded", "tokens": {"input": 1710, "output": 4420}}
+{"detail": true, "id": "benefits-8a4c1efadf", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-8a4c1efadf", "tokens": {"input": 1643, "output": 2547}}
+{"detail": true, "id": "benefits-8b6d9b44c1", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-8b6d9b44c1", "tokens": {"input": 1682, "output": 5792}}
+{"detail": true, "id": "benefits-8c1404424c", "reward": 0.25, "scores": {"eligibility": 0.25}, "status": "partial", "task": "benefits-8c1404424c", "tokens": {"input": 2329, "output": 3470}}
+{"detail": true, "id": "benefits-8c5cd4c15c", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-8c5cd4c15c", "tokens": {"input": 1761, "output": 2023}}
+{"detail": true, "id": "benefits-8e595b37a5", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-8e595b37a5", "tokens": {"input": 1832, "output": 2620}}
+{"detail": true, "id": "benefits-8ef6b8b572", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-8ef6b8b572", "tokens": {"input": 1717, "output": 4198}}
+{"detail": true, "id": "benefits-8f30217545", "reward": 0.5833, "scores": {"amount": 0.0, "eligibility": 0.875}, "status": "partial", "task": "benefits-8f30217545", "tokens": {"input": 2183, "output": 5504}}
+{"detail": true, "id": "benefits-8fd5b2979b", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-8fd5b2979b", "tokens": {"input": 1239, "output": 1273}}
+{"detail": true, "id": "benefits-909e76afc6", "reward": 0.3333, "scores": {"eligibility": 0.3333}, "status": "partial", "task": "benefits-909e76afc6", "tokens": {"input": 1385, "output": 2966}}
+{"detail": true, "id": "benefits-91a814aa97", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-91a814aa97", "tokens": {"input": 1824, "output": 2351}}
+{"detail": true, "id": "benefits-92fb21e87e", "reward": 0.6667, "scores": {"amount": 0.0, "eligibility": 1.0}, "status": "partial", "task": "benefits-92fb21e87e", "tokens": {"input": 2032, "output": 3684}}
+{"detail": true, "id": "benefits-9341e28110", "reward": 0.5, "scores": {"amount": 0.0, "eligibility": 0.75}, "status": "partial", "task": "benefits-9341e28110", "tokens": {"input": 1634, "output": 3601}}
+{"detail": true, "id": "benefits-93d2257828", "reward": 0.0884, "scores": {"amount": 0.2653, "eligibility": 0.0}, "status": "partial", "task": "benefits-93d2257828", "tokens": {"input": 2121, "output": 3259}}
+{"detail": true, "id": "benefits-93d47ab9bb", "reward": 0.2333, "scores": {"amount": 0.0, "eligibility": 0.35}, "status": "partial", "task": "benefits-93d47ab9bb", "tokens": {"input": 2174, "output": 4654}}
+{"detail": true, "id": "benefits-93f5a331df", "reward": 0.7, "scores": {"eligibility": 0.7}, "status": "partial", "task": "benefits-93f5a331df", "tokens": {"input": 1369, "output": 2115}}
+{"detail": true, "id": "benefits-96dc90a9a2", "reward": 0.0833, "scores": {"amount": 0.0, "eligibility": 0.125}, "status": "partial", "task": "benefits-96dc90a9a2", "tokens": {"input": 2181, "output": 4610}}
+{"detail": true, "id": "benefits-96fb453a4d", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-96fb453a4d", "tokens": {"input": 1726, "output": 2419}}
+{"detail": true, "id": "benefits-97cbb39599", "reward": 0.0556, "scores": {"amount": 0.0, "eligibility": 0.0833}, "status": "partial", "task": "benefits-97cbb39599", "tokens": {"input": 1914, "output": 2755}}
+{"detail": true, "id": "benefits-9845c31d12", "reward": 0.0667, "scores": {"amount": 0.0, "eligibility": 0.1}, "status": "partial", "task": "benefits-9845c31d12", "tokens": {"input": 2405, "output": 4729}}
+{"detail": true, "id": "benefits-984af75707", "reward": 0.0556, "scores": {"amount": 0.0, "eligibility": 0.0833}, "status": "partial", "task": "benefits-984af75707", "tokens": {"input": 1832, "output": 2979}}
+{"detail": true, "id": "benefits-98d772a0b0", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-98d772a0b0", "tokens": {"input": 1812, "output": 1463}}
+{"detail": true, "id": "benefits-993bca4484", "reward": 0.25, "scores": {"eligibility": 0.25}, "status": "partial", "task": "benefits-993bca4484", "tokens": {"input": 2066, "output": 3481}}
+{"detail": true, "id": "benefits-999ce81138", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-999ce81138", "tokens": {"input": 1348, "output": 2402}}
+{"detail": true, "id": "benefits-9a2c97aa37", "reward": 0.5, "scores": {"eligibility": 0.5}, "status": "partial", "task": "benefits-9a2c97aa37", "tokens": {"input": 1335, "output": 3417}}
+{"detail": true, "id": "benefits-9a45de4d10", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-9a45de4d10", "tokens": {"input": 1709, "output": 2094}}
+{"detail": true, "id": "benefits-9a8b0d3b62", "reward": 0.25, "scores": {"amount": 0.0, "eligibility": 0.375}, "status": "partial", "task": "benefits-9a8b0d3b62", "tokens": {"input": 1845, "output": 2206}}
+{"detail": true, "id": "benefits-9b2ba4c9bb", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-9b2ba4c9bb", "tokens": {"input": 1741, "output": 3970}}
+{"detail": true, "id": "benefits-9b8f38242b", "reward": 0.55, "scores": {"eligibility": 0.55}, "status": "partial", "task": "benefits-9b8f38242b", "tokens": {"input": 1885, "output": 2885}}
+{"detail": true, "id": "benefits-9c0048be0f", "reward": 0.5, "scores": {"eligibility": 0.5}, "status": "partial", "task": "benefits-9c0048be0f", "tokens": {"input": 1747, "output": 3073}}
+{"detail": true, "id": "benefits-9d06a9aaaf", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-9d06a9aaaf", "tokens": {"input": 2034, "output": 3297}}
+{"detail": true, "id": "benefits-9dc3bb49f5", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-9dc3bb49f5", "tokens": {"input": 2024, "output": 2085}}
+{"detail": true, "id": "benefits-9dc6994e41", "reward": 0.3147, "scores": {"amount": 0.4441, "eligibility": 0.25}, "status": "partial", "task": "benefits-9dc6994e41", "tokens": {"input": 1778, "output": 3351}}
+{"detail": true, "id": "benefits-9f618346c9", "reward": 0.8, "scores": {"eligibility": 0.8}, "status": "partial", "task": "benefits-9f618346c9", "tokens": {"input": 1240, "output": 1892}}
+{"detail": true, "id": "benefits-9f84acf65c", "reward": 0.5625, "scores": {"eligibility": 0.5625}, "status": "partial", "task": "benefits-9f84acf65c", "tokens": {"input": 2823, "output": 4846}}
+{"detail": true, "id": "benefits-9fad55c13f", "reward": 0.5, "scores": {"amount": 0.0, "eligibility": 0.75}, "status": "partial", "task": "benefits-9fad55c13f", "tokens": {"input": 2820, "output": 2366}}
+{"detail": true, "id": "benefits-a007f018ff", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-a007f018ff", "tokens": {"input": 2586, "output": 3931}}
+{"detail": true, "id": "benefits-a06b58e23f", "reward": 0.3, "scores": {"eligibility": 0.3}, "status": "partial", "task": "benefits-a06b58e23f", "tokens": {"input": 2119, "output": 2598}}
+{"detail": true, "id": "benefits-a0a4de931a", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-a0a4de931a", "tokens": {"input": 2123, "output": 1860}}
+{"detail": true, "id": "benefits-a0e5e632f3", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-a0e5e632f3", "tokens": {"input": 1715, "output": 3873}}
+{"detail": true, "id": "benefits-a1961c901a", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-a1961c901a", "tokens": {"input": 1659, "output": 4309}}
+{"detail": true, "id": "benefits-a1af5ad5f6", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-a1af5ad5f6", "tokens": {"input": 1956, "output": 2917}}
+{"detail": true, "id": "benefits-a28da57fdf", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-a28da57fdf", "tokens": {"input": 1823, "output": 2265}}
+{"detail": true, "id": "benefits-a303c72c8a", "reward": 0.7, "scores": {"eligibility": 0.7}, "status": "partial", "task": "benefits-a303c72c8a", "tokens": {"input": 2209, "output": 3587}}
+{"detail": true, "id": "benefits-a322195e15", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-a322195e15", "tokens": {"input": 1651, "output": 2387}}
+{"detail": true, "id": "benefits-a3e83f1186", "reward": 0.875, "scores": {"eligibility": 0.875}, "status": "partial", "task": "benefits-a3e83f1186", "tokens": {"input": 1967, "output": 1797}}
+{"detail": true, "id": "benefits-a6ea2eda53", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-a6ea2eda53", "tokens": {"input": 1909, "output": 3437}}
+{"detail": true, "id": "benefits-a8f961b328", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-a8f961b328", "tokens": {"input": 2374, "output": 3727}}
+{"detail": true, "id": "benefits-a957b13d3d", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-a957b13d3d", "tokens": {"input": 1589, "output": 4288}}
+{"detail": true, "id": "benefits-a9ce7ac318", "reward": 0.4062, "scores": {"eligibility": 0.4062}, "status": "partial", "task": "benefits-a9ce7ac318", "tokens": {"input": 2811, "output": 4209}}
+{"detail": true, "id": "benefits-aafd28a625", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-aafd28a625", "tokens": {"input": 2070, "output": 3653}}
+{"detail": true, "id": "benefits-ab597b2ca9", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-ab597b2ca9", "tokens": {"input": 2249, "output": 5524}}
+{"detail": true, "id": "benefits-ab9f6ab69e", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-ab9f6ab69e", "tokens": {"input": 2326, "output": 5305}}
+{"detail": true, "id": "benefits-abf7b721a9", "reward": 0.5, "scores": {"amount": 0.0, "eligibility": 0.75}, "status": "partial", "task": "benefits-abf7b721a9", "tokens": {"input": 1901, "output": 4763}}
+{"detail": true, "id": "benefits-ad9f0b012e", "reward": 0.1642, "scores": {"amount": 0.2427, "eligibility": 0.125}, "status": "partial", "task": "benefits-ad9f0b012e", "tokens": {"input": 1659, "output": 3125}}
+{"detail": true, "id": "benefits-ade8a9219f", "reward": 0.4444, "scores": {"amount": 0.0, "eligibility": 0.6667}, "status": "partial", "task": "benefits-ade8a9219f", "tokens": {"input": 2036, "output": 5175}}
+{"detail": true, "id": "benefits-aef42ad792", "note": "no readable answer", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-aef42ad792", "tokens": {"input": 2275, "output": 6000}}
+{"detail": true, "id": "benefits-b081d2fa40", "reward": 0.5, "scores": {"amount": 0.0, "eligibility": 0.75}, "status": "partial", "task": "benefits-b081d2fa40", "tokens": {"input": 1659, "output": 1873}}
+{"detail": true, "id": "benefits-b0c792e147", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-b0c792e147", "tokens": {"input": 1936, "output": 1882}}
+{"detail": true, "id": "benefits-b111341019", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-b111341019", "tokens": {"input": 2692, "output": 2841}}
+{"detail": true, "id": "benefits-b1fee3225b", "reward": 0.0, "scores": {"eligibility": 0.0}, "status": "fail", "task": "benefits-b1fee3225b", "tokens": {"input": 1683, "output": 2002}}
+{"detail": true, "id": "benefits-b2384c5ce6", "reward": 0.6667, "scores": {"amount": 0.0, "eligibility": 1.0}, "status": "partial", "task": "benefits-b2384c5ce6", "tokens": {"input": 1769, "output": 2319}}
+{"detail": true, "id": "benefits-b3f73ac75f", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-b3f73ac75f", "tokens": {"input": 1909, "output": 4811}}
+{"detail": true, "id": "benefits-b601dc1a2a", "reward": 0.8333, "scores": {"eligibility": 0.8333}, "status": "partial", "task": "benefits-b601dc1a2a", "tokens": {"input": 1313, "output": 2315}}
+{"detail": true, "id": "benefits-b645f4b066", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-b645f4b066", "tokens": {"input": 2037, "output": 2186}}
+{"detail": true, "id": "benefits-b7947d05a7", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-b7947d05a7", "tokens": {"input": 1654, "output": 1251}}
+{"detail": true, "id": "benefits-b8ca20602d", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-b8ca20602d", "tokens": {"input": 1776, "output": 3201}}
+{"detail": true, "id": "benefits-b8d21d693f", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-b8d21d693f", "tokens": {"input": 2070, "output": 2268}}
+{"detail": true, "id": "benefits-b93e067124", "reward": 0.3333, "scores": {"amount": 0.0, "eligibility": 0.5}, "status": "partial", "task": "benefits-b93e067124", "tokens": {"input": 2541, "output": 5814}}
+{"detail": true, "id": "benefits-b99d9c4d11", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-b99d9c4d11", "tokens": {"input": 1869, "output": 2516}}
+{"detail": true, "id": "benefits-bad7543282", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-bad7543282", "tokens": {"input": 1230, "output": 1524}}
+{"detail": true, "id": "benefits-bc595f2d3e", "reward": 0.5, "scores": {"amount": 0.0, "eligibility": 0.75}, "status": "partial", "task": "benefits-bc595f2d3e", "tokens": {"input": 2457, "output": 2800}}
+{"detail": true, "id": "benefits-bc91fd51da", "reward": 0.4444, "scores": {"amount": 0.0, "eligibility": 0.6667}, "status": "partial", "task": "benefits-bc91fd51da", "tokens": {"input": 1890, "output": 3371}}
+{"detail": true, "id": "benefits-bd443d0be5", "reward": 0.9, "scores": {"eligibility": 0.9}, "status": "partial", "task": "benefits-bd443d0be5", "tokens": {"input": 1794, "output": 2499}}
+{"detail": true, "id": "benefits-bde392f0e0", "note": "no readable answer", "reward": 0.0, "scores": {"eligibility": 0.0}, "status": "fail", "task": "benefits-bde392f0e0", "tokens": {"input": 2234, "output": 6000}}
+{"detail": true, "id": "benefits-be19ba51d0", "reward": 0.4303, "scores": {"amount": 0.0409, "eligibility": 0.625}, "status": "partial", "task": "benefits-be19ba51d0", "tokens": {"input": 1690, "output": 2200}}
+{"detail": true, "id": "benefits-c0b764ec16", "reward": 0.5208, "scores": {"amount": 0.0, "eligibility": 0.7812}, "status": "partial", "task": "benefits-c0b764ec16", "tokens": {"input": 2142, "output": 4591}}
+{"detail": true, "id": "benefits-c0caafebe4", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-c0caafebe4", "tokens": {"input": 1776, "output": 1840}}
+{"detail": true, "id": "benefits-c0f12dc349", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-c0f12dc349", "tokens": {"input": 1562, "output": 1923}}
+{"detail": true, "id": "benefits-c2765b01ad", "reward": 0.0833, "scores": {"amount": 0.0, "eligibility": 0.125}, "status": "partial", "task": "benefits-c2765b01ad", "tokens": {"input": 2055, "output": 3135}}
+{"detail": true, "id": "benefits-c2db576fbb", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-c2db576fbb", "tokens": {"input": 2326, "output": 3726}}
+{"detail": true, "id": "benefits-c30747c009", "reward": 0.7424, "scores": {"amount": 0.5, "eligibility": 0.8636}, "status": "partial", "task": "benefits-c30747c009", "tokens": {"input": 2026, "output": 3781}}
+{"detail": true, "id": "benefits-c4155cf3a0", "reward": 0.5833, "scores": {"amount": 0.0, "eligibility": 0.875}, "status": "partial", "task": "benefits-c4155cf3a0", "tokens": {"input": 1833, "output": 4040}}
+{"detail": true, "id": "benefits-c42a4566f7", "reward": 0.0667, "scores": {"amount": 0.0, "eligibility": 0.1}, "status": "partial", "task": "benefits-c42a4566f7", "tokens": {"input": 2070, "output": 5290}}
+{"detail": true, "id": "benefits-c4637254e1", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-c4637254e1", "tokens": {"input": 2008, "output": 5847}}
+{"detail": true, "id": "benefits-c487fc5b19", "reward": 0.625, "scores": {"eligibility": 0.625}, "status": "partial", "task": "benefits-c487fc5b19", "tokens": {"input": 2078, "output": 3691}}
+{"detail": true, "id": "benefits-c4c941f28b", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-c4c941f28b", "tokens": {"input": 1738, "output": 2382}}
+{"detail": true, "id": "benefits-c52a3526f1", "reward": 0.5, "scores": {"eligibility": 0.5}, "status": "partial", "task": "benefits-c52a3526f1", "tokens": {"input": 1910, "output": 3599}}
+{"detail": true, "id": "benefits-c5b908e090", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-c5b908e090", "tokens": {"input": 1295, "output": 3791}}
+{"detail": true, "id": "benefits-c5efc86f01", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-c5efc86f01", "tokens": {"input": 1506, "output": 4809}}
+{"detail": true, "id": "benefits-c6b02c5bbe", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-c6b02c5bbe", "tokens": {"input": 1573, "output": 1550}}
+{"detail": true, "id": "benefits-c7b51c0f79", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-c7b51c0f79", "tokens": {"input": 1859, "output": 1893}}
+{"detail": true, "id": "benefits-c856551ddc", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-c856551ddc", "tokens": {"input": 1723, "output": 2934}}
+{"detail": true, "id": "benefits-c89453c70e", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-c89453c70e", "tokens": {"input": 2481, "output": 2103}}
+{"detail": true, "id": "benefits-c8cbbf1fec", "reward": 0.5, "scores": {"amount": 0.0, "eligibility": 0.75}, "status": "partial", "task": "benefits-c8cbbf1fec", "tokens": {"input": 1643, "output": 1655}}
+{"detail": true, "id": "benefits-c9237050e0", "reward": 0.6, "scores": {"amount": 0.0, "eligibility": 0.9}, "status": "partial", "task": "benefits-c9237050e0", "tokens": {"input": 2437, "output": 5194}}
+{"detail": true, "id": "benefits-ca267f00c7", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-ca267f00c7", "tokens": {"input": 1572, "output": 1929}}
+{"detail": true, "id": "benefits-ca5c448e40", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-ca5c448e40", "tokens": {"input": 1117, "output": 1450}}
+{"detail": true, "id": "benefits-cbeeb4f728", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-cbeeb4f728", "tokens": {"input": 1900, "output": 2433}}
+{"detail": true, "id": "benefits-ccc08942c0", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-ccc08942c0", "tokens": {"input": 1756, "output": 2349}}
+{"detail": true, "id": "benefits-ccd40f47ab", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-ccd40f47ab", "tokens": {"input": 2352, "output": 2573}}
+{"detail": true, "id": "benefits-cdafc792d7", "reward": 0.0556, "scores": {"amount": 0.0, "eligibility": 0.0833}, "status": "partial", "task": "benefits-cdafc792d7", "tokens": {"input": 1767, "output": 2114}}
+{"detail": true, "id": "benefits-ce13c0ae7c", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-ce13c0ae7c", "tokens": {"input": 2399, "output": 1673}}
+{"detail": true, "id": "benefits-ce40754d32", "reward": 0.625, "scores": {"eligibility": 0.625}, "status": "partial", "task": "benefits-ce40754d32", "tokens": {"input": 1674, "output": 2666}}
+{"detail": true, "id": "benefits-ce7ffb78e7", "reward": 0.3, "scores": {"eligibility": 0.3}, "status": "partial", "task": "benefits-ce7ffb78e7", "tokens": {"input": 2364, "output": 3758}}
+{"detail": true, "id": "benefits-ce8b5e8130", "reward": 0.7385, "scores": {"amount": 0.7154, "eligibility": 0.75}, "status": "partial", "task": "benefits-ce8b5e8130", "tokens": {"input": 2303, "output": 2679}}
+{"detail": true, "id": "benefits-cf0c0d8dfd", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-cf0c0d8dfd", "tokens": {"input": 2376, "output": 3437}}
+{"detail": true, "id": "benefits-cf26e16db9", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-cf26e16db9", "tokens": {"input": 1854, "output": 2968}}
+{"detail": true, "id": "benefits-cf3276b6af", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-cf3276b6af", "tokens": {"input": 2678, "output": 4858}}
+{"detail": true, "id": "benefits-cf38fdf612", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-cf38fdf612", "tokens": {"input": 1686, "output": 1317}}
+{"detail": true, "id": "benefits-d0104ce97c", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-d0104ce97c", "tokens": {"input": 1763, "output": 1987}}
+{"detail": true, "id": "benefits-d08ccc9ac8", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-d08ccc9ac8", "tokens": {"input": 2105, "output": 4080}}
+{"detail": true, "id": "benefits-d105eee890", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-d105eee890", "tokens": {"input": 2355, "output": 3238}}
+{"detail": true, "id": "benefits-d1600d0820", "reward": 0.5, "scores": {"eligibility": 0.5}, "status": "partial", "task": "benefits-d1600d0820", "tokens": {"input": 1755, "output": 5855}}
+{"detail": true, "id": "benefits-d1a468c328", "reward": 0.5833, "scores": {"amount": 0.0, "eligibility": 0.875}, "status": "partial", "task": "benefits-d1a468c328", "tokens": {"input": 2063, "output": 4259}}
+{"detail": true, "id": "benefits-d1c811c965", "reward": 0.5, "scores": {"eligibility": 0.5}, "status": "partial", "task": "benefits-d1c811c965", "tokens": {"input": 1877, "output": 2717}}
+{"detail": true, "id": "benefits-d32f61244e", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-d32f61244e", "tokens": {"input": 2647, "output": 4090}}
+{"detail": true, "id": "benefits-d8d305e5be", "reward": 0.45, "scores": {"eligibility": 0.45}, "status": "partial", "task": "benefits-d8d305e5be", "tokens": {"input": 2014, "output": 4085}}
+{"detail": true, "id": "benefits-d9490ad20c", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-d9490ad20c", "tokens": {"input": 1299, "output": 2029}}
+{"detail": true, "id": "benefits-d9fddfa5f6", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-d9fddfa5f6", "tokens": {"input": 2281, "output": 5090}}
+{"detail": true, "id": "benefits-da4889c800", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-da4889c800", "tokens": {"input": 1276, "output": 1931}}
+{"detail": true, "id": "benefits-db34490b8a", "reward": 0.6667, "scores": {"amount": 0.0, "eligibility": 1.0}, "status": "partial", "task": "benefits-db34490b8a", "tokens": {"input": 1784, "output": 2159}}
+{"detail": true, "id": "benefits-dba8e71549", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-dba8e71549", "tokens": {"input": 2471, "output": 3688}}
+{"detail": true, "id": "benefits-dbd9737947", "reward": 0.5, "scores": {"eligibility": 0.5}, "status": "partial", "task": "benefits-dbd9737947", "tokens": {"input": 1240, "output": 1256}}
+{"detail": true, "id": "benefits-dcb324dc2d", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-dcb324dc2d", "tokens": {"input": 1803, "output": 2037}}
+{"detail": true, "id": "benefits-dd3805ee94", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-dd3805ee94", "tokens": {"input": 1898, "output": 2394}}
+{"detail": true, "id": "benefits-dde33ab028", "note": "no readable answer", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-dde33ab028", "tokens": {"input": 2305, "output": 6000}}
+{"detail": true, "id": "benefits-de23f27cb3", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-de23f27cb3", "tokens": {"input": 2135, "output": 4446}}
+{"detail": true, "id": "benefits-dee6085b33", "reward": 0.5, "scores": {"eligibility": 0.5}, "status": "partial", "task": "benefits-dee6085b33", "tokens": {"input": 1844, "output": 3131}}
+{"detail": true, "id": "benefits-df0ff7d394", "reward": 0.25, "scores": {"amount": 0.5, "eligibility": 0.125}, "status": "partial", "task": "benefits-df0ff7d394", "tokens": {"input": 2748, "output": 3051}}
+{"detail": true, "id": "benefits-dfedf35f35", "reward": 0.4048, "scores": {"amount": 0.0, "eligibility": 0.6071}, "status": "partial", "task": "benefits-dfedf35f35", "tokens": {"input": 2967, "output": 5183}}
+{"detail": true, "id": "benefits-e0340c9102", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-e0340c9102", "tokens": {"input": 2150, "output": 3224}}
+{"detail": true, "id": "benefits-e035bad648", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-e035bad648", "tokens": {"input": 1613, "output": 2720}}
+{"detail": true, "id": "benefits-e05bf69bfe", "reward": 0.0333, "scores": {"amount": 0.0, "eligibility": 0.05}, "status": "partial", "task": "benefits-e05bf69bfe", "tokens": {"input": 1761, "output": 2307}}
+{"detail": true, "id": "benefits-e11afe5fc7", "reward": 0.5303, "scores": {"amount": 0.0, "eligibility": 0.7955}, "status": "partial", "task": "benefits-e11afe5fc7", "tokens": {"input": 2307, "output": 3581}}
+{"detail": true, "id": "benefits-e19c582007", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-e19c582007", "tokens": {"input": 2305, "output": 3056}}
+{"detail": true, "id": "benefits-e3553088a4", "reward": 0.6667, "scores": {"eligibility": 0.6667}, "status": "partial", "task": "benefits-e3553088a4", "tokens": {"input": 2007, "output": 4839}}
+{"detail": true, "id": "benefits-e363e473f0", "reward": 0.1306, "scores": {"amount": 0.3917, "eligibility": 0.0}, "status": "partial", "task": "benefits-e363e473f0", "tokens": {"input": 2488, "output": 4188}}
+{"detail": true, "id": "benefits-e3751d5414", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-e3751d5414", "tokens": {"input": 2058, "output": 2155}}
+{"detail": true, "id": "benefits-e404dd34f7", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-e404dd34f7", "tokens": {"input": 1930, "output": 2808}}
+{"detail": true, "id": "benefits-e41833f6c8", "reward": 0.4, "scores": {"amount": 0.0, "eligibility": 0.6}, "status": "partial", "task": "benefits-e41833f6c8", "tokens": {"input": 1792, "output": 2353}}
+{"detail": true, "id": "benefits-e498fe7f92", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-e498fe7f92", "tokens": {"input": 2239, "output": 4883}}
+{"detail": true, "id": "benefits-e4e68c5c2f", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-e4e68c5c2f", "tokens": {"input": 1640, "output": 2043}}
+{"detail": true, "id": "benefits-e50ac2a650", "reward": 0.25, "scores": {"eligibility": 0.25}, "status": "partial", "task": "benefits-e50ac2a650", "tokens": {"input": 1679, "output": 2399}}
+{"detail": true, "id": "benefits-e54556fe5b", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-e54556fe5b", "tokens": {"input": 1680, "output": 3189}}
+{"detail": true, "id": "benefits-e68e08cab8", "reward": 0.5625, "scores": {"eligibility": 0.5625}, "status": "partial", "task": "benefits-e68e08cab8", "tokens": {"input": 2229, "output": 3319}}
+{"detail": true, "id": "benefits-e7c7d20e3c", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-e7c7d20e3c", "tokens": {"input": 1763, "output": 2045}}
+{"detail": true, "id": "benefits-e85e9f2881", "reward": 0.6667, "scores": {"amount": 0.0, "eligibility": 1.0}, "status": "partial", "task": "benefits-e85e9f2881", "tokens": {"input": 1779, "output": 2519}}
+{"detail": true, "id": "benefits-e8a2126ec8", "reward": 0.6667, "scores": {"amount": 0.0, "eligibility": 1.0}, "status": "partial", "task": "benefits-e8a2126ec8", "tokens": {"input": 1792, "output": 2532}}
+{"detail": true, "id": "benefits-e9e9b9a1be", "reward": 0.6667, "scores": {"amount": 0.0, "eligibility": 1.0}, "status": "partial", "task": "benefits-e9e9b9a1be", "tokens": {"input": 1891, "output": 4311}}
+{"detail": true, "id": "benefits-ea463953f8", "reward": 0.125, "scores": {"amount": 0.0, "eligibility": 0.1875}, "status": "partial", "task": "benefits-ea463953f8", "tokens": {"input": 2176, "output": 3187}}
+{"detail": true, "id": "benefits-eaab676db7", "reward": 0.1111, "scores": {"amount": 0.0, "eligibility": 0.1667}, "status": "partial", "task": "benefits-eaab676db7", "tokens": {"input": 2156, "output": 2810}}
+{"detail": true, "id": "benefits-eac8701ff2", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-eac8701ff2", "tokens": {"input": 1818, "output": 2761}}
+{"detail": true, "id": "benefits-ead4ebc63b", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-ead4ebc63b", "tokens": {"input": 1620, "output": 4258}}
+{"detail": true, "id": "benefits-edbaaac70c", "reward": 0.5, "scores": {"eligibility": 0.5}, "status": "partial", "task": "benefits-edbaaac70c", "tokens": {"input": 1896, "output": 3450}}
+{"detail": true, "id": "benefits-ee8ba35825", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-ee8ba35825", "tokens": {"input": 1913, "output": 3248}}
+{"detail": true, "id": "benefits-ee8eef4445", "reward": 0.6667, "scores": {"amount": 0.0, "eligibility": 1.0}, "status": "partial", "task": "benefits-ee8eef4445", "tokens": {"input": 2659, "output": 3220}}
+{"detail": true, "id": "benefits-f1c2e19374", "reward": 0.4167, "scores": {"eligibility": 0.4167}, "status": "partial", "task": "benefits-f1c2e19374", "tokens": {"input": 2083, "output": 4248}}
+{"detail": true, "id": "benefits-f312aae52e", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-f312aae52e", "tokens": {"input": 1742, "output": 2615}}
+{"detail": true, "id": "benefits-f356f47745", "reward": 0.8156, "scores": {"amount": 0.4468, "eligibility": 1.0}, "status": "partial", "task": "benefits-f356f47745", "tokens": {"input": 2729, "output": 4549}}
+{"detail": true, "id": "benefits-f35a6b1fa5", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-f35a6b1fa5", "tokens": {"input": 1864, "output": 1979}}
+{"detail": true, "id": "benefits-f4424d2fdc", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-f4424d2fdc", "tokens": {"input": 1669, "output": 2862}}
+{"detail": true, "id": "benefits-f47e48bd7b", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-f47e48bd7b", "tokens": {"input": 1765, "output": 3840}}
+{"detail": true, "id": "benefits-f5b0c4a8f6", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-f5b0c4a8f6", "tokens": {"input": 1744, "output": 4461}}
+{"detail": true, "id": "benefits-f60ea3f637", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-f60ea3f637", "tokens": {"input": 1719, "output": 2759}}
+{"detail": true, "id": "benefits-f6957c36b0", "reward": 0.1667, "scores": {"eligibility": 0.1667}, "status": "partial", "task": "benefits-f6957c36b0", "tokens": {"input": 1597, "output": 1942}}
+{"detail": true, "id": "benefits-f6ca1d2b8b", "reward": 0.0833, "scores": {"amount": 0.0, "eligibility": 0.125}, "status": "partial", "task": "benefits-f6ca1d2b8b", "tokens": {"input": 2649, "output": 5486}}
+{"detail": true, "id": "benefits-f6ca7461f9", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-f6ca7461f9", "tokens": {"input": 1770, "output": 2727}}
+{"detail": true, "id": "benefits-f791d381a6", "reward": 0.85, "scores": {"eligibility": 0.85}, "status": "partial", "task": "benefits-f791d381a6", "tokens": {"input": 1751, "output": 3083}}
+{"detail": true, "id": "benefits-f7dbbaa5ce", "reward": 1.0, "scores": {"eligibility": 1.0}, "status": "pass", "task": "benefits-f7dbbaa5ce", "tokens": {"input": 1922, "output": 3583}}
+{"detail": true, "id": "benefits-f7e339988e", "reward": 0.6111, "scores": {"amount": 0.0, "eligibility": 0.9167}, "status": "partial", "task": "benefits-f7e339988e", "tokens": {"input": 1812, "output": 4182}}
+{"detail": true, "id": "benefits-f7e875db7b", "reward": 0.75, "scores": {"eligibility": 0.75}, "status": "partial", "task": "benefits-f7e875db7b", "tokens": {"input": 1734, "output": 2028}}
+{"detail": true, "id": "benefits-f8d60e19b5", "reward": 0.107, "scores": {"amount": 0.3211, "eligibility": 0.0}, "status": "partial", "task": "benefits-f8d60e19b5", "tokens": {"input": 2532, "output": 4159}}
+{"detail": true, "id": "benefits-f8eaff86bd", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-f8eaff86bd", "tokens": {"input": 1737, "output": 1711}}
+{"detail": true, "id": "benefits-fa5e8d970b", "reward": 0.6667, "scores": {"amount": 0.0, "eligibility": 1.0}, "status": "partial", "task": "benefits-fa5e8d970b", "tokens": {"input": 1758, "output": 1948}}
+{"detail": true, "id": "benefits-fc76b8fea1", "reward": 0.1667, "scores": {"amount": 0.0, "eligibility": 0.25}, "status": "partial", "task": "benefits-fc76b8fea1", "tokens": {"input": 1632, "output": 1887}}
+{"detail": true, "id": "benefits-fc8480d91a", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-fc8480d91a", "tokens": {"input": 2406, "output": 4279}}
+{"detail": true, "id": "benefits-fcb1a8c873", "reward": 0.5556, "scores": {"amount": 0.0, "eligibility": 0.8333}, "status": "partial", "task": "benefits-fcb1a8c873", "tokens": {"input": 2508, "output": 2940}}
+{"detail": true, "id": "benefits-fcd3d8fd28", "reward": 0.0, "scores": {"amount": 0.0, "eligibility": 0.0}, "status": "fail", "task": "benefits-fcd3d8fd28", "tokens": {"input": 1604, "output": 3242}}
+{"detail": true, "id": "benefits-fdb24d7a4c", "reward": 0.125, "scores": {"eligibility": 0.125}, "status": "partial", "task": "benefits-fdb24d7a4c", "tokens": {"input": 2372, "output": 6000}}
+{"detail": true, "id": "benefits-fe3feafe15", "reward": 0.1342, "scores": {"amount": 0.1526, "eligibility": 0.125}, "status": "partial", "task": "benefits-fe3feafe15", "tokens": {"input": 2735, "output": 3989}}
+{"detail": true, "id": "benefits-ff0f47aebc", "reward": 0.5, "scores": {"eligibility": 0.5}, "status": "partial", "task": "benefits-ff0f47aebc", "tokens": {"input": 1772, "output": 2717}}
