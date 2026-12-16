@@ -3,7 +3,7 @@ id: multiverse-live-tasks
 type: harbor
 title: Live-deployment incident tasks
 description: Conduit (a FastAPI and Postgres service) runs degraded on a live deployment plane; the agent diagnoses it from
-  live OpenTelemetry and fixes the deployment. Graded by a soak test after the agent finishes. Runs are the local noop and
+  live OpenTelemetry and fixes the deployment. Graded by a soak test after the agent finishes. Runs are the local nop and
   oracle checks recorded in each task's README.
 source:
   name: multiverse-clones
@@ -43,8 +43,8 @@ tasks:
       - logfire
       - opentelemetry
 runs:
-- id: noop
-  name: noop
+- id: nop
+  name: nop
   harness: validate_local.sh
   note: no fix applied
 - id: oracle
