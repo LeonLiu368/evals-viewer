@@ -270,9 +270,10 @@ def check(root: Path | str, repo_root: Path | None = None) -> list[str]:
     for task in data["tasks"].values():
         if not safe_id(task["id"]):
             problems.append(f"{where}: task id {task['id']!r} isn't a plain name")
-        elif not task["folder"].is_dir() and (meta.get("type") == "harbor" or not task.get("prompt")):
-            problems.append(f"{where}: task {task['id']} has no folder at {task['folder']}"
-                            + ("" if meta.get("type") == "harbor" else " and no prompt"))
+        elif not task["folder"].is_dir() and not task.get("prompt") and not task.get("summary"):
+            # A task needs something to show: its files, or at least the prompt or a summary (a Harbor run whose
+            # task folder wasn't kept still has its trajectory).
+            problems.append(f"{where}: task {task['id']} has no folder at {task['folder']}, no prompt and no summary")
         elif meta.get("type") == "harbor" and task["folder"].is_dir() and not (task["folder"] / "task.toml").is_file():
             problems.append(f"{where}: task {task['id']} has no task.toml (a Harbor task needs one)")
         for key in (task.get("fields") or {}):

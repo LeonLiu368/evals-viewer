@@ -31,6 +31,8 @@ An experiment's `type` says what its tasks are and how a trial is shown.
 | `generic` | Anything: a folder of files (any files), or just a prompt written in experiment.yaml, or both | Summary, Trajectory, Outputs, Logs |
 | `harbor` | A [Harbor](https://github.com/laude-institute/harbor) task folder (`task.toml`, `instruction.md`, `environment/`, `tests/`, `solution/`) | Summary, Trajectory, Artifacts, Verifier logs |
 
+A Harbor task whose folder wasn't kept (only the trajectory was saved) can still be listed with just a `summary`; `evals-viewer check` asks every task for a folder, a `prompt` or a `summary`.
+
 Use `generic` unless your tasks are Harbor tasks. It covers single-prompt evals (questions and answers, classification, writing), agent tasks with files, and anything in between.
 
 ## experiment.yaml
