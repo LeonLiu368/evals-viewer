@@ -1,0 +1,4 @@
+#!/bin/bash
+# Oracle key sequence (oracles.py), replayed through nh.
+nh s s s s s s s s k h j n u l l l l l l l F l F l F l F l F l F l F l F l F l s s s s s s s F l s s s s s s s s l n k l u n b l l l u l b l l u u n n k l y l l n b l l l l u >/dev/null
+nh
