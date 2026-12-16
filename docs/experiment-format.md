@@ -28,8 +28,8 @@ An experiment's `type` says what its tasks are and how a trial is shown.
 
 | Type | A task is | A trial shows |
 |---|---|---|
-| `generic` | Anything: a folder of files (any files), or just a prompt written in experiment.yaml, or both | Summary, Steps, Outputs, Logs |
-| `harbor` | A [Harbor](https://github.com/laude-institute/harbor) task folder (`task.toml`, `instruction.md`, `environment/`, `tests/`, `solution/`) | Summary, Steps, Artifacts, Verifier logs |
+| `generic` | Anything: a folder of files (any files), or just a prompt written in experiment.yaml, or both | Summary, Trajectory, Outputs, Logs |
+| `harbor` | A [Harbor](https://github.com/laude-institute/harbor) task folder (`task.toml`, `instruction.md`, `environment/`, `tests/`, `solution/`) | Summary, Trajectory, Artifacts, Verifier logs |
 
 Use `generic` unless your tasks are Harbor tasks. It covers single-prompt evals (questions and answers, classification, writing), agent tasks with files, and anything in between.
 
@@ -167,7 +167,7 @@ The trial in full, as gzipped JSON. Every field is optional:
 ```
 
 - `phases` draw the timeline. The keys `environment_setup`, `agent_setup`, `agent_execution` and `verifier` get their own colours; any other key gets a neutral one.
-- `steps` are the transcript, shown on the Steps tab. `source` is `user`, `agent` or `system`. A step can have a plain `message`, or `analysis` and `plan`, plus tool `calls` and their `output`.
+- `steps` are the transcript, shown on the Trajectory tab one step at a time (with a timeline when steps have a `time`). `source` is `user`, `agent` or `system`. A step can have a plain `message`, or `analysis` and `plan`, plus tool `calls` (`name` and `args`) and their `output`, in the same order as the calls, and `tokens` (`prompt_tokens`, `cached_tokens`, `completion_tokens`).
 - `artifacts` are files the trial produced (the Outputs or Artifacts tab); `logs` are grader or verifier output.
 - `panels` are extra sections on the trial's Summary tab:
 

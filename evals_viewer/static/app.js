@@ -20,8 +20,8 @@ const GROUP_ORDER = ["About", "Prompt", "Documents", "Reference solution", "Veri
 
 // Task types. A type decides how a task's trials are shown; add one here and in evals_viewer/experiment.py TYPES.
 const TYPES = {
-  generic: { name: "General", tabs: [["summary", "Summary"], ["steps", "Steps"], ["artifacts", "Outputs"], ["logs", "Logs"]] },
-  harbor: { name: "Harbor", tabs: [["summary", "Summary"], ["steps", "Steps"], ["artifacts", "Artifacts"], ["logs", "Verifier logs"]] },
+  generic: { name: "General", tabs: [["summary", "Summary"], ["steps", "Trajectory"], ["artifacts", "Outputs"], ["logs", "Logs"]] },
+  harbor: { name: "Harbor", tabs: [["summary", "Summary"], ["steps", "Trajectory"], ["artifacts", "Artifacts"], ["logs", "Verifier logs"]] },
 };
 
 // ---- helpers -------------------------------------------------------------------------------------
@@ -156,6 +156,10 @@ const ICONS = {
   sun: "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4",
   moon: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",
   auto: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 3v18",
+  user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5a7.5 7.5 0 0 1 15 0",
+  message: "M4.5 5.5h15v10h-9l-4.5 3.5v-3.5H4.5z",
+  tool: "M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2l3.3 3.3 5.8-5.8a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z",
+  system: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8",
   oracle: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.3 12.3l2.5 2.5 4.9-5.1",
   nop: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.7 5.7l12.6 12.6",
 };
@@ -844,28 +848,149 @@ function timeline(d) {
     h("p", { class: "quiet small" }, `${day(d.started_at)}, ${clock(d.started_at)} to ${clock(d.finished_at)} UTC (${dur((end - start) / 1000)})`));
 }
 
-function stepsView(d) {
-  if (!d.steps?.length) return h("p", { class: "quiet" }, "No steps");
-  return h("ol", { class: "steps" }, d.steps.map((st, i) => {
-    const who = ["agent", "user", "system"].includes(st.source) ? st.source : "system";
-    const body = [];
-    if (st.analysis || st.plan) {
-      body.push(h("div", { class: "thought" }, st.analysis ? h("p", {}, h("b", {}, "Analysis"), st.analysis) : null, st.plan ? h("p", {}, h("b", {}, "Plan"), st.plan) : null));
-    } else if (st.message) {
-      const pre = h("pre", { class: "text" }, st.message);
-      body.push(st.message.length > 700 ? h("details", {}, h("summary", {}, `${st.message.length.toLocaleString()} chars`), pre) : pre);
+// ---- the trajectory: every step of a trial, one at a time ----------------------------------------------------
+// A track of the steps over time, then the steps as a list: each a one-line title that opens to show what the
+// model thought and said, the tools it called with their arguments and results, and its tokens.
+// Keys: j / k (or ↓ / ↑ with the list focused) move between steps, Enter opens or closes one, e and c open or
+// close them all. The open step is kept in the address (?step=N), so a link can point at it.
+// A step's title: its text on one line, cut short.
+const firstLine = (text, n = 160) => { const line = String(text || "").replace(/\s+/g, " ").trim(); return line.length > n ? `${line.slice(0, n - 1)}…` : line; };
+const callText = (c) => { const a = c.args || {}; const v = a.keystrokes ?? a.command ?? a.cmd ?? a.code ?? a.query; return v !== undefined ? String(v).replace(/\n$/, "") : null; };
+function stepTitle(st) {
+  const calls = st.calls || [];
+  if (st.source === "user") return firstLine(st.message) || "Prompt";
+  if (calls.length > 1) return `${calls.length} tool calls`;
+  if (calls.length === 1) return firstLine(callText(calls[0])) || calls[0].name || "Tool call";
+  return firstLine(st.analysis || st.message || st.reasoning) || (st.done ? "Done" : "Step");
+}
+const stepKind = (st) => (st.source === "user" ? "user" : st.source === "system" ? "system" : (st.calls || []).length ? "tool" : "agent");
+const KIND_ICON = { user: "user", system: "system", tool: "tool", agent: "message" };
+function argValue(v) {
+  if (v === null || v === undefined) return h("span", { class: "quiet" }, "–");
+  if (typeof v === "string") return v.includes("\n") || v.length > 120 ? h("pre", { class: "arg" }, v.replace(/\n$/, "")) : h("span", { class: "mono" }, v);
+  if (typeof v !== "object") return h("span", { class: "mono" }, String(v));
+  return h("pre", { class: "arg" }, JSON.stringify(v, null, 2));
+}
+function outputBlock(o) {
+  const pre = h("pre", { class: "out" }, o);
+  return o.length > 2400 ? h("details", { class: "long" }, h("summary", {}, `Result · ${o.length.toLocaleString()} characters`), pre) : pre;
+}
+function stepDetail(st) {
+  const out = [];
+  if (st.analysis || st.plan) {
+    out.push(h("div", { class: "thought" }, st.analysis ? h("div", {}, h("h4", {}, "Analysis"), h("p", {}, inline(st.analysis))) : null,
+      st.plan ? h("div", {}, h("h4", {}, "Plan"), h("p", {}, inline(st.plan))) : null));
+  } else if (st.message) {
+    out.push(h("div", { class: "said" }, h("h4", {}, st.source === "user" ? "Prompt" : "Message"),
+      st.message.length > 4000 ? h("details", { class: "long" }, h("summary", {}, `${st.message.length.toLocaleString()} characters`), h("pre", { class: "text" }, st.message)) : h("pre", { class: "text" }, st.message)));
+  }
+  if (st.reasoning) out.push(h("details", { class: "long" }, h("summary", {}, "Reasoning"), h("pre", { class: "text" }, st.reasoning)));
+  const calls = st.calls || [], outputs = st.output || [];
+  // Results are matched to calls in order when there's one each; otherwise they're listed after the calls.
+  const paired = calls.length === outputs.length;
+  calls.forEach((c, i) => {
+    const cmd = callText(c), args = Object.entries(c.args || {}).filter(([k]) => !(cmd !== null && ["keystrokes", "command", "cmd", "code", "query"].includes(k)));
+    out.push(h("section", { class: "call" }, h("div", { class: "call-head" }, icon("tool"), h("span", { class: "mono" }, c.name || "tool"), calls.length > 1 ? h("span", { class: "quiet" }, `${i + 1} of ${calls.length}`) : null),
+      cmd !== null ? h("pre", { class: "cmd" }, cmd) : null,
+      args.length ? h("dl", { class: "args" }, args.flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, argValue(v))])) : null,
+      paired && outputs[i] ? outputBlock(outputs[i]) : null));
+  });
+  if (!paired) outputs.forEach((o) => out.push(outputBlock(o)));
+  const t = st.tokens || {};
+  const nums = [["Prompt tokens", t.prompt_tokens], ["Cached", t.cached_tokens], ["Output tokens", t.completion_tokens], ["Cost", st.cost_usd ? money(st.cost_usd) : null], ["Model", st.model]]
+    .filter(([, v]) => v !== undefined && v !== null && v !== "");
+  if (nums.length) out.push(h("p", { class: "step-nums" }, nums.map(([k, v]) => h("span", {}, `${k} `, h("b", {}, typeof v === "number" ? v.toLocaleString() : v)))));
+  out.push(h("details", { class: "raw" }, h("summary", {}, "Raw step JSON"), h("pre", { class: "text" }, JSON.stringify(st, null, 2))));
+  return out;
+}
+function trajectoryView(d) {
+  const steps = d.steps || [];
+  if (!steps.length) return h("p", { class: "quiet" }, "No steps");
+  const times = steps.map((st) => (st.time ? Date.parse(st.time) : NaN));
+  const timed = times.filter((t) => !Number.isNaN(t)).length >= 2;
+  const t0 = timed ? Math.min(...times.filter((t) => !Number.isNaN(t))) : 0;
+  const t1 = timed ? Math.max(...times.filter((t) => !Number.isNaN(t))) : 0;
+  const span = Math.max(t1 - t0, 1);
+  const at = (i) => (timed && !Number.isNaN(times[i]) ? (times[i] - t0) / span : steps.length > 1 ? i / (steps.length - 1) : 0);
+  const offset = (i) => (timed && !Number.isNaN(times[i]) ? `+${dur((times[i] - t0) / 1000) || "0s"}` : "");
+  const open = new Set();
+  let cur = Math.min(Math.max(Number(route().query.get("step") || 1) - 1, 0), steps.length - 1) || 0;
+  if (route().query.get("step")) open.add(cur);
+  const search = h("input", { type: "search", class: "search", placeholder: "Search trajectory", "aria-label": "Search trajectory" });
+  const where = h("span", { class: "traj-where" });
+  const prev = h("button", { type: "button", class: "btn", "aria-label": "Previous step", title: "Previous step (k)", onclick: () => go(cur - 1) }, "‹");
+  const next = h("button", { type: "button", class: "btn", "aria-label": "Next step", title: "Next step (j)", onclick: () => go(cur + 1) }, "›");
+  const all = h("button", { type: "button", class: "btn", onclick: () => { if (open.size === steps.length) open.clear(); else steps.forEach((_, i) => open.add(i)); draw(); } });
+  // The track: a mark per step at its time, the current one with a handle above it.
+  const handle = h("span", { class: "traj-handle" });
+  const track = h("div", { class: "traj-track", role: "group", "aria-label": "Steps over time" }, h("span", { class: "traj-line" }), handle,
+    steps.map((st, i) => h("button", { type: "button", class: `traj-dot k-${stepKind(st)}`, style: `left:${at(i) * 100}%`, title: `Step ${i + 1}${offset(i) ? ` · ${offset(i)}` : ""} · ${stepTitle(st)}`,
+      "aria-label": `Step ${i + 1}`, onclick: () => go(i, true) })));
+  const axis = timed ? h("div", { class: "traj-axis" }, h("span", {}, "+0s"), h("span", {}, `+${dur(span / 2000)}`), h("span", {}, `+${dur(span / 1000)}`)) : null;
+  const list = h("ol", { class: "traj-steps", tabindex: "0", "aria-label": "Steps" });
+  const rows = steps.map((st, i) => {
+    const kind = stepKind(st);
+    const t = st.tokens || {}, tok = (t.prompt_tokens || 0) + (t.completion_tokens || 0);
+    const head = h("button", { type: "button", class: "traj-row", "aria-expanded": "false", onclick: () => { if (open.has(i)) open.delete(i); else open.add(i); go(i); } },
+      h("span", { class: "traj-toggle", "aria-hidden": "true" }), h("span", { class: "traj-n" }, i + 1), h("span", { class: `traj-kind k-${kind}` }, icon(KIND_ICON[kind])),
+      h("span", { class: `traj-title${kind === "tool" && (st.calls || []).length === 1 ? " mono" : ""}` }, stepTitle(st)),
+      h("span", { class: "traj-meta" }, tok ? h("span", { title: "tokens" }, big(tok)) : null, offset(i) ? h("span", {}, offset(i)) : null));
+    const body = h("div", { class: "traj-body" });
+    const li = h("li", { class: `traj-step k-${kind}`, id: `step-${i + 1}` }, head, body);
+    li._hay = JSON.stringify(st).toLowerCase();
+    return li;
+  });
+  list.append(...rows);
+  function draw() {
+    const q = search.value.trim().toLowerCase();
+    rows.forEach((li, i) => {
+      const isOpen = open.has(i);
+      li.hidden = Boolean(q) && !li._hay.includes(q);
+      li.classList.toggle("current", i === cur);
+      li.firstChild.setAttribute("aria-expanded", String(isOpen));
+      if (isOpen && !li.lastChild.childNodes.length) li.lastChild.append(...stepDetail(steps[i]));
+      li.lastChild.hidden = !isOpen;
+    });
+    track.querySelectorAll(".traj-dot").forEach((dot, i) => { dot.classList.toggle("current", i === cur); dot.classList.toggle("dim", Boolean(q) && rows[i].hidden); });
+    handle.style.left = `${at(cur) * 100}%`;
+    const matched = rows.filter((r) => !r.hidden).length;
+    where.replaceChildren(...[h("b", {}, `Step ${cur + 1}`), ` of ${steps.length}`, offset(cur) ? h("span", { class: "quiet" }, ` · ${offset(cur)}`) : null,
+      q ? h("span", { class: "quiet" }, ` · ${matched} ${matched === 1 ? "match" : "matches"}`) : null].filter(Boolean));
+    all.textContent = open.size === steps.length ? "Collapse all" : "Expand all";
+    prev.disabled = cur <= 0; next.disabled = cur >= steps.length - 1;
+  }
+  function go(i, reveal = false) {
+    i = Math.min(Math.max(i, 0), steps.length - 1);
+    if (rows[i].hidden) { // while searching, j and k skip the steps that don't match
+      const shown = rows.map((_, n) => n).filter((n) => !rows[n].hidden);
+      i = (i > cur ? shown.find((n) => n > cur) : [...shown].reverse().find((n) => n < cur)) ?? cur;
     }
-    if (st.reasoning) body.push(h("details", {}, h("summary", {}, "Reasoning"), h("pre", { class: "text" }, st.reasoning)));
-    for (const c of st.calls || []) {
-      const keys = c.args && (c.args.keystrokes ?? c.args.command ?? c.args.cmd);
-      body.push(h("pre", { class: "cmd" }, keys !== undefined ? String(keys).replace(/\n$/, "") : `${c.name}(${JSON.stringify(c.args)})`));
-    }
-    for (const o of st.output || []) body.push(o.length > 1500 ? h("details", {}, h("summary", {}, `Output, ${o.length.toLocaleString()} chars`), h("pre", { class: "out" }, o)) : h("pre", { class: "out" }, o));
-    if (st.done) body.push(h("p", { class: "quiet small" }, "Done"));
-    const tok = st.tokens?.prompt_tokens || st.tokens?.completion_tokens ? `${big(st.tokens.prompt_tokens)} in, ${big(st.tokens.completion_tokens)} out` : null;
-    return h("li", { class: `step ${who}` }, h("div", { class: "step-who" }, h("b", {}, who === "user" ? "Prompt" : who === "agent" ? "Agent" : "System"),
-      `step ${st.id ?? i + 1}`, st.time ? h("div", {}, clock(st.time)) : null, tok ? h("div", {}, tok) : null), h("div", { class: "step-body" }, body));
-  }));
+    cur = i;
+    if (reveal) open.add(cur);
+    draw();
+    const q = new URLSearchParams(route().query); q.set("step", String(cur + 1));
+    history.replaceState(null, "", `#/${route().parts.map(enc).join("/")}?${q}`);
+    rows[cur].scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  search.addEventListener("input", draw);
+  const onKey = (e) => {
+    if (!document.body.contains(list)) { document.removeEventListener("keydown", onKey); return; }
+    if (e.target.closest("input, textarea, select") || e.metaKey || e.ctrlKey || e.altKey) return;
+    const inList = list.contains(e.target) || e.target === document.body;
+    if (e.key === "j" || (inList && e.key === "ArrowDown")) { e.preventDefault(); go(cur + 1); }
+    else if (e.key === "k" || (inList && e.key === "ArrowUp")) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === "Enter" && inList && e.target === list) { e.preventDefault(); if (open.has(cur)) open.delete(cur); else open.add(cur); draw(); }
+    else if (e.key === "e") { steps.forEach((_, n) => open.add(n)); draw(); }
+    else if (e.key === "c") { open.clear(); draw(); }
+  };
+  document.addEventListener("keydown", onKey);
+  draw();
+  if (route().query.get("step")) requestAnimationFrame(() => rows[cur].scrollIntoView({ block: "center" }));
+  return h("div", { class: "trajectory" },
+    h("div", { class: "traj-bar" }, search, h("span", { class: "traj-nav" }, prev, where, next), all),
+    h("div", { class: "traj-time" }, track, axis),
+    h("p", { class: "traj-keys quiet small" }, "j / k to move between steps · Enter to open one · e / c to open or close all"),
+    list);
 }
 
 function filesList(files, empty) {
@@ -895,12 +1020,15 @@ async function trialPane(t, cur, tab) {
     "aria-current": k === tabNow ? "page" : null, onclick: () => { keepScroll = true; } }, l, counts[k] ? h("span", { class: "n" }, counts[k]) : null)));
   let body;
   if (!d) body = h("div", { style: "display:grid;gap:18px" }, facts.length ? facts : h("p", { class: "quiet" }, cur.status === "skipped" ? "Not run" : "No details"));
-  else if (tabNow === "steps") body = stepsView(d);
+  else if (tabNow === "steps") body = trajectoryView(d);
   else if (tabNow === "artifacts") body = filesList(d.artifacts, "No artifacts");
   else if (tabNow === "logs") body = filesList(d.logs, "No logs");
   else {
     const rewards = Object.entries(d.rewards || {}).filter(([, v]) => typeof v === "number");
-    body = h("div", { style: "display:grid;gap:22px" }, facts,
+    body = h("div", { style: "display:grid;gap:22px" },
+      counts.steps ? h("p", {}, h("a", { class: "btn traj-open", href: taskURL(t.experiment, t.id, cur.run, cur.id, "steps") }, icon("steps"),
+        `Open the trajectory · ${plural(counts.steps, "step")}`)) : null,
+      facts,
       d.exception ? h("div", { class: "notice s-fail" }, h("b", {}, d.exception.type), `: ${(d.exception.message || "").split("\n")[0]}`,
         d.exception.traceback ? h("details", {}, h("summary", {}, "Traceback"), h("pre", { class: "text" }, d.exception.traceback)) : null) : null,
       timeline(d),
@@ -909,7 +1037,7 @@ async function trialPane(t, cur, tab) {
       d.agent ? h("p", { class: "quiet small" }, [d.agent.name, d.agent.version, d.agent.model_info?.name].filter(Boolean).join(" · ")) : null);
   }
   if (cur.task_version) numbers.append(h("span", { class: "version-tag" }, `task ${vtag(cur.task_version)}`));
-  return h("section", { class: "pane" }, h("div", { class: "pane-head" }, h("h2", { class: "model-name" }, runIcon({ model: cur.model, name: cur.runName, baseline: cur.baseline }), cur.runName), numbers), d ? tabs : null, h("div", { class: "trial-body" }, body));
+  return h("section", { class: "pane", "data-focus": tabNow === "steps" ? "trajectory" : null }, h("div", { class: "pane-head" }, h("h2", { class: "model-name" }, runIcon({ model: cur.model, name: cur.runName, baseline: cur.baseline }), cur.runName), numbers), d ? tabs : null, h("div", { class: "trial-body" }, body));
 }
 
 // One card per run: its name and numbers on one line, then a square for each of its trials on this task.
@@ -974,7 +1102,7 @@ async function viewTask(exp, id, runId, trialId, tab) {
     byRun.length || versionSel ? h("section", {}, h("div", { class: "section-head" }, h("h2", {}, "Runs"), h("span", { class: "count" }, `${plural(byRun.length, "run")} · ${plural(trials.length, "trial")}`),
       versionSel ? h("div", { class: "toolbar end" }, versionSel) : null),
       h("div", { class: "run-cards" }, byRun.map(([r, l]) => runCard(t, r, l, cur, tab, Boolean(versionSel))))) : null,
-    t.files.length ? h("div", { class: "task-split" }, filesPane(t), right) : right);
+    !t.files.length ? right : right.dataset.focus ? h("div", { class: "task-stack" }, right, filesPane(t)) : h("div", { class: "task-split" }, filesPane(t), right));
 }
 
 // ---- runs --------------------------------------------------------------------------------------------
@@ -1020,7 +1148,7 @@ async function viewRun(exp, id, query) {
       const title = rowOf[t.task]?.title;
       return h("tr", {},
         h("td", { class: "wide" }, h("span", { class: "with-mark" }, mark(t.status, { href: taskURL(exp, t.task, r.id, t.id) }),
-          h("a", { class: "task-link", href: taskURL(exp, t.task, r.id, t.id) }, title || t.task)),
+          h("a", { class: "task-link", href: taskURL(exp, t.task, r.id, t.id, t.turns ? "steps" : undefined) }, title || t.task)),
           title && title !== t.task ? h("div", { class: "sub mono" }, t.task) : null),
         h("td", { class: "num mono-cell" }, score(t.reward)), col.turns ? h("td", { class: "num mono-cell" }, t.turns ?? "–") : null,
         col.seconds ? h("td", { class: "num mono-cell" }, dur(t.seconds)) : null,
@@ -1085,7 +1213,9 @@ async function navigate() {
     else if (parts[0] === "tasks") { markNav("tasks"); await viewTasks(query); }
     else if (parts[0] === "runs") { markNav("runs"); await viewRuns(); }
     else { markNav("experiments"); await viewHome(query); }
-    if (!keepScroll) window.scrollTo(0, 0);
+    // A trajectory opens scrolled to itself; every other page opens at the top.
+    const focus = document.querySelector("[data-focus]");
+    if (!keepScroll) { if (focus) focus.scrollIntoView({ block: "start" }); else window.scrollTo(0, 0); }
     keepScroll = false;
   } catch (err) {
     show(h("p", { class: "notice s-fail" }, `Error: ${err.message}`), h("p", {}, h("a", { href: "#/" }, "Back")));
