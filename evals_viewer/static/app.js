@@ -1360,9 +1360,26 @@ function markNav(section) {
   }
 }
 
-async function navigate() {
+// Moving to another page is a fresh load: data is asked for again (the server answers "unchanged" cheaply),
+// and if a newer build of the site is out the whole page reloads to pick it up. Moving between trials, tabs
+// and steps of one task, or changing a filter, stays on the page.
+let lastPage = null;
+const pageOf = (parts) => (parts[0] === "e" && parts[2] === "t" ? parts.slice(0, 4) : parts).join("/");
+async function refresh() {
+  cache.clear();
+  filesKeep.key = null;
+  const next = await getJSON("data/site.json");
+  if (next.generated !== SITE.generated) { location.reload(); return false; }
+  SITE = next;
+  return true;
+}
+
+async function navigate(force = false) {
   const { parts, query } = route();
+  const page = pageOf(parts), newPage = force || (lastPage !== null && page !== lastPage);
+  lastPage = page;
   try {
+    if (newPage && !(await refresh())) return;
     if (parts[0] === "e" && parts[1] && parts[2] === "t" && parts[3]) { markNav("experiments"); await viewTask(parts[1], parts[3], parts[4], parts[5], parts[6]); }
     else if (parts[0] === "e" && parts[1] && parts[2] === "r" && parts[3]) { markNav("runs"); await viewRun(parts[1], parts[3], query); }
     else if (parts[0] === "e" && parts[1]) { markNav("experiments"); await viewExperiment(parts[1], query); }
@@ -1373,6 +1390,7 @@ async function navigate() {
     const focus = document.querySelector("[data-focus]");
     if (!keepScroll) { if (focus) focus.scrollIntoView({ block: "start" }); else window.scrollTo(0, 0); }
     keepScroll = false;
+    if (newPage) { app.classList.remove("page-in"); void app.offsetWidth; app.classList.add("page-in"); }
   } catch (err) {
     show(h("p", { class: "notice s-fail" }, `Error: ${err.message}`), h("p", {}, h("a", { href: "#/" }, "Back")));
   }
@@ -1413,6 +1431,12 @@ async function navigate() {
   const closeMenus = (except) => document.querySelectorAll("details.menu[open]").forEach((d) => { if (d !== except) d.open = false; });
   document.addEventListener("click", (e) => closeMenus(e.target.closest("details.menu")));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenus(null); });
-  window.addEventListener("hashchange", navigate);
+  window.addEventListener("hashchange", () => navigate());
+  // A link to the page you're on (the section you're in, the breadcrumb, the site name) reloads it too.
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="#/"]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.closest(".workspace")) return;
+    if (a.getAttribute("href") === location.hash || (a.getAttribute("href") === "#/" && !location.hash)) { e.preventDefault(); navigate(true); }
+  });
   navigate();
 })();
