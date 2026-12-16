@@ -1,6 +1,6 @@
 schema: 1
 id: saleor-webhook-incident
-type: generic
+type: harbor
 title: Saleor webhook worker incident
 description: 'One codex run on an SRE incident task: Saleor''s ORDER_CREATED webhooks stop delivering. Ported from a trajectory
   saved to Drive; the task folder and the verifier''s result were not saved.'
@@ -13,13 +13,16 @@ tasks:
   list:
   - id: a2e-webhook-worker-grant-eval
     title: Webhook worker grant (A2e)
-    summary: Saleor's ORDER_CREATED webhooks have stopped delivering. Find the cause in the live stack (Postgres, Celery worker,
-      logs), fix it, and declare the incident with `submit_incident_report` so the load generator can check the fix holds
-      during a soak. (Read off the trajectory.)
+    summary: 'Saleor''s ORDER_CREATED webhooks have stopped delivering. Find the cause in the live stack (Postgres, Celery
+      worker, logs), fix it, and declare the incident with `submit_incident_report` so the load generator can check the fix
+      holds during a soak.
+
+
+      Only the trajectory was saved: the task folder (instruction, environment, tests) wasn''t, so this summary is read off
+      the trajectory.'
     fields:
       stack: Saleor · Postgres · Celery
       kind: incident response
-    prompt: The instruction given to the agent was not saved with this trajectory.
 runs:
 - id: codex-gpt-5-1-codex-max
   name: gpt-5.1-codex-max
