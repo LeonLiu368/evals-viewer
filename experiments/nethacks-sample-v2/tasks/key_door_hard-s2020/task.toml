@@ -1,0 +1,43 @@
+schema_version = "1.4"
+artifacts = ["/var/lib/nh/keys.jsonl"]
+
+[task]
+name = "nethack-tasks/key_door_hard-s2020"
+version = "2.0.0"
+description = "search a large dark room for a key, then unlock a door"
+authors = []
+keywords = ["nethack", "minihack", "train", "hard"]
+
+[metadata]
+task = "key_door_hard"
+seed = 2020
+split = "train"
+tier = "hard"
+difficulty = "hard"
+skills = ["Order steps by dependency", "Explore before committing"]
+hint_level = 0
+task_version = 2
+skill_ban = false
+key_budget = 400
+max_turns = 700
+env_id = "MiniHack-KeyRoom-Dark-S15-v0"
+skill = "search a large dark room for a key, then unlock a door"
+evidence = "key was picked up (door can only open via the key macro)"
+
+[verifier]
+timeout_sec = 120.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 1800.0
+user = "player"
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 1
+memory_mb = 2048
+
+[environment.healthcheck]
+command = "/opt/nh/venv/bin/python -I -m nethack_tasks.daemon ensure"
+timeout_sec = 60.0
+retries = 3

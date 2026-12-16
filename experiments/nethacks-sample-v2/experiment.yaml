@@ -622,6 +622,801 @@ tasks:
       seed: '2004'
       hint: L0
       budget: '700'
+  - id: corridor_battle_hard-s2020-h1
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2020'
+      hint: L1
+      budget: '350'
+  - id: corridor_battle_hard-s2021-h1
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2021'
+      hint: L1
+      budget: '350'
+  - id: corridor_battle_hard-s2022-h1
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2022'
+      hint: L1
+      budget: '350'
+  - id: key_door_hard-s2020-h1
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2020'
+      hint: L1
+      budget: '400'
+  - id: key_door_hard-s2021-h1
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2021'
+      hint: L1
+      budget: '400'
+  - id: key_door_hard-s2022-h1
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2022'
+      hint: L1
+      budget: '400'
+  - id: lava_hard-s2020-h1
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2020'
+      hint: L1
+      budget: '250'
+  - id: lava_hard-s2021-h1
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2021'
+      hint: L1
+      budget: '250'
+  - id: lava_hard-s2022-h1
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2022'
+      hint: L1
+      budget: '250'
+  - id: river_boulder_hard-s2020-h1
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2020'
+      hint: L1
+      budget: '650'
+  - id: river_boulder_hard-s2021-h1
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2021'
+      hint: L1
+      budget: '650'
+  - id: river_boulder_hard-s2023-h1
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2023'
+      hint: L1
+      budget: '650'
+  - id: corridor_battle_hard-s2020-h2
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2020'
+      hint: L2
+      budget: '350'
+  - id: corridor_battle_hard-s2021-h2
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2021'
+      hint: L2
+      budget: '350'
+  - id: corridor_battle_hard-s2022-h2
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2022'
+      hint: L2
+      budget: '350'
+  - id: key_door_hard-s2020-h2
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2020'
+      hint: L2
+      budget: '400'
+  - id: key_door_hard-s2021-h2
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2021'
+      hint: L2
+      budget: '400'
+  - id: key_door_hard-s2022-h2
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2022'
+      hint: L2
+      budget: '400'
+  - id: lava_hard-s2020-h2
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2020'
+      hint: L2
+      budget: '250'
+  - id: lava_hard-s2021-h2
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2021'
+      hint: L2
+      budget: '250'
+  - id: lava_hard-s2022-h2
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2022'
+      hint: L2
+      budget: '250'
+  - id: river_boulder_hard-s2020-h2
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2020'
+      hint: L2
+      budget: '650'
+  - id: river_boulder_hard-s2021-h2
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2021'
+      hint: L2
+      budget: '650'
+  - id: river_boulder_hard-s2023-h2
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2023'
+      hint: L2
+      budget: '650'
+  - id: corridor_battle_hard-s2020-h3
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2020'
+      hint: L3
+      budget: '350'
+  - id: corridor_battle_hard-s2021-h3
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2021'
+      hint: L3
+      budget: '350'
+  - id: corridor_battle_hard-s2022-h3
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2022'
+      hint: L3
+      budget: '350'
+  - id: key_door_hard-s2020-h3
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2020'
+      hint: L3
+      budget: '400'
+  - id: key_door_hard-s2021-h3
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2021'
+      hint: L3
+      budget: '400'
+  - id: key_door_hard-s2022-h3
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2022'
+      hint: L3
+      budget: '400'
+  - id: lava_hard-s2020-h3
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2020'
+      hint: L3
+      budget: '250'
+  - id: lava_hard-s2021-h3
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2021'
+      hint: L3
+      budget: '250'
+  - id: lava_hard-s2022-h3
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2022'
+      hint: L3
+      budget: '250'
+  - id: river_boulder_hard-s2020-h3
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2020'
+      hint: L3
+      budget: '650'
+  - id: river_boulder_hard-s2021-h3
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2021'
+      hint: L3
+      budget: '650'
+  - id: river_boulder_hard-s2023-h3
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2023'
+      hint: L3
+      budget: '650'
+  - id: corridor_battle_hard-s2020-ban
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2020'
+      hint: L0 + skill ban
+      budget: '350'
+  - id: corridor_battle_hard-s2021-ban
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2021'
+      hint: L0 + skill ban
+      budget: '350'
+  - id: corridor_battle_hard-s2022-ban
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2022'
+      hint: L0 + skill ban
+      budget: '350'
+  - id: key_door_hard-s2020-ban
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2020'
+      hint: L0 + skill ban
+      budget: '400'
+  - id: key_door_hard-s2021-ban
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2021'
+      hint: L0 + skill ban
+      budget: '400'
+  - id: key_door_hard-s2022-ban
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2022'
+      hint: L0 + skill ban
+      budget: '400'
+  - id: lava_hard-s2020-ban
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2020'
+      hint: L0 + skill ban
+      budget: '250'
+  - id: lava_hard-s2021-ban
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2021'
+      hint: L0 + skill ban
+      budget: '250'
+  - id: lava_hard-s2022-ban
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2022'
+      hint: L0 + skill ban
+      budget: '250'
+  - id: river_boulder_hard-s2020-ban
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2020'
+      hint: L0 + skill ban
+      budget: '650'
+  - id: river_boulder_hard-s2021-ban
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2021'
+      hint: L0 + skill ban
+      budget: '650'
+  - id: river_boulder_hard-s2023-ban
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2023'
+      hint: L0 + skill ban
+      budget: '650'
+  - id: corridor_battle_hard-s2020
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2020'
+      hint: L0
+      budget: '350'
+  - id: corridor_battle_hard-s2021
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2021'
+      hint: L0
+      budget: '350'
+  - id: corridor_battle_hard-s2022
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 2.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2022'
+      hint: L0
+      budget: '350'
+  - id: key_door_hard-s2020
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2020'
+      hint: L0
+      budget: '400'
+  - id: key_door_hard-s2021
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2021'
+      hint: L0
+      budget: '400'
+  - id: key_door_hard-s2022
+    title: search a large dark room for a key, then unlock a door
+    version: 2.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2022'
+      hint: L0
+      budget: '400'
+  - id: lava_hard-s2020
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2020'
+      hint: L0
+      budget: '250'
+  - id: lava_hard-s2021
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2021'
+      hint: L0
+      budget: '250'
+  - id: lava_hard-s2022
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 2.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2022'
+      hint: L0
+      budget: '250'
+  - id: river_boulder_hard-s2020
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2020'
+      hint: L0
+      budget: '650'
+  - id: river_boulder_hard-s2021
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2021'
+      hint: L0
+      budget: '650'
+  - id: river_boulder_hard-s2023
+    title: push several boulders into water to build a longer bridge
+    version: 2.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2023'
+      hint: L0
+      budget: '650'
 runs:
 - id: 2026-12-16-oracle
   name: oracle
@@ -630,9 +1425,9 @@ runs:
   note: 'Control: scripted solution per task (task version 2). Must score 1.'
   settings:
     task_version: 2
-    seeds: '2000-2004 (river_boulder_hard: 2001-2005)'
     max_turns: 700
-  links: &id001
+    seeds: '2000-2004 (river_boulder_hard: 2001-2005)'
+  links:
   - label: GitHub run
     url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49826691396
 - id: 2026-12-16-nop
@@ -642,6 +1437,177 @@ runs:
   note: 'Control: does nothing (task version 2). Must score 0.'
   settings:
     task_version: 2
-    seeds: '2000-2004 (river_boulder_hard: 2001-2005)'
     max_turns: 700
-  links: *id001
+    seeds: '2000-2004 (river_boulder_hard: 2001-2005)'
+  links:
+  - label: GitHub run
+    url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49826691396
+- id: 2026-12-16-deepseek-v4-flash-h0
+  name: deepseek-v4-flash L0
+  model: deepseek/deepseek-v4-flash
+  harness: terminus-2 2.0.0
+  date: '2026-12-16'
+  cost_usd: 2.1774
+  note: deepseek-v4-flash, hard tier, no hint.
+  settings:
+    task_version: 2
+    max_turns: 700
+    seeds: '2020-2022 (river_boulder_hard: 2020, 2021, 2023)'
+    hint_level: 0
+  links:
+  - label: GitHub run
+    url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49836788278
+- id: 2026-12-16-deepseek-v4-flash-h1
+  name: deepseek-v4-flash L1
+  model: deepseek/deepseek-v4-flash
+  harness: terminus-2 2.0.0
+  date: '2026-12-16'
+  cost_usd: 0.8738
+  note: deepseek-v4-flash, hard tier, L1 generic skill hint.
+  settings:
+    task_version: 2
+    max_turns: 700
+    seeds: '2020-2022 (river_boulder_hard: 2020, 2021, 2023)'
+    hint_level: 1
+  links:
+  - label: GitHub run
+    url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49836788278
+- id: 2026-12-16-deepseek-v4-flash-h2
+  name: deepseek-v4-flash L2
+  model: deepseek/deepseek-v4-flash
+  harness: terminus-2 2.0.0
+  date: '2026-12-16'
+  cost_usd: 0.6583
+  note: deepseek-v4-flash, hard tier, L2 hint in game terms.
+  settings:
+    task_version: 2
+    max_turns: 700
+    seeds: '2020-2022 (river_boulder_hard: 2020, 2021, 2023)'
+    hint_level: 2
+  links:
+  - label: GitHub run
+    url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49836788278
+- id: 2026-12-16-deepseek-v4-flash-h3
+  name: deepseek-v4-flash L3
+  model: deepseek/deepseek-v4-flash
+  harness: terminus-2 2.0.0
+  date: '2026-12-16'
+  cost_usd: 0.3867
+  note: deepseek-v4-flash, hard tier, L3 exact steps.
+  settings:
+    task_version: 2
+    max_turns: 700
+    seeds: '2020-2022 (river_boulder_hard: 2020, 2021, 2023)'
+    hint_level: 3
+  links:
+  - label: GitHub run
+    url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49836788278
+- id: 2026-12-16-deepseek-v4-flash-ban
+  name: deepseek-v4-flash ban
+  model: deepseek/deepseek-v4-flash
+  harness: terminus-2 2.0.0
+  date: '2026-12-16'
+  cost_usd: 0.7097
+  note: 'deepseek-v4-flash, hard tier, no hint plus a skill ban: the instruction forbids the real-world
+    skill the task tests, in abstract words. Compare with L0.'
+  settings:
+    task_version: 2
+    max_turns: 700
+    seeds: '2020-2022 (river_boulder_hard: 2020, 2021, 2023)'
+    skill_ban: true
+  links:
+  - label: GitHub run
+    url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49836805484
+- id: 2026-12-16-qwen3.7-plus-h0
+  name: qwen3.7-plus L0
+  model: qwen/qwen3.7-plus
+  harness: terminus-2 2.0.0
+  date: '2026-12-16'
+  cost_usd: 0.6715
+  note: qwen3.7-plus, hard tier, no hint.
+  settings:
+    task_version: 2
+    max_turns: 700
+    seeds: '2020-2022 (river_boulder_hard: 2020, 2021, 2023)'
+    hint_level: 0
+  links:
+  - label: GitHub run
+    url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49836788278
+- id: 2026-12-16-qwen3.7-plus-h1
+  name: qwen3.7-plus L1
+  model: qwen/qwen3.7-plus
+  harness: terminus-2 2.0.0
+  date: '2026-12-16'
+  cost_usd: 0.8816
+  note: qwen3.7-plus, hard tier, L1 generic skill hint.
+  settings:
+    task_version: 2
+    max_turns: 700
+    seeds: '2020-2022 (river_boulder_hard: 2020, 2021, 2023)'
+    hint_level: 1
+  links:
+  - label: GitHub run
+    url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49836788278
+- id: 2026-12-16-qwen3.7-plus-h2
+  name: qwen3.7-plus L2
+  model: qwen/qwen3.7-plus
+  harness: terminus-2 2.0.0
+  date: '2026-12-16'
+  cost_usd: 1.0367
+  note: qwen3.7-plus, hard tier, L2 hint in game terms.
+  settings:
+    task_version: 2
+    max_turns: 700
+    seeds: '2020-2022 (river_boulder_hard: 2020, 2021, 2023)'
+    hint_level: 2
+  links:
+  - label: GitHub run
+    url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49836788278
+- id: 2026-12-16-qwen3.7-plus-h3
+  name: qwen3.7-plus L3
+  model: qwen/qwen3.7-plus
+  harness: terminus-2 2.0.0
+  date: '2026-12-16'
+  cost_usd: 0.6152
+  note: qwen3.7-plus, hard tier, L3 exact steps.
+  settings:
+    task_version: 2
+    max_turns: 700
+    seeds: '2020-2022 (river_boulder_hard: 2020, 2021, 2023)'
+    hint_level: 3
+  links:
+  - label: GitHub run
+    url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49836788278
+- id: 2026-12-16-qwen3.7-plus-ban
+  name: qwen3.7-plus ban
+  model: qwen/qwen3.7-plus
+  harness: terminus-2 2.0.0
+  date: '2026-12-16'
+  cost_usd: 0.9247
+  note: 'qwen3.7-plus, hard tier, no hint plus a skill ban: the instruction forbids the real-world skill
+    the task tests, in abstract words. Compare with L0.'
+  settings:
+    task_version: 2
+    max_turns: 700
+    seeds: '2020-2022 (river_boulder_hard: 2020, 2021, 2023)'
+    skill_ban: true
+  links:
+  - label: GitHub run
+    url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49836805484
+- id: 2026-12-16-claude-opus-5.5-h0
+  name: claude-opus-5.5 L0
+  model: anthropic/claude-opus-5.5
+  harness: terminus-2 2.0.0
+  date: '2026-12-16'
+  cost_usd: 2.8657
+  note: claude-opus-5.5, hard tier, no hint. Strong-model reference. Ran 4 trials at a time (OpenRouter
+    limits new accounts to 20 requests/min on Claude models). On key_door_hard it opened the door with
+    the Rogue's starting lock pick or by kicking, so it reached the goal 3/3 but scored 0 (no key evidence).
+  settings:
+    task_version: 2
+    max_turns: 700
+    seeds: '2020-2022 (river_boulder_hard: 2020, 2021, 2023)'
+    hint_level: 0
+  links:
+  - label: GitHub run
+    url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49848456306

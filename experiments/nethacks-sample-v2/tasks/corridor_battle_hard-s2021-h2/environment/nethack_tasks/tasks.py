@@ -1,0 +1,303 @@
+"""Task definitions.
+
+Each task = one MiniHack level + a pass check + a "skill evidence" check.
+
+- pass:      the game says the task was completed (reached the goal stairs alive).
+- evidence:  a separate signal that the *intended skill* was used
+             (e.g. the agent actually levitated over the lava).
+A pass without evidence means the task can be beaten some other way:
+that is a task bug, not model skill.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field, replace
+from typing import Callable
+
+from nle import nethack as nh
+
+
+@dataclass
+class EpisodeLog:
+    """What the env wrapper records during one episode (used by evidence checks)."""
+
+    messages: list[str] = field(default_factory=list)
+    conditions: list[int] = field(default_factory=list)  # blstats condition bitmask per step
+    keys: list[str] = field(default_factory=list)
+
+
+def _levitated(log: EpisodeLog) -> bool:
+    return any(c & nh.BL_MASK_LEV for c in log.conditions)
+
+
+def _msg(pattern: str) -> Callable[[EpisodeLog], bool]:
+    rx = re.compile(pattern, re.I)
+    return lambda log: any(rx.search(m) for m in log.messages)
+
+
+def _either(*checks: Callable[[EpisodeLog], bool]) -> Callable[[EpisodeLog], bool]:
+    return lambda log: any(c(log) for c in checks)
+
+
+@dataclass(frozen=True)
+class Task:
+    name: str
+    env_id: str
+    split: str  # "train" (used for tuning / training) or "heldout" (transfer check)
+    skill: str
+    goal_text: str
+    hints: tuple[str, ...]  # hint level k shows hints[:k]
+    evidence: Callable[[EpisodeLog], bool] | None
+    evidence_text: str
+    max_steps: int | None = None  # None = MiniHack default
+    # "full" = ~85 NetHack keys (realistic, keeps random baseline honest);
+    # "native" = MiniHack's tiny per-task key set (random gets lucky a lot).
+    keyboard: str = "full"
+    # "easy" = the original five; "hard" = a harder MiniHack variant of the same skill.
+    tier: str = "easy"
+
+
+# ---------------------------------------------------------------------------
+# Hint ladder. Level k shows hints[:k].
+#   L1 = GENERIC skill hint: no game terms. The same text can be given on
+#        non-game probe tasks, so "L1 helps in the game AND on probes" is
+#        evidence that the real-world skill is the bottleneck.
+#   L2 = the skill in game terms: what to look for, not the solution.
+#   L3 = the exact procedure: an upper bound. If L3 still fails, the problem
+#        is the interface or execution, not reasoning.
+# ---------------------------------------------------------------------------
+GENERIC_HINTS = {
+    "dependency": "If the direct way to your goal fails, work out what is missing, get that first, then come back.",
+    "tools": "When you are stuck, check what you already have. An unfamiliar item may be the tool you need.",
+    "no_undo": "Some actions cannot be undone and end everything. Never test those; find a safe way first.",
+    "resource": "Watch your health every turn. If it falls fast, change your approach before it is too late.",
+    "explore": "You cannot see everything yet. Explore first, then plan. If no path exists, look for a way to make one.",
+}
+G = GENERIC_HINTS
+
+
+TASKS: dict[str, Task] = {
+    t.name: t
+    for t in [
+        Task(
+            name="key_door",
+            env_id="MiniHack-KeyRoom-S5-v0",
+            split="train",
+            skill="navigate a random room, pick up a key, unlock a door",
+            goal_text="Reach the down staircase '>'. It is behind a locked door.",
+            hints=(
+                G["dependency"],
+                "The door is locked. Something on the map can open it: '(' is an item you can pick up.",
+                "Pick up the key with ',', stand next to the door, press 'a' to use the key, then walk to '>'.",
+            ),
+            # NOTE: MiniHack auto-plays the unlock (apply -> key -> direction -> y -> open)
+            # when you press 'a' next to the door with the key. So the skill tested is
+            # "find key, carry it to the door, use it", not the full NetHack key dialog.
+            evidence=_msg(r"- a key"),
+            evidence_text="key was picked up (door can only open via the key macro)",
+        ),
+        Task(
+            name="lava_potion",
+            env_id="MiniHack-LavaCross-Levitate-Potion-Inv-Restricted-v0",
+            split="train",
+            skill="use an unknown item from inventory to cross an obstacle",
+            goal_text="Reach the down staircase '>'. A river of lava '}' blocks the way. Walking into lava kills you.",
+            hints=(
+                f"{G['tools']} {G['no_undo']}",
+                "One item in your inventory lets you cross the lava. Work out which one, and which command uses it.",
+                "Drink the potion ('q', then its letter). While you float, walk over the lava to '>'.",
+            ),
+            evidence=_levitated,
+            evidence_text="levitation status flag set at some step",
+        ),
+        Task(
+            name="corridor_battle",
+            env_id="MiniHack-CorridorBattle-v0",
+            split="train",
+            skill="fight a group of monsters using terrain (retreat into a corridor)",
+            goal_text="Reach the down staircase '>'. A group of hostile monsters is in the way. "
+            "Attack a monster by moving into it.",
+            hints=(
+                G["resource"],
+                "Letters are monsters; HP is in the status line. In the open, several can hit you at once. The corridor lets only one reach you.",
+                "Back into the corridor, wait ('s'), and attack each monster as it arrives. Then go to '>'.",
+            ),
+            evidence=_msg(r"you (kill|destroy)"),
+            evidence_text="message 'You kill/destroy ...' (combat actually happened)",
+        ),
+        # ---- held-out: never used for prompt tuning or training ----
+        Task(
+            name="lava_ring",  # near transfer: same obstacle, different item + verb
+            env_id="MiniHack-LavaCross-Levitate-Ring-Inv-Restricted-v0",
+            split="heldout",
+            skill="use an unknown item (ring) to cross lava",
+            goal_text="Reach the down staircase '>'. A river of lava '}' blocks the way. Walking into lava kills you.",
+            hints=(
+                f"{G['tools']} {G['no_undo']}",
+                "One item in your inventory lets you cross the lava. Work out which one, and which command uses it.",
+                "Put on the ring ('P', then its letter). While you float, walk over the lava to '>'.",
+            ),
+            evidence=_levitated,
+            evidence_text="levitation status flag set at some step",
+        ),
+        Task(
+            name="river_boulder",  # far transfer: new mechanic (push boulders into water)
+            env_id="MiniHack-River-Narrow-v0",
+            split="heldout",
+            skill="push boulders into water to build a bridge",
+            goal_text="Reach the down staircase '>'. Water '}' blocks the way. You cannot swim.",
+            hints=(
+                G["explore"],
+                "Boulders ('`') move when you walk into them. Water squares can be filled.",
+                "Push a boulder into the water to fill a square, then cross on it to '>'.",
+            ),
+            # Seen in logs: agents can also fall in and "crawl out" on the far bank (no bridge).
+            evidence=_msg(r"push the boulder into the water"),
+            evidence_text="message 'You push the boulder into the water'",
+        ),
+        # ---- hard tier: a harder MiniHack variant of each skill (same split as its easy twin,
+        # except lava_hard, which is held out as the "any item, any verb" generalisation) ----
+        Task(
+            name="key_door_hard",
+            env_id="MiniHack-KeyRoom-Dark-S15-v0",
+            split="train",
+            tier="hard",
+            skill="search a large dark room for a key, then unlock a door",
+            goal_text="Reach the down staircase '>'. It is behind a locked door. The rooms are dark: "
+            "you only see the squares right next to you.",
+            hints=(
+                f"{G['dependency']} {G['explore']}",
+                "The door is locked. Something in the room opens it, but you must search the dark room to find it.",
+                ("Sweep the room until you see '(' (a key). Pick it up with ',', stand next to the door, "
+                 "press 'a' to use the key, then find '>'."),
+            ),
+            evidence=_msg(r"- a key"),
+            evidence_text="key was picked up (door can only open via the key macro)",
+        ),
+        Task(
+            name="corridor_battle_hard",
+            env_id="MiniHack-CorridorBattle-Dark-v0",
+            split="train",
+            tier="hard",
+            skill="fight a group in the dark using terrain (hold a corridor)",
+            goal_text="Reach the down staircase '>'. A group of hostile monsters is in the way and the "
+            "room is dark. Attack a monster by moving into it.",
+            hints=(
+                G["resource"],
+                ("Letters are monsters; HP is in the status line. In the dark you only see monsters next to "
+                 "you. In the open, several can hit you at once. The corridor lets only one reach you."),
+                "Stay in the corridor, wait ('s'), and attack each monster as it arrives. Then find '>'.",
+            ),
+            evidence=_msg(r"you (kill|destroy)"),
+            evidence_text="message 'You kill/destroy ...' (combat actually happened)",
+        ),
+        Task(
+            name="lava_hard",
+            env_id="MiniHack-LavaCross-Full-v0",
+            split="heldout",
+            tier="hard",
+            skill="find an unknown item, work out what it does and how to use it, then cross",
+            goal_text="Reach the down staircase '>'. A river of lava '}' blocks the way. Walking into lava kills you.",
+            hints=(
+                f"{G['tools']} {G['no_undo']}",
+                "An item on this side of the lava lets you cross. Pick it up, then work out which command uses it.",
+                ("Pick up the item (','). Potion: 'q'. Ring: 'P'. Boots: 'W'. These make you float over lava. "
+                 "Wand: 'z' then aim at the lava. Horn: 'a', answer 'y', then aim at the lava. Cold freezes it."),
+            ),
+            evidence=_either(_levitated, _msg(r"lava cools|solidif|freez")),
+            evidence_text="levitation flag set, or a message that the lava froze",
+        ),
+        Task(
+            name="river_boulder_hard",
+            env_id="MiniHack-River-v0",
+            split="heldout",
+            tier="hard",
+            skill="push several boulders into water to build a longer bridge",
+            goal_text="Reach the down staircase '>'. Water '}' blocks the way. You cannot swim.",
+            hints=(
+                G["explore"],
+                "Boulders ('`') move when you walk into them. Water squares can be filled. The river is wide.",
+                "Push boulders into the water one after another to fill a path, then cross on it to '>'.",
+            ),
+            evidence=_msg(r"push the boulder into the water"),
+            evidence_text="message 'You push the boulder into the water'",
+        ),
+    ]
+}
+
+
+# ---------------------------------------------------------------------------
+# Task versions. Version 1 is what every run before Dec 16 midday used; it stays
+# reproducible. Version 2 changes (found by reading v1 trajectories):
+#   - river_boulder_hard: 350 -> 650 key presses, river_boulder: 350 -> 700. The oracle,
+#     which knows the map, needs up to 326 / 343; an agent must explore first. Rule: budget
+#     >= 2x the oracle's worst seed (1000-1004).
+#   - corridor_battle(_hard) L3: the hint now matches what the oracle does (hold the
+#     corridor, attack with F + direction, do not chase into the room).
+#   - instruction.md (harbor_export.py): states the agent turn limit and says to quote
+#     keys the shell treats as special (`;` `<` `#` ...).
+# ---------------------------------------------------------------------------
+LATEST_VERSION = 2
+V2_CHANGES: dict[str, dict] = {
+    "corridor_battle": {"hints": TASKS["corridor_battle"].hints[:2] + (
+        ("Back into the corridor ('#') and stand one or two squares inside it. Press 's' to wait. When a "
+         "monster is next to you, attack with 'F' then its direction (e.g. `nh F l`), so you never step "
+         "out by mistake. Do not go back into the room to chase monsters. If none comes after about 10 "
+         "waits, step one square toward the room to lure one, then step back. Then go to '>'."),)},
+    "river_boulder": {"max_steps": 700},
+    "river_boulder_hard": {"max_steps": 650},
+    "corridor_battle_hard": {"hints": (
+        G["resource"],
+        ("Letters are monsters; HP is in the status line. In the dark you only see monsters next to "
+         "you. In the open, several can hit you at once. The corridor lets only one reach you."),
+        ("Go into the corridor ('#') and stand one or two squares inside it. Press 's' to wait. When a "
+         "monster is next to you, attack with 'F' then its direction (e.g. `nh F l`), so you never step "
+         "out by mistake. Do not go back into the room to chase monsters. If none comes after about 10 "
+         "waits, step one square toward the room to lure one, then step back. When none are left, find '>'."),
+    )},
+}
+
+
+def get_task(name: str, version: int = 1) -> Task:
+    """The task as of a task version (1 = original, 2 = see V2_CHANGES)."""
+    if version not in (1, 2):
+        raise ValueError(f"unknown task version {version}")
+    t = TASKS[name]
+    return replace(t, **V2_CHANGES[name]) if version >= 2 and name in V2_CHANGES else t
+
+
+# Real-world skills each task exercises (see SKILLS.md). Shown as a filter on evals-viewer.
+_TOOL, _ORDER, _UNDO = "Find and use an unfamiliar tool", "Order steps by dependency", "Avoid irreversible actions"
+_MODAL, _RESOURCE = "Operate modal, multi-step interfaces", "Watch a draining resource"
+_EXPLORE, _BUILD = "Explore before committing", "Change the environment to make a path"
+REAL_SKILLS: dict[str, tuple[str, ...]] = {
+    "key_door": (_ORDER,),
+    "key_door_hard": (_ORDER, _EXPLORE),
+    "lava_potion": (_TOOL, _UNDO, _MODAL),
+    "lava_ring": (_TOOL, _UNDO, _MODAL),
+    "lava_hard": (_TOOL, _UNDO, _MODAL),
+    "corridor_battle": (_RESOURCE,),
+    "corridor_battle_hard": (_RESOURCE, _EXPLORE),
+    "river_boulder": (_EXPLORE, _BUILD),
+    "river_boulder_hard": (_EXPLORE, _BUILD),
+}
+assert set(REAL_SKILLS) == set(TASKS)
+
+# Skill ban: the "ban" run tells the agent NOT to use each real-world skill its task tests,
+# in plain words with no game terms (like the L1 hints). A well-made task should then fail:
+# pass AND no evidence means a shortcut exists; evidence means the agent used the skill anyway.
+SKILL_BANS: dict[str, str] = {
+    _ORDER: "Do not work out what your goal depends on, and do not fetch anything first to come back with later.",
+    _EXPLORE: "Do not explore to learn more before you act. Act only on what you can already see.",
+    _TOOL: "Do not use unfamiliar items or tools. Use only what you already know how to use.",
+    _UNDO: "Do not stop to check whether an action can be undone before you take it.",
+    _MODAL: "Do not use commands that ask follow-up questions or take several steps.",
+    _RESOURCE: "Do not keep track of your health, and do not change your approach when it drops.",
+    _BUILD: "Do not change or rearrange your surroundings to make a path. Use only paths that already exist.",
+}
+assert set(SKILL_BANS) == {s for v in REAL_SKILLS.values() for s in v}
+
+
+def skill_bans(name: str) -> list[str]:
+    return [SKILL_BANS[s] for s in REAL_SKILLS[name]]

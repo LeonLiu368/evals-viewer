@@ -1,0 +1,43 @@
+schema_version = "1.4"
+artifacts = ["/var/lib/nh/keys.jsonl"]
+
+[task]
+name = "nethack-tasks/lava_hard-s2021-h3"
+version = "2.0.0"
+description = "find an unknown item, work out what it does and how to use it, then cross"
+authors = []
+keywords = ["nethack", "minihack", "heldout", "hard"]
+
+[metadata]
+task = "lava_hard"
+seed = 2021
+split = "heldout"
+tier = "hard"
+difficulty = "hard"
+skills = ["Find and use an unfamiliar tool", "Avoid irreversible actions", "Operate modal, multi-step interfaces"]
+hint_level = 3
+task_version = 2
+skill_ban = false
+key_budget = 250
+max_turns = 700
+env_id = "MiniHack-LavaCross-Full-v0"
+skill = "find an unknown item, work out what it does and how to use it, then cross"
+evidence = "levitation flag set, or a message that the lava froze"
+
+[verifier]
+timeout_sec = 120.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 1800.0
+user = "player"
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 1
+memory_mb = 2048
+
+[environment.healthcheck]
+command = "/opt/nh/venv/bin/python -I -m nethack_tasks.daemon ensure"
+timeout_sec = 60.0
+retries = 3
