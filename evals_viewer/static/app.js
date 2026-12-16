@@ -380,6 +380,8 @@ function rewardCell(v) {
 const prOf = (origin) => origin?.draft || origin?.changed?.pr || origin?.added?.pr;
 const whenOf = (origin) => origin?.draft?.updated_at || origin?.changed?.date || origin?.added?.date;
 const authorOf = (origin) => prOf(origin)?.author;
+// An experiment from an open pull request is tagged with that pull request, linked to it.
+const prChip = (origin) => { const pr = origin?.draft; return pr ? chip(`PR #${pr.number}`, "draft", "pr", pr.url) : null; };
 
 async function viewHome(query) {
   const exps = await getJSON("data/experiments.json");
@@ -387,7 +389,7 @@ async function viewHome(query) {
   const types = [...new Set(exps.map((e) => e.type))];
   const typeSel = types.length > 1 ? filterSelect("Type", [["", "All types"], ...types.map((t) => [t, TYPES[t]?.name || t])], query.get("type"), () => render()) : null;
   const stateSel = exps.some((e) => e.draft) && exps.some((e) => !e.draft)
-    ? filterSelect("State", [["", "Merged and drafts"], ["merged", "Merged"], ["draft", "Drafts"]], query.get("state"), () => render()) : null;
+    ? filterSelect("State", [["", "Merged and open PRs"], ["merged", "Merged"], ["draft", "Open PRs"]], query.get("state"), () => render()) : null;
   const anyCost = exps.some((e) => e.cost_usd), anyTok = exps.some((e) => e.tokens);
   const sub = h("p", { class: "panel-sub" });
   const body = h("tbody");
@@ -398,10 +400,9 @@ async function viewHome(query) {
     keepQuery("#/", { q: search.value, type: typeSel?.value, state: stateSel?.value });
     sub.textContent = `Showing ${rows.length} of ${exps.length}`;
     body.replaceChildren(...rows.map((e) => {
-      const pr = prOf(e.origin);
       return h("tr", {},
         h("td", { class: "wide" }, h("div", { class: "title-line" }, h("a", { class: "name", href: expURL(e.id), title: e.title }, e.title),
-          chip(TYPES[e.type]?.name || e.type, "type", "tag"), e.draft ? chip("draft", "draft", "pr", pr?.url) : null)),
+          chip(TYPES[e.type]?.name || e.type, "type", "tag"), e.draft ? prChip(e.origin) : null)),
         h("td", { class: "nowrap" }, avatar(authorOf(e.origin)) || h("span", { class: "quiet" }, "–")),
         h("td", { class: "nowrap small" }, day(whenOf(e.origin) || e.last_run)),
         h("td", { class: "num" }, e.task_count.toLocaleString()),
@@ -445,7 +446,7 @@ function originMeta(origin) {
   if (pr?.author) out.push(h("span", { class: "by" }, "by ", avatar(pr.author)));
   if (origin?.draft) out.push(h("span", {}, "updated ", day(origin.draft.updated_at)));
   else if (origin?.added) out.push(h("span", {}, "added ", day(origin.added.date)), origin.changed ? h("span", {}, "updated ", day(origin.changed.date)) : null);
-  if (pr) out.push(h("a", { href: pr.url }, icon("pr"), `#${pr.number}`));
+  if (pr && !origin.draft) out.push(h("a", { href: pr.url }, icon("pr"), `#${pr.number}`)); // a draft has it as a chip
   else if (origin?.added?.commit_url) out.push(h("a", { href: origin.added.commit_url }, origin.added.sha.slice(0, 7)));
   return out;
 }
@@ -461,7 +462,7 @@ async function viewExperiment(id, query) {
   show(
     pageHead({ crumbs: [h("a", { href: "#/" }, "Experiments")], title: x.title,
       chips: [chip(TYPES[x.type]?.name || x.type, "type"), x.source ? chip(x.source.name || x.source.url, "source", "source", x.source.url) : null,
-        x.draft ? chip("draft", "draft", "pr", x.origin?.draft?.url) : null],
+        x.draft ? prChip(x.origin) : null],
       meta: originMeta(x.origin), lede: x.description }),
     cards(
       card("Best score", "score", score(x.best_reward), best ? label(best) : board.length ? "baselines only" : null, best?.pass_rate !== null && best ? `${pct(best.pass_rate)} pass` : null),
@@ -1003,7 +1004,7 @@ function trajectoryView(d) {
     draw();
     const q = new URLSearchParams(route().query); q.set("step", String(cur + 1));
     history.replaceState(null, "", `#/${route().parts.map(enc).join("/")}?${q}`);
-    rows[cur].scrollIntoView({ block: "nearest", behavior: "smooth" });
+    scrollToRow(rows[cur], "nearest");
   }
   search.addEventListener("input", draw);
   const onKey = (e) => {
@@ -1018,12 +1019,31 @@ function trajectoryView(d) {
   };
   document.addEventListener("keydown", onKey);
   draw();
-  if (route().query.get("step")) requestAnimationFrame(() => rows[cur].scrollIntoView({ block: "center" }));
+  if (route().query.get("step")) requestAnimationFrame(() => scrollToRow(rows[cur], "center"));
   return h("div", { class: "trajectory" },
-    h("div", { class: "traj-bar" }, search, h("span", { class: "traj-nav" }, prev, where, next), all),
-    h("div", { class: "traj-time" }, track, axis),
-    h("p", { class: "traj-keys quiet small" }, "j / k to move between steps · Enter to open one · e / c to open or close all"),
+    h("div", { class: "traj-top" },
+      h("div", { class: "traj-bar" }, search, h("span", { class: "traj-nav" }, prev, where, next), all),
+      h("div", { class: "traj-time" }, track, axis),
+      h("p", { class: "traj-keys quiet small" }, "j / k to move between steps · Enter to open one · e / c to open or close all")),
     list);
+}
+
+// Scroll a step into view inside the pane that scrolls it (beside the files), without moving the page;
+// where the pane doesn't scroll on its own (narrow screens), the page scrolls instead.
+function scrollToRow(row, block) {
+  const box = row.closest(".trial-body");
+  if (!box || box.scrollHeight <= box.clientHeight || getComputedStyle(box).overflowY === "visible") {
+    row.scrollIntoView({ block, behavior: block === "nearest" ? "smooth" : "auto" });
+    return;
+  }
+  const top = box.querySelector(".traj-top")?.offsetHeight || 0;
+  const r = row.getBoundingClientRect(), b = box.getBoundingClientRect();
+  const y = r.top - b.top + box.scrollTop;
+  let to = box.scrollTop;
+  if (block === "center") to = y - top - (box.clientHeight - top - Math.min(r.height, box.clientHeight)) / 2;
+  else if (r.top < b.top + top) to = y - top - 8;
+  else if (r.top + Math.min(r.height, 120) > b.bottom) to = y - box.clientHeight + Math.min(r.height, 120) + 8;
+  box.scrollTo({ top: Math.max(0, to), behavior: block === "nearest" ? "smooth" : "auto" });
 }
 
 function filesList(files, empty) {
@@ -1032,7 +1052,8 @@ function filesList(files, empty) {
     f.text !== undefined ? h("pre", { class: "text short" }, f.text || "(empty)") : h("p", { class: "quiet small" }, f.binary ? "Binary" : "Too large"))));
 }
 
-async function trialPane(t, cur, tab) {
+// `nav` steps through the task's trials: { prev, next } (addresses or null) and where this one sits.
+async function trialPane(t, cur, tab, nav = null) {
   const type = TYPES[t.type] || TYPES.harbor;
   let tabNow = type.tabs.some(([k]) => k === tab) ? tab : "summary";
   const d = cur.detail ? await getGz(`data/e/${enc(t.experiment)}/r/${enc(cur.run)}/trials/${enc(cur.id)}.json.gz`).catch(() => null) : null;
@@ -1070,7 +1091,49 @@ async function trialPane(t, cur, tab) {
       d.agent ? h("p", { class: "quiet small" }, [d.agent.name, d.agent.version, d.agent.model_info?.name].filter(Boolean).join(" · ")) : null);
   }
   if (cur.task_version) numbers.append(h("span", { class: "version-tag" }, `task ${vtag(cur.task_version)}`));
-  return h("section", { class: "pane", "data-focus": tabNow === "steps" ? "trajectory" : null }, h("div", { class: "pane-head" }, h("h2", { class: "model-name" }, runIcon({ model: cur.model, name: cur.runName, baseline: cur.baseline }), cur.runName), numbers), d ? tabs : null, h("div", { class: "trial-body" }, body));
+  const step = (href, label, sym) => h(href ? "a" : "span", { class: "btn", href, "aria-label": label, title: label, "aria-disabled": href ? null : "true",
+    onclick: href ? () => { keepScroll = true; } : null }, sym);
+  const stepper = nav && nav.total > 1 ? h("div", { class: "trial-stepper" }, step(nav.prev, "Previous trial", "‹"),
+    h("span", { class: "quiet small" }, `Trial ${nav.index + 1} of ${nav.total}`), step(nav.next, "Next trial", "›")) : null;
+  const pane = h("section", { class: "pane trial-pane", "data-tab": tabNow },
+    h("div", { class: "pane-head" }, h("div", { class: "pane-title" }, h("h2", { class: "model-name" }, runIcon({ model: cur.model, name: cur.runName, baseline: cur.baseline }), cur.runName), stepper), numbers),
+    d ? tabs : null, h("div", { class: "trial-body" }, body));
+  // On a touch screen, swiping sideways across the trial moves to the next or previous one.
+  let start = null;
+  pane.addEventListener("touchstart", (e) => { const p = e.touches[0]; start = e.touches.length === 1 ? [p.clientX, p.clientY] : null; }, { passive: true });
+  pane.addEventListener("touchend", (e) => {
+    if (!start || !nav) return;
+    const p = e.changedTouches[0], dx = p.clientX - start[0], dy = p.clientY - start[1];
+    start = null;
+    if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) / 2 || e.target.closest("pre, .traj-track, .tabs, input")) return;
+    const to = dx < 0 ? nav.next : nav.prev;
+    if (to) { keepScroll = true; location.hash = to.slice(1); }
+  });
+  return pane;
+}
+
+// Moving between a trial's tabs, or from one trial to the next, slides the new view in from the side it's on.
+const lastTrial = { key: null, trial: -1, tab: -1 };
+function slideIn(pane, key, trialIndex, tabIndex) {
+  const same = lastTrial.key === key;
+  const dir = !same ? 0 : trialIndex !== lastTrial.trial ? Math.sign(trialIndex - lastTrial.trial) : Math.sign(tabIndex - lastTrial.tab);
+  Object.assign(lastTrial, { key, trial: trialIndex, tab: tabIndex });
+  if (!dir || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const whole = trialIndex !== -1 && dir && same && pane.dataset.trialChanged;
+  for (const el of pane.querySelectorAll(whole ? ".pane-head, .tabs, .trial-body" : ".trial-body")) el.classList.add(dir > 0 ? "slide-next" : "slide-prev");
+}
+
+// The task's files stay as they were (open file, scroll) while you move between its trials.
+const filesKeep = { key: null, el: null };
+function keptFiles(t) {
+  const key = `${t.experiment}/${t.id}`;
+  if (filesKeep.key !== key || !filesKeep.el) Object.assign(filesKeep, { key, el: filesPane(t) });
+  filesKeep.scroll = [...filesKeep.el.querySelectorAll(".file-list, .viewer")].map((x) => x.scrollTop);
+  return filesKeep.el;
+}
+function restoreFiles() {
+  if (!filesKeep.el || !filesKeep.scroll) return;
+  filesKeep.el.querySelectorAll(".file-list, .viewer").forEach((x, i) => { x.scrollTop = filesKeep.scroll[i] || 0; });
 }
 
 // One card per run: its name and numbers on one line, then a square for each of its trials on this task.
@@ -1112,7 +1175,15 @@ async function viewTask(exp, id, runId, trialId, tab) {
   const byRun = every.map(([r, l]) => [r, versionPick.value ? l.filter((tr) => String(tr.task_version ?? "") === versionPick.value) : l]).filter(([, l]) => l.length);
   const trials = byRun.flatMap(([, l]) => l);
   const cur = trials.find((tr) => tr.run === runId && tr.id === trialId) || trials.find((tr) => tr.run === runId) || trials[0];
-  const right = cur ? await trialPane(t, cur, tab) : h("section", { class: "pane" }, h("div", { class: "trial-body" }, h("p", { class: "quiet" }, "No trials")));
+  const at = cur ? trials.indexOf(cur) : -1;
+  const link = (tr) => (tr ? taskURL(exp, id, tr.run, tr.id, tab) : null);
+  const right = cur ? await trialPane(t, cur, tab, { prev: link(trials[at - 1]), next: link(trials[at + 1]), index: at, total: trials.length })
+    : h("section", { class: "pane" }, h("div", { class: "trial-body" }, h("p", { class: "quiet" }, "No trials")));
+  if (cur) {
+    const type = TYPES[t.type] || TYPES.harbor;
+    if (lastTrial.key === `${exp}/${id}` && lastTrial.trial !== at) right.dataset.trialChanged = "1";
+    slideIn(right, `${exp}/${id}`, at, type.tabs.findIndex(([k]) => k === right.dataset.tab));
+  }
   const counts = Object.fromEntries(STATUS.map(([k]) => [k, trials.filter((tr) => tr.status === k).length]));
   const scored = trials.filter((tr) => typeof tr.reward === "number" && tr.status !== "skipped" && tr.status !== "error");
   const secs = trials.map((tr) => tr.seconds).filter((v) => typeof v === "number").sort((a, b) => a - b);
@@ -1135,7 +1206,10 @@ async function viewTask(exp, id, runId, trialId, tab) {
     byRun.length || versionSel ? h("section", {}, h("div", { class: "section-head" }, h("h2", {}, "Runs"), h("span", { class: "count" }, `${plural(byRun.length, "run")} · ${plural(trials.length, "trial")}`),
       versionSel ? h("div", { class: "toolbar end" }, versionSel) : null),
       h("div", { class: "run-cards" }, byRun.map(([r, l]) => runCard(t, r, l, cur, tab, Boolean(versionSel))))) : null,
-    !t.files.length ? right : right.dataset.focus ? h("div", { class: "task-stack" }, right, filesPane(t)) : h("div", { class: "task-split" }, filesPane(t), right));
+    // The files and the trial side by side, each scrolling on its own; the page opens on them for a trajectory.
+    h("div", { class: `workspace${t.files.length ? "" : " solo"}`, "data-focus": right.dataset.tab === "steps" ? "trajectory" : null },
+      t.files.length ? keptFiles(t) : null, right));
+  restoreFiles();
 }
 
 // ---- runs --------------------------------------------------------------------------------------------

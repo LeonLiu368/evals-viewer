@@ -196,7 +196,31 @@ details.menu .menu-body { position: absolute; z-index: 20; top: calc(100% + 4px)
 
 /* ---- one task: its files beside a trial -------------------------------------------------------- */
 
-.task-split { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+/* The files and a trial side by side, wider than the page, one screen tall, each pane scrolling on its own. */
+.workspace { --ws: min(calc(100vw - 48px), 1760px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 14px;
+  width: var(--ws); margin-left: calc((100% - var(--ws)) / 2); height: calc(100vh - 28px); min-height: 520px; scroll-margin-top: 14px; }
+.workspace > .pane { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.workspace .files { flex: 1; min-height: 0; }
+.workspace .file-list, .workspace .viewer { overflow: auto; min-height: 0; }
+.workspace .trial-body { flex: 1; min-height: 0; overflow: auto; align-content: start; overscroll-behavior: contain; }
+.workspace.solo { grid-template-columns: minmax(0, 1fr); width: auto; margin-left: 0; height: auto; min-height: 0; }
+.workspace.solo > .pane { overflow: visible; }
+.workspace.solo .trial-body { overflow: visible; }
+.workspace .traj-top { position: sticky; top: -16px; z-index: 3; margin: -16px -16px 0; padding: 16px 16px 4px; background: var(--paper-2); border-bottom: 1px solid var(--rule); }
+.workspace.solo .traj-top { position: static; margin: 0; padding: 0; border: 0; }
+.pane-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.pane-title h2 { min-width: 0; }
+.trial-stepper { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.trial-stepper .btn { width: 28px; height: 28px; padding: 0; display: inline-grid; place-items: center; font-size: 1.1rem; line-height: 1; text-decoration: none; color: var(--ink); }
+.trial-stepper [aria-disabled="true"] { opacity: 0.35; pointer-events: none; }
+
+/* A new trial, or another of its tabs, slides in from the side it's on. */
+@keyframes slide-from-right { from { transform: translateX(36px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes slide-from-left { from { transform: translateX(-36px); opacity: 0; } to { transform: none; opacity: 1; } }
+.slide-next { animation: slide-from-right 0.24s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.slide-prev { animation: slide-from-left 0.24s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.trial-pane { overflow-x: clip; }
+@media (prefers-reduced-motion: reduce) { .slide-next, .slide-prev { animation: none; } }
 .pane { border: 1px solid var(--rule-2); border-radius: 4px; background: var(--paper-2); min-width: 0; }
 .pane-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 12px 16px; border-bottom: 1px solid var(--rule); }
 .pane-head h2 { font-size: 1.15rem; }
@@ -270,7 +294,12 @@ details > summary { cursor: pointer; color: var(--ink-2); font-size: 0.88rem; }
 
 
 @media (max-width: 1050px) {
-  .task-split, .two { grid-template-columns: minmax(0, 1fr); }
+  .two { grid-template-columns: minmax(0, 1fr); }
+  .workspace { grid-template-columns: minmax(0, 1fr); width: auto; margin-left: 0; height: auto; min-height: 0; gap: 28px; }
+  .workspace > .pane { overflow: visible; }
+  .workspace .file-list, .workspace .viewer, .workspace .trial-body { overflow: visible; }
+  .workspace .files { min-height: 60vh; }
+  .workspace .traj-top { position: static; margin: 0; padding: 0; border: 0; }
 }
 @media (max-width: 700px) {
   .wrap { padding-inline: 16px; }
@@ -278,6 +307,7 @@ details > summary { cursor: pointer; color: var(--ink-2); font-size: 0.88rem; }
   .masthead-links { display: none; }
   .files { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .file-list { border-right: 0; border-bottom: 1px solid var(--rule); max-height: 240px; overflow: auto; }
+  .workspace .file-list { overflow: auto; }
   .stats > div { flex: 1 1 33%; min-width: 0; padding: 8px 12px; border-bottom: 1px solid var(--rule); }
   .step { grid-template-columns: minmax(0, 1fr); }
   .picker-row { grid-template-columns: minmax(0, 1fr); }
@@ -495,5 +525,4 @@ details.raw pre { margin-top: 6px; font-size: 0.74rem; }
   .traj-body { padding-left: 14px; }
   .traj-keys { display: none; }
 }
-.task-stack { display: grid; gap: 28px; }
 a.btn.traj-open { display: inline-flex; gap: 6px; align-items: center; text-decoration: none; color: var(--ink); }

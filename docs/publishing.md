@@ -2,7 +2,7 @@
 
 Every experiment on the site is a folder under `experiments/`, added by a pull request to this repo.
 
-- **While the pull request is open,** its experiments appear on the site under "Drafts", if you're the repo's owner or a collaborator. Anyone else's pull request is checked but not shown.
+- **While the pull request is open,** its experiments appear on the site tagged with the pull request (e.g. "PR #7", linking to it), if you're the repo's owner or a collaborator. Anyone else's pull request is checked but not shown.
 - **When it merges,** the experiment moves into the main list, and its page links to the pull request that added it.
 
 To approve someone, add them as a collaborator: Settings → Collaborators → Add people. Their GitHub account is their identity; there's nothing else to sign up for.
@@ -83,13 +83,13 @@ git commit -m "Add arithmetic: plain vs step-by-step prompts"
 git push -u origin add-arithmetic
 ```
 
-Then open a pull request with one experiment in it. The **Check experiments** workflow runs `evals-viewer check`, builds the site as a preview (attached to the run as `site-preview`), and starts a rebuild of the public site. A few minutes later the experiment is on the site under "Drafts". Pushing more commits updates it there. Once the pull request merges, it moves to the main list.
+Then open a pull request with one experiment in it. The **Check experiments** workflow runs `evals-viewer check`, builds the site as a preview (attached to the run as `site-preview`), and starts a rebuild of the public site. A few minutes later the experiment is on the site, tagged with the pull request. Pushing more commits updates it there. Once the pull request merges, it moves to the main list.
 
 ## From another repo's workflow
 
 If your evals run in another repo, a workflow there can open the pull request for you.
 
-**Once:** make a fine-grained personal access token at GitHub → Settings → Developer settings → Fine-grained tokens. Give it access to this repo only, with **Contents: read and write** and **Pull requests: read and write**. Save it in the other repo as an Actions secret named `EVALS_VIEWER_TOKEN` (Settings → Secrets and variables → Actions). The pull requests it opens are under your account, so they show as drafts too.
+**Once:** make a fine-grained personal access token at GitHub → Settings → Developer settings → Fine-grained tokens. Give it access to this repo only, with **Contents: read and write** and **Pull requests: read and write**. Save it in the other repo as an Actions secret named `EVALS_VIEWER_TOKEN` (Settings → Secrets and variables → Actions). The pull requests it opens are under your account, so they show on the site too.
 
 Then add a workflow like this to the other repo:
 
