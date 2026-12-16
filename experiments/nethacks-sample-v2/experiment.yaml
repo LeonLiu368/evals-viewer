@@ -2,6 +2,18 @@ schema: 1
 id: nethacks-sample-v2
 type: harbor
 title: NetHack skill tasks v2
+description: 'Version 2 of the nine NetHack tasks in nethack-skills, after reading v1 trajectories. Same
+  maps, seeds, goals and evidence checks; four fixes: (1) river budgets raised to about 2x the oracle''s
+  worst seed (river_boulder 350 -> 700 keys, river_boulder_hard 350 -> 650), since the oracle alone needed
+  up to 343 and 326; (2) the corridor tasks'' L3 hint now matches what the oracle does (hold the corridor,
+  attack with F + direction, do not chase into the room); (3) the instruction states the agent turn limit,
+  now 700 (the biggest key budget, so keys run out first; v1 stopped agents at 60 or 150 turns without
+  saying); (4) the instruction says to quote shell-special keys (nh '';'', nh ''<''), which v1 agents
+  lost turns to. Reward = pass (goal reached alive) AND evidence (the intended skill was used); a separate
+  verifier replays the key log. Controls: oracle must score 1, nop 0. Seed policy: 1000-1004 public dev
+  seeds; 2000-2099 smoke and control seeds, published here; 2100+ scoring seeds, never published.'
+source:
+  name: nethack-tasks (MiniHack + NLE), task version 2
 tasks:
   fields:
   - key: task
@@ -619,7 +631,8 @@ runs:
   settings:
     task_version: 2
     seeds: '2000-2004 (river_boulder_hard: 2001-2005)'
-  links:
+    max_turns: 700
+  links: &id001
   - label: GitHub run
     url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49826691396
 - id: 2026-12-16-nop
@@ -630,18 +643,5 @@ runs:
   settings:
     task_version: 2
     seeds: '2000-2004 (river_boulder_hard: 2001-2005)'
-  links:
-  - label: GitHub run
-    url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49826691396
-description: 'Version 2 of the nine NetHack tasks in nethack-skills, after reading v1 trajectories. Same
-  maps, seeds, goals and evidence checks; four fixes: (1) river budgets raised to about 2x the oracle''s
-  worst seed (river_boulder 350 -> 700 keys, river_boulder_hard 350 -> 650), since the oracle alone needed
-  up to 343 and 326; (2) the corridor tasks'' L3 hint now matches what the oracle does (hold the corridor,
-  attack with F + direction, do not chase into the room); (3) the instruction states the agent turn limit
-  (150), which v1 enforced silently; (4) the instruction says to quote shell-special keys (nh '';'', nh
-  ''<''), which v1 agents lost turns to. Reward = pass (goal reached alive) AND evidence (the intended
-  skill was used); a separate verifier replays the key log. Controls: oracle must score 1, nop 0. Seed
-  policy: 1000-1004 public dev seeds; 2000-2099 smoke and control seeds, published here; 2100+ scoring
-  seeds, never published.'
-source:
-  name: nethack-tasks (MiniHack + NLE), task version 2
+    max_turns: 700
+  links: *id001

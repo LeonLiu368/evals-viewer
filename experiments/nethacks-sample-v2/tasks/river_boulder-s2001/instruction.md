@@ -22,7 +22,7 @@ Movement: `k` north, `j` south, `h` west, `l` east, `y` `u` `b` `n` diagonals.
 
 ## Rules
 - You have 700 key presses in total. Keys the game does not accept still count.
-- You have 150 turns. A turn is one reply from you, however many commands it runs.
+- You have 700 turns. A turn is one reply from you, however many commands it runs.
   After the last turn you are stopped, even if key presses are left.
 - There is no undo, and the game cannot be restarted.
 - The episode ends when you reach the goal, die, run out of key presses, or run out of turns.
