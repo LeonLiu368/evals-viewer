@@ -1442,172 +1442,55 @@ runs:
   links:
   - label: GitHub run
     url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49826691396
-- id: 2026-12-16-deepseek-v4-flash-h0
-  name: deepseek-v4-flash L0
+- id: 2026-12-16-deepseek-v4-flash
+  name: deepseek/deepseek-v4-flash
   model: deepseek/deepseek-v4-flash
   harness: terminus-2 2.0.0
   date: '2026-12-16'
-  cost_usd: 2.1774
-  note: deepseek-v4-flash, hard tier, no hint.
+  cost_usd: 4.8058
+  note: 'Hard tier: hints L0-L3 and a skill ban, 12 trials each. Score 5 / 5 / 7 / 7 / 3. Filter tasks
+    by Hint level.'
   settings:
     task_version: 2
     max_turns: 700
     seeds: '2020-2022 (river_boulder_hard: 2020, 2021, 2023)'
-    hint_level: 0
+    conditions: L0, L1, L2, L3, skill ban
   links:
-  - label: GitHub run
+  - label: GitHub run (hints)
     url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49836788278
-- id: 2026-12-16-deepseek-v4-flash-h1
-  name: deepseek-v4-flash L1
-  model: deepseek/deepseek-v4-flash
-  harness: terminus-2 2.0.0
-  date: '2026-12-16'
-  cost_usd: 0.8738
-  note: deepseek-v4-flash, hard tier, L1 generic skill hint.
-  settings:
-    task_version: 2
-    max_turns: 700
-    seeds: '2020-2022 (river_boulder_hard: 2020, 2021, 2023)'
-    hint_level: 1
-  links:
-  - label: GitHub run
-    url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49836788278
-- id: 2026-12-16-deepseek-v4-flash-h2
-  name: deepseek-v4-flash L2
-  model: deepseek/deepseek-v4-flash
-  harness: terminus-2 2.0.0
-  date: '2026-12-16'
-  cost_usd: 0.6583
-  note: deepseek-v4-flash, hard tier, L2 hint in game terms.
-  settings:
-    task_version: 2
-    max_turns: 700
-    seeds: '2020-2022 (river_boulder_hard: 2020, 2021, 2023)'
-    hint_level: 2
-  links:
-  - label: GitHub run
-    url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49836788278
-- id: 2026-12-16-deepseek-v4-flash-h3
-  name: deepseek-v4-flash L3
-  model: deepseek/deepseek-v4-flash
-  harness: terminus-2 2.0.0
-  date: '2026-12-16'
-  cost_usd: 0.3867
-  note: deepseek-v4-flash, hard tier, L3 exact steps.
-  settings:
-    task_version: 2
-    max_turns: 700
-    seeds: '2020-2022 (river_boulder_hard: 2020, 2021, 2023)'
-    hint_level: 3
-  links:
-  - label: GitHub run
-    url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49836788278
-- id: 2026-12-16-deepseek-v4-flash-ban
-  name: deepseek-v4-flash ban
-  model: deepseek/deepseek-v4-flash
-  harness: terminus-2 2.0.0
-  date: '2026-12-16'
-  cost_usd: 0.7097
-  note: 'deepseek-v4-flash, hard tier, no hint plus a skill ban: the instruction forbids the real-world
-    skill the task tests, in abstract words. Compare with L0.'
-  settings:
-    task_version: 2
-    max_turns: 700
-    seeds: '2020-2022 (river_boulder_hard: 2020, 2021, 2023)'
-    skill_ban: true
-  links:
-  - label: GitHub run
+  - label: GitHub run (ban)
     url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49836805484
-- id: 2026-12-16-qwen3.7-plus-h0
-  name: qwen3.7-plus L0
+- id: 2026-12-16-qwen3.7-plus
+  name: qwen/qwen3.7-plus
   model: qwen/qwen3.7-plus
   harness: terminus-2 2.0.0
   date: '2026-12-16'
-  cost_usd: 0.6715
-  note: qwen3.7-plus, hard tier, no hint.
+  cost_usd: 4.1298
+  note: 'Hard tier: hints L0-L3 and a skill ban, 12 trials each. Score 3 / 3 / 6 / 5 / 3. Filter tasks
+    by Hint level.'
   settings:
     task_version: 2
     max_turns: 700
     seeds: '2020-2022 (river_boulder_hard: 2020, 2021, 2023)'
-    hint_level: 0
+    conditions: L0, L1, L2, L3, skill ban
   links:
-  - label: GitHub run
+  - label: GitHub run (hints)
     url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49836788278
-- id: 2026-12-16-qwen3.7-plus-h1
-  name: qwen3.7-plus L1
-  model: qwen/qwen3.7-plus
-  harness: terminus-2 2.0.0
-  date: '2026-12-16'
-  cost_usd: 0.8816
-  note: qwen3.7-plus, hard tier, L1 generic skill hint.
-  settings:
-    task_version: 2
-    max_turns: 700
-    seeds: '2020-2022 (river_boulder_hard: 2020, 2021, 2023)'
-    hint_level: 1
-  links:
-  - label: GitHub run
-    url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49836788278
-- id: 2026-12-16-qwen3.7-plus-h2
-  name: qwen3.7-plus L2
-  model: qwen/qwen3.7-plus
-  harness: terminus-2 2.0.0
-  date: '2026-12-16'
-  cost_usd: 1.0367
-  note: qwen3.7-plus, hard tier, L2 hint in game terms.
-  settings:
-    task_version: 2
-    max_turns: 700
-    seeds: '2020-2022 (river_boulder_hard: 2020, 2021, 2023)'
-    hint_level: 2
-  links:
-  - label: GitHub run
-    url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49836788278
-- id: 2026-12-16-qwen3.7-plus-h3
-  name: qwen3.7-plus L3
-  model: qwen/qwen3.7-plus
-  harness: terminus-2 2.0.0
-  date: '2026-12-16'
-  cost_usd: 0.6152
-  note: qwen3.7-plus, hard tier, L3 exact steps.
-  settings:
-    task_version: 2
-    max_turns: 700
-    seeds: '2020-2022 (river_boulder_hard: 2020, 2021, 2023)'
-    hint_level: 3
-  links:
-  - label: GitHub run
-    url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49836788278
-- id: 2026-12-16-qwen3.7-plus-ban
-  name: qwen3.7-plus ban
-  model: qwen/qwen3.7-plus
-  harness: terminus-2 2.0.0
-  date: '2026-12-16'
-  cost_usd: 0.9247
-  note: 'qwen3.7-plus, hard tier, no hint plus a skill ban: the instruction forbids the real-world skill
-    the task tests, in abstract words. Compare with L0.'
-  settings:
-    task_version: 2
-    max_turns: 700
-    seeds: '2020-2022 (river_boulder_hard: 2020, 2021, 2023)'
-    skill_ban: true
-  links:
-  - label: GitHub run
+  - label: GitHub run (ban)
     url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49836805484
-- id: 2026-12-16-claude-opus-5.5-h0
-  name: claude-opus-5.5 L0
+- id: 2026-12-16-claude-opus-5.5
+  name: anthropic/claude-opus-5.5
   model: anthropic/claude-opus-5.5
   harness: terminus-2 2.0.0
   date: '2026-12-16'
   cost_usd: 2.8657
-  note: claude-opus-5.5, hard tier, no hint. Strong-model reference. Ran 4 trials at a time (OpenRouter
-    limits new accounts to 20 requests/min on Claude models). On key_door_hard it opened the door with
-    the Rogue's starting lock pick or by kicking, so it reached the goal 3/3 but scored 0 (no key evidence).
+  note: 'Hard tier, no hint, 12 trials. key_door_hard: opened the door with its lock pick or a kick, so
+    goal 3/3 but scored 0 (no key).'
   settings:
     task_version: 2
     max_turns: 700
     seeds: '2020-2022 (river_boulder_hard: 2020, 2021, 2023)'
-    hint_level: 0
+    conditions: L0
   links:
   - label: GitHub run
     url: https://github.com/LeonLiu368/nethack-tasks/actions/runs/49848456306
