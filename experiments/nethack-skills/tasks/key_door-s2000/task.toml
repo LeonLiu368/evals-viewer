@@ -1,0 +1,39 @@
+schema_version = "1.4"
+artifacts = ["/var/lib/nh/keys.jsonl"]
+
+[task]
+name = "nethack-tasks/key_door-s2000"
+version = "1.0.0"
+description = "navigate a random room, pick up a key, unlock a door"
+authors = []
+keywords = ["nethack", "minihack", "train", "easy"]
+
+[metadata]
+task = "key_door"
+seed = 2000
+split = "train"
+tier = "easy"
+difficulty = "easy"
+skills = ["Order steps by dependency"]
+hint_level = 0
+env_id = "MiniHack-KeyRoom-S5-v0"
+skill = "navigate a random room, pick up a key, unlock a door"
+evidence = "key was picked up (door can only open via the key macro)"
+
+[verifier]
+timeout_sec = 120.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 1800.0
+user = "player"
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 1
+memory_mb = 2048
+
+[environment.healthcheck]
+command = "/opt/nh/venv/bin/python -I -m nethack_tasks.daemon ensure"
+timeout_sec = 60.0
+retries = 3
