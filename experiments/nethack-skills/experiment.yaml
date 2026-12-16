@@ -9,10 +9,11 @@ description: 'Nine NetHack tasks (MiniHack), each tied to real-world skills: use
   transfer: lava_ring, river_boulder, lava_hard, river_boulder_hard. The agent plays through an `nh` shell
   command; the game runs as root, so it cannot read the seed or undo moves. A separate verifier replays
   its keys. Reward = pass (goal reached alive) AND evidence (the intended skill was used). Runs: two controls
-  (the oracle must score 1, the no-op agent 0) and one model smoke run (DeepSeek V4 Flash, one seed per
-  task, full trajectories). Seeds are kept only if the scripted oracle solves them (oracle rate on seeds
-  1000-1029: 93-100% per task). Seed policy: 1000-1004 public dev seeds; 2000-2099 smoke and control seeds,
-  published here; 2100+ scoring seeds, never published.'
+  (the oracle must score 1, the no-op agent 0) and model smoke runs (DeepSeek V4 Flash, Qwen3.7 Plus;
+  one seed per task, full trajectories). A run''s -60 or -150 is its agent turn budget; (hard) means hard
+  tier only. Seeds are kept only if the scripted oracle solves them (oracle rate on seeds 1000-1029: 93-100%
+  per task). Seed policy: 1000-1004 public dev seeds; 2000-2099 smoke and control seeds, published here;
+  2100+ scoring seeds, never published.'
 source:
   name: nethack-tasks (MiniHack + NLE)
 tasks:
@@ -539,17 +540,6 @@ tasks:
       skills:
       - Watch a draining resource
       seed: '2000'
-  - id: corridor_battle_hard-s2000
-    title: fight a group in the dark using terrain (hold a corridor)
-    version: 1.0.0
-    fields:
-      task: corridor_battle_hard
-      tier: hard
-      split: train
-      skills:
-      - Watch a draining resource
-      - Explore before committing
-      seed: '2000'
   - id: key_door-s2000
     title: navigate a random room, pick up a key, unlock a door
     version: 1.0.0
@@ -559,29 +549,6 @@ tasks:
       split: train
       skills:
       - Order steps by dependency
-      seed: '2000'
-  - id: key_door_hard-s2000
-    title: search a large dark room for a key, then unlock a door
-    version: 1.0.0
-    fields:
-      task: key_door_hard
-      tier: hard
-      split: train
-      skills:
-      - Order steps by dependency
-      - Explore before committing
-      seed: '2000'
-  - id: lava_hard-s2000
-    title: find an unknown item, work out what it does and how to use it, then cross
-    version: 1.0.0
-    fields:
-      task: lava_hard
-      tier: hard
-      split: heldout
-      skills:
-      - Find and use an unfamiliar tool
-      - Avoid irreversible actions
-      - Operate modal, multi-step interfaces
       seed: '2000'
   - id: lava_potion-s2000
     title: use an unknown item from inventory to cross an obstacle
@@ -617,6 +584,40 @@ tasks:
       skills:
       - Explore before committing
       - Change the environment to make a path
+      seed: '2000'
+  - id: corridor_battle_hard-s2000
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 1.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2000'
+  - id: key_door_hard-s2000
+    title: search a large dark room for a key, then unlock a door
+    version: 1.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2000'
+  - id: lava_hard-s2000
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 1.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
       seed: '2000'
   - id: river_boulder_hard-s2001
     title: push several boulders into water to build a longer bridge
@@ -679,3 +680,29 @@ runs:
     agent_timeout_min: 90
     max_output_tokens_per_call: 8192
     seeds: 2000 (2001 for river_boulder_hard)
+- id: 2026-12-16-deepseek-v4-flash-t150
+  name: DeepSeek V4 Flash -150 (hard)
+  model: deepseek/deepseek-v4-flash
+  harness: terminus-2 2.0.0
+  date: '2026-12-16'
+  cost_usd: 0.2276
+  settings:
+    tiers: hard
+    max_turns: 150
+    agent_timeout_min: 180
+    max_output_tokens_per_call: 8192
+    seeds: 2000 (2001 for river_boulder_hard)
+  note: 'Smoke, hard tier: 1 seed per task, up to 150 agent turns, 180 min agent timeout'
+- id: 2026-12-16-qwen3.7-plus-t150
+  name: Qwen3.7 Plus -150 (hard)
+  model: qwen/qwen3.7-plus
+  harness: terminus-2 2.0.0
+  date: '2026-12-16'
+  cost_usd: 0.1965
+  settings:
+    tiers: hard
+    max_turns: 150
+    agent_timeout_min: 180
+    max_output_tokens_per_call: 8192
+    seeds: 2000 (2001 for river_boulder_hard)
+  note: 'Smoke, hard tier: 1 seed per task, up to 150 agent turns, 180 min agent timeout'
