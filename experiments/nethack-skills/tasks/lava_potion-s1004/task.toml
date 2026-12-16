@@ -6,12 +6,15 @@ name = "nethack-tasks/lava_potion-s1004"
 version = "1.0.0"
 description = "use an unknown item from inventory to cross an obstacle"
 authors = []
-keywords = ["nethack", "minihack", "train"]
+keywords = ["nethack", "minihack", "train", "easy"]
 
 [metadata]
 task = "lava_potion"
 seed = 1004
 split = "train"
+tier = "easy"
+difficulty = "easy"
+skills = ["Find and use an unfamiliar tool", "Avoid irreversible actions", "Operate modal, multi-step interfaces"]
 hint_level = 0
 env_id = "MiniHack-LavaCross-Levitate-Potion-Inv-Restricted-v0"
 skill = "use an unknown item from inventory to cross an obstacle"

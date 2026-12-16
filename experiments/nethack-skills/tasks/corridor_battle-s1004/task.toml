@@ -6,12 +6,15 @@ name = "nethack-tasks/corridor_battle-s1004"
 version = "1.0.0"
 description = "fight a group of monsters using terrain (retreat into a corridor)"
 authors = []
-keywords = ["nethack", "minihack", "train"]
+keywords = ["nethack", "minihack", "train", "easy"]
 
 [metadata]
 task = "corridor_battle"
 seed = 1004
 split = "train"
+tier = "easy"
+difficulty = "easy"
+skills = ["Watch a draining resource"]
 hint_level = 0
 env_id = "MiniHack-CorridorBattle-v0"
 skill = "fight a group of monsters using terrain (retreat into a corridor)"

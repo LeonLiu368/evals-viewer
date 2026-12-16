@@ -1,0 +1,3 @@
+#!/bin/bash
+# Oracle key sequence (oracles.py), replayed through nh.
+nh k k n n j l l j u y y l k n b n u b b j b h y h y h y h b h y y y y l n n l l l n l n n n y y y k y y l n n n n n n l l y b y y y b b h h h b y b h h y y k l n l n n u n u n u n l u n u n h h y y y y y y l l h h b b b b h y b b u u u k u n u n l l u n u n n u u h b y h h h b h y b y h b h b b l l n l n n l k y y y y y n u l l n n n l u u u h j j n n n n h y y y y y h h h y h l l n u l n l u b b y y b j j n n j u u k u u u h b h y h h b h b h b h h b b l n l u u l l u l u u u h h h b b h y b h y h y l l l n n n u u l l l l u l l l b y h h b h y b b j b b b h u n u l u u u u u b b y b y b b h y y h y j j j l l u l l n u n l n l n n k k y y y y l l n n n n n n k k k u u u l n n l

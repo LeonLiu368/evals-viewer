@@ -6,12 +6,15 @@ name = "nethack-tasks/river_boulder-s1003"
 version = "1.0.0"
 description = "push boulders into water to build a bridge"
 authors = []
-keywords = ["nethack", "minihack", "heldout"]
+keywords = ["nethack", "minihack", "heldout", "easy"]
 
 [metadata]
 task = "river_boulder"
 seed = 1003
 split = "heldout"
+tier = "easy"
+difficulty = "easy"
+skills = ["Explore before committing", "Change the environment to make a path"]
 hint_level = 0
 env_id = "MiniHack-River-Narrow-v0"
 skill = "push boulders into water to build a bridge"

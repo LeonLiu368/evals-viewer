@@ -6,12 +6,15 @@ name = "nethack-tasks/lava_ring-s1004"
 version = "1.0.0"
 description = "use an unknown item (ring) to cross lava"
 authors = []
-keywords = ["nethack", "minihack", "heldout"]
+keywords = ["nethack", "minihack", "heldout", "easy"]
 
 [metadata]
 task = "lava_ring"
 seed = 1004
 split = "heldout"
+tier = "easy"
+difficulty = "easy"
+skills = ["Find and use an unfamiliar tool", "Avoid irreversible actions", "Operate modal, multi-step interfaces"]
 hint_level = 0
 env_id = "MiniHack-LavaCross-Levitate-Ring-Inv-Restricted-v0"
 skill = "use an unknown item (ring) to cross lava"

@@ -6,12 +6,15 @@ name = "nethack-tasks/key_door-s1003"
 version = "1.0.0"
 description = "navigate a random room, pick up a key, unlock a door"
 authors = []
-keywords = ["nethack", "minihack", "train"]
+keywords = ["nethack", "minihack", "train", "easy"]
 
 [metadata]
 task = "key_door"
 seed = 1003
 split = "train"
+tier = "easy"
+difficulty = "easy"
+skills = ["Order steps by dependency"]
 hint_level = 0
 env_id = "MiniHack-KeyRoom-S5-v0"
 skill = "navigate a random room, pick up a key, unlock a door"
