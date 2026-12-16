@@ -1,30 +1,31 @@
 /* evals-viewer
-   Paper and ink, in the reader's system fonts: their UI font for text, their monospace font for numbers and ids.
+   Neutral greys, in the reader's system fonts: their UI font for text, their monospace font for numbers and ids.
    Colour carries meaning only: the five result colours, and a quiet marker for experiments, tasks,
    runs and trials, used for small labels and links, never for fills. Dark follows the OS setting. */
 
+/* Neutral greys: white and near-black surfaces, grey text and rules, colour only where it means something. */
 :root {
   color-scheme: light;
-  --paper: #f6f3ec;
-  --paper-2: #fbf9f4;
-  --sunk: #eeeae0;
-  --ink: #1d1c1a;
-  --ink-2: #46433d;
-  --quiet: #7a756b;
-  --rule: #e1dbcf;
-  --rule-2: #cbc3b3;
-  --link: #24508f;
+  --paper: #f7f7f7;
+  --paper-2: #ffffff;
+  --sunk: #f0f0f0;
+  --ink: #171717;
+  --ink-2: #404040;
+  --quiet: #737373;
+  --rule: #e5e5e5;
+  --rule-2: #d4d4d4;
+  --link: #2257b5;
 
-  --exp: #6a4c93;
-  --task: #1d6b63;
-  --run: #8a5a12;
-  --trial: #9b2f52;
+  --exp: #6d4fc2;
+  --task: #127a6b;
+  --run: #a1620a;
+  --trial: #b3305b;
 
-  --pass: #2e7d4f;
-  --partial: #b07d12;
-  --fail: #b3392d;
-  --error: #3f5f8a;
-  --skipped: #a39e93;
+  --pass: #1d8a4b;
+  --partial: #b7791f;
+  --fail: #c9372c;
+  --error: #3a64b0;
+  --skipped: #a3a3a3;
 
   /* The reader's own system fonts: nothing to download, and they look like the rest of their computer. */
   --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -34,22 +35,22 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --paper: #161513; --paper-2: #1c1b18; --sunk: #11100e;
-    --ink: #ece8df; --ink-2: #c4beb2; --quiet: #969083;
-    --rule: #2d2b26; --rule-2: #44413a; --link: #95b6ea;
-    --exp: #b9a2e0; --task: #6fc2b6; --run: #d7a660; --trial: #e48aa8;
-    --pass: #5cb882; --partial: #d9a53a; --fail: #e0705f; --error: #7f9fd0; --skipped: #6f6a60;
-    --on-s: #121110;
+    --paper: #111111; --paper-2: #191919; --sunk: #0b0b0b;
+    --ink: #ededed; --ink-2: #c2c2c2; --quiet: #8f8f8f;
+    --rule: #262626; --rule-2: #3a3a3a; --link: #8ab4f8;
+    --exp: #b69df0; --task: #5fc4b5; --run: #e0a84f; --trial: #ec8bab;
+    --pass: #4cc27e; --partial: #e2ab3b; --fail: #ef6b5b; --error: #7ea6e6; --skipped: #5c5c5c;
+    --on-s: #0f0f0f;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #161513; --paper-2: #1c1b18; --sunk: #11100e;
-  --ink: #ece8df; --ink-2: #c4beb2; --quiet: #969083;
-  --rule: #2d2b26; --rule-2: #44413a; --link: #95b6ea;
-  --exp: #b9a2e0; --task: #6fc2b6; --run: #d7a660; --trial: #e48aa8;
-  --pass: #5cb882; --partial: #d9a53a; --fail: #e0705f; --error: #7f9fd0; --skipped: #6f6a60;
-  --on-s: #121110;
+  --paper: #111111; --paper-2: #191919; --sunk: #0b0b0b;
+  --ink: #ededed; --ink-2: #c2c2c2; --quiet: #8f8f8f;
+  --rule: #262626; --rule-2: #3a3a3a; --link: #8ab4f8;
+  --exp: #b69df0; --task: #5fc4b5; --run: #e0a84f; --trial: #ec8bab;
+  --pass: #4cc27e; --partial: #e2ab3b; --fail: #ef6b5b; --error: #7ea6e6; --skipped: #5c5c5c;
+  --on-s: #0f0f0f;
 }
 :root[data-theme="light"] { color-scheme: light; }
 
@@ -249,7 +250,7 @@ dl.pairs dt { color: var(--quiet); } dl.pairs dd { margin: 0; word-break: break-
 .timeline li span:first-of-type { margin-right: auto; }
 .track { position: relative; height: 8px; background: var(--sunk); }
 .track span { position: absolute; top: 0; bottom: 0; background: var(--p, var(--error)); }
-.p-environment_setup { --p: #9a948a; } .p-agent_setup { --p: #c3bcb0; } .p-agent_execution { --p: var(--trial); } .p-verifier { --p: var(--pass); } .p-other { --p: var(--error); }
+.p-environment_setup { --p: #8f8f8f; } .p-agent_setup { --p: #bdbdbd; } .p-agent_execution { --p: var(--trial); } .p-verifier { --p: var(--pass); } .p-other { --p: var(--error); }
 .notice { padding: 10px 14px; border-left: 3px solid var(--s, var(--rule-2)); background: var(--sunk); font-size: 0.9rem; }
 
 /* Steps: a transcript */
@@ -262,7 +263,7 @@ dl.pairs dt { color: var(--quiet); } dl.pairs dd { margin: 0; word-break: break-
 .step-body { display: grid; gap: 8px; min-width: 0; font-size: 0.92rem; }
 .step-body .thought { display: grid; gap: 4px; }
 .step-body .thought b { font-weight: 600; font-size: 0.82rem; color: var(--quiet); margin-right: 6px; }
-pre.cmd { margin: 0; padding: 7px 12px; background: #1d1c1a; color: #ece8df; box-shadow: inset 0 0 0 1px var(--rule-2); font-size: 0.8rem; white-space: pre-wrap; word-break: break-word; border-radius: 3px; }
+pre.cmd { margin: 0; padding: 7px 12px; background: #171717; color: #ededed; box-shadow: inset 0 0 0 1px var(--rule-2); font-size: 0.8rem; white-space: pre-wrap; word-break: break-word; border-radius: 3px; }
 pre.cmd::before { content: "$ "; opacity: 0.6; }
 pre.out { margin: 0; padding: 9px 12px; background: var(--sunk); color: var(--ink-2); font-size: 0.76rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; max-height: 320px; overflow: auto; border-radius: 3px; }
 details > summary { cursor: pointer; color: var(--ink-2); font-size: 0.88rem; }

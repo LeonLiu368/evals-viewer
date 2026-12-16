@@ -15,7 +15,7 @@ let SITE = null;
 
 const STATUS = [["pass", "Pass"], ["partial", "Partial"], ["fail", "Fail"], ["error", "Error"], ["skipped", "Not run"]];
 const STATUS_NAME = Object.fromEntries(STATUS);
-const SERIES = ["#8a5a12", "#1d6b63", "#6a4c93", "#9b2f52", "#3f5f8a", "#2e7d4f"];
+const SERIES = ["#a1620a", "#127a6b", "#6d4fc2", "#b3305b", "#3a64b0", "#1d8a4b"];
 const GROUP_ORDER = ["About", "Prompt", "Documents", "Reference solution", "Verification", "Environment", "Task metadata", "Other files"];
 
 // Task types. A type decides how a task's trials are shown; add one here and in evals_viewer/experiment.py TYPES.
