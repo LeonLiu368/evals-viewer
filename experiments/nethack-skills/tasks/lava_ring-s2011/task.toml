@@ -1,0 +1,39 @@
+schema_version = "1.4"
+artifacts = ["/var/lib/nh/keys.jsonl"]
+
+[task]
+name = "nethack-tasks/lava_ring-s2011"
+version = "1.0.0"
+description = "use an unknown item (ring) to cross lava"
+authors = []
+keywords = ["nethack", "minihack", "heldout", "easy"]
+
+[metadata]
+task = "lava_ring"
+seed = 2011
+split = "heldout"
+tier = "easy"
+difficulty = "easy"
+skills = ["Find and use an unfamiliar tool", "Avoid irreversible actions", "Operate modal, multi-step interfaces"]
+hint_level = 0
+env_id = "MiniHack-LavaCross-Levitate-Ring-Inv-Restricted-v0"
+skill = "use an unknown item (ring) to cross lava"
+evidence = "levitation status flag set at some step"
+
+[verifier]
+timeout_sec = 120.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 1800.0
+user = "player"
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 1
+memory_mb = 2048
+
+[environment.healthcheck]
+command = "/opt/nh/venv/bin/python -I -m nethack_tasks.daemon ensure"
+timeout_sec = 60.0
+retries = 3

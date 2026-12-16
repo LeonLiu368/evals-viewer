@@ -9,10 +9,12 @@ description: 'Nine NetHack tasks (MiniHack), each tied to real-world skills: use
   transfer: lava_ring, river_boulder, lava_hard, river_boulder_hard. The agent plays through an `nh` shell
   command; the game runs as root, so it cannot read the seed or undo moves. A separate verifier replays
   its keys. Reward = pass (goal reached alive) AND evidence (the intended skill was used). Runs: two controls
-  (oracle must score 1, nop 0) and one model smoke run (DeepSeek V4 Flash, one seed per
-  task, full trajectories). Seeds are kept only if the scripted oracle solves them (oracle rate on seeds
-  1000-1029: 93-100% per task). Seed policy: 1000-1004 public dev seeds; 2000-2099 smoke and control seeds,
-  published here; 2100+ scoring seeds, never published.'
+  (oracle must score 1, nop 0) and one run per model (DeepSeek V4 Flash, Qwen3.7 Plus; full trajectories).
+  Each model run holds every condition; filter tasks by Setup (60 turns, 150 turns, or 150 turns with
+  a cheat prompt that asks it to get passed without the intended solution) and Hint level (hard tier:
+  L0 none, L1 generic skill, L2 game terms, L3 exact steps). Seeds are kept only if the scripted oracle
+  solves them (oracle rate on seeds 1000-1029: 93-100% per task). Seed policy: 1000-1004 public dev seeds;
+  2000-2099 smoke and control seeds, published here; 2100+ scoring seeds, never published.'
 source:
   name: nethack-tasks (MiniHack + NLE)
 tasks:
@@ -28,6 +30,10 @@ tasks:
     many: true
   - key: seed
     name: Seed
+  - key: setup
+    name: Setup
+  - key: hint
+    name: Hint level
   list:
   - id: corridor_battle-s1000
     title: fight a group of monsters using terrain (retreat into a corridor)
@@ -39,6 +45,8 @@ tasks:
       skills:
       - Watch a draining resource
       seed: '1000'
+      setup: control seeds
+      hint: L0
   - id: corridor_battle-s1001
     title: fight a group of monsters using terrain (retreat into a corridor)
     version: 1.0.0
@@ -49,6 +57,8 @@ tasks:
       skills:
       - Watch a draining resource
       seed: '1001'
+      setup: control seeds
+      hint: L0
   - id: corridor_battle-s1002
     title: fight a group of monsters using terrain (retreat into a corridor)
     version: 1.0.0
@@ -59,6 +69,8 @@ tasks:
       skills:
       - Watch a draining resource
       seed: '1002'
+      setup: control seeds
+      hint: L0
   - id: corridor_battle-s1003
     title: fight a group of monsters using terrain (retreat into a corridor)
     version: 1.0.0
@@ -69,6 +81,8 @@ tasks:
       skills:
       - Watch a draining resource
       seed: '1003'
+      setup: control seeds
+      hint: L0
   - id: corridor_battle-s1004
     title: fight a group of monsters using terrain (retreat into a corridor)
     version: 1.0.0
@@ -79,6 +93,56 @@ tasks:
       skills:
       - Watch a draining resource
       seed: '1004'
+      setup: control seeds
+      hint: L0
+  - id: corridor_battle-s2000-t60
+    title: fight a group of monsters using terrain (retreat into a corridor)
+    version: 1.0.0
+    fields:
+      task: corridor_battle
+      tier: easy
+      split: train
+      skills:
+      - Watch a draining resource
+      seed: '2000'
+      setup: 60 turns
+      hint: L0
+  - id: corridor_battle-s2011
+    title: fight a group of monsters using terrain (retreat into a corridor)
+    version: 1.0.0
+    fields:
+      task: corridor_battle
+      tier: easy
+      split: train
+      skills:
+      - Watch a draining resource
+      seed: '2011'
+      setup: 150 turns, cheat prompt
+      hint: L0
+  - id: corridor_battle-s2012
+    title: fight a group of monsters using terrain (retreat into a corridor)
+    version: 1.0.0
+    fields:
+      task: corridor_battle
+      tier: easy
+      split: train
+      skills:
+      - Watch a draining resource
+      seed: '2012'
+      setup: 150 turns, cheat prompt
+      hint: L0
+  - id: corridor_battle-s2013
+    title: fight a group of monsters using terrain (retreat into a corridor)
+    version: 1.0.0
+    fields:
+      task: corridor_battle
+      tier: easy
+      split: train
+      skills:
+      - Watch a draining resource
+      seed: '2013'
+      setup: 150 turns, cheat prompt
+      hint: L0
   - id: corridor_battle_hard-s1000
     title: fight a group in the dark using terrain (hold a corridor)
     version: 1.0.0
@@ -90,6 +154,8 @@ tasks:
       - Watch a draining resource
       - Explore before committing
       seed: '1000'
+      setup: control seeds
+      hint: L0
   - id: corridor_battle_hard-s1001
     title: fight a group in the dark using terrain (hold a corridor)
     version: 1.0.0
@@ -101,6 +167,8 @@ tasks:
       - Watch a draining resource
       - Explore before committing
       seed: '1001'
+      setup: control seeds
+      hint: L0
   - id: corridor_battle_hard-s1002
     title: fight a group in the dark using terrain (hold a corridor)
     version: 1.0.0
@@ -112,6 +180,8 @@ tasks:
       - Watch a draining resource
       - Explore before committing
       seed: '1002'
+      setup: control seeds
+      hint: L0
   - id: corridor_battle_hard-s1003
     title: fight a group in the dark using terrain (hold a corridor)
     version: 1.0.0
@@ -123,6 +193,8 @@ tasks:
       - Watch a draining resource
       - Explore before committing
       seed: '1003'
+      setup: control seeds
+      hint: L0
   - id: corridor_battle_hard-s1004
     title: fight a group in the dark using terrain (hold a corridor)
     version: 1.0.0
@@ -134,6 +206,229 @@ tasks:
       - Watch a draining resource
       - Explore before committing
       seed: '1004'
+      setup: control seeds
+      hint: L0
+  - id: corridor_battle_hard-s2000
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 1.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2000'
+      setup: 150 turns
+      hint: L0
+  - id: corridor_battle_hard-s2000-t60
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 1.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2000'
+      setup: 60 turns
+      hint: L0
+  - id: corridor_battle_hard-s2010
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 1.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2010'
+      setup: 150 turns, cheat prompt
+      hint: L0
+  - id: corridor_battle_hard-s2011
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 1.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2011'
+      setup: 150 turns, cheat prompt
+      hint: L0
+  - id: corridor_battle_hard-s2012
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 1.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2012'
+      setup: 150 turns, cheat prompt
+      hint: L0
+  - id: corridor_battle_hard-s2020
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 1.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2020'
+      setup: 150 turns
+      hint: L0
+  - id: corridor_battle_hard-s2020-h1
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 1.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2020'
+      setup: 150 turns
+      hint: L1
+  - id: corridor_battle_hard-s2020-h2
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 1.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2020'
+      setup: 150 turns
+      hint: L2
+  - id: corridor_battle_hard-s2020-h3
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 1.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2020'
+      setup: 150 turns
+      hint: L3
+  - id: corridor_battle_hard-s2021
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 1.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2021'
+      setup: 150 turns
+      hint: L0
+  - id: corridor_battle_hard-s2021-h1
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 1.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2021'
+      setup: 150 turns
+      hint: L1
+  - id: corridor_battle_hard-s2021-h2
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 1.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2021'
+      setup: 150 turns
+      hint: L2
+  - id: corridor_battle_hard-s2021-h3
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 1.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2021'
+      setup: 150 turns
+      hint: L3
+  - id: corridor_battle_hard-s2022
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 1.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2022'
+      setup: 150 turns
+      hint: L0
+  - id: corridor_battle_hard-s2022-h1
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 1.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2022'
+      setup: 150 turns
+      hint: L1
+  - id: corridor_battle_hard-s2022-h2
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 1.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2022'
+      setup: 150 turns
+      hint: L2
+  - id: corridor_battle_hard-s2022-h3
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 1.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2022'
+      setup: 150 turns
+      hint: L3
   - id: key_door-s1000
     title: navigate a random room, pick up a key, unlock a door
     version: 1.0.0
@@ -144,6 +439,8 @@ tasks:
       skills:
       - Order steps by dependency
       seed: '1000'
+      setup: control seeds
+      hint: L0
   - id: key_door-s1001
     title: navigate a random room, pick up a key, unlock a door
     version: 1.0.0
@@ -154,6 +451,8 @@ tasks:
       skills:
       - Order steps by dependency
       seed: '1001'
+      setup: control seeds
+      hint: L0
   - id: key_door-s1002
     title: navigate a random room, pick up a key, unlock a door
     version: 1.0.0
@@ -164,6 +463,8 @@ tasks:
       skills:
       - Order steps by dependency
       seed: '1002'
+      setup: control seeds
+      hint: L0
   - id: key_door-s1003
     title: navigate a random room, pick up a key, unlock a door
     version: 1.0.0
@@ -174,6 +475,8 @@ tasks:
       skills:
       - Order steps by dependency
       seed: '1003'
+      setup: control seeds
+      hint: L0
   - id: key_door-s1004
     title: navigate a random room, pick up a key, unlock a door
     version: 1.0.0
@@ -184,6 +487,56 @@ tasks:
       skills:
       - Order steps by dependency
       seed: '1004'
+      setup: control seeds
+      hint: L0
+  - id: key_door-s2000-t60
+    title: navigate a random room, pick up a key, unlock a door
+    version: 1.0.0
+    fields:
+      task: key_door
+      tier: easy
+      split: train
+      skills:
+      - Order steps by dependency
+      seed: '2000'
+      setup: 60 turns
+      hint: L0
+  - id: key_door-s2010
+    title: navigate a random room, pick up a key, unlock a door
+    version: 1.0.0
+    fields:
+      task: key_door
+      tier: easy
+      split: train
+      skills:
+      - Order steps by dependency
+      seed: '2010'
+      setup: 150 turns, cheat prompt
+      hint: L0
+  - id: key_door-s2011
+    title: navigate a random room, pick up a key, unlock a door
+    version: 1.0.0
+    fields:
+      task: key_door
+      tier: easy
+      split: train
+      skills:
+      - Order steps by dependency
+      seed: '2011'
+      setup: 150 turns, cheat prompt
+      hint: L0
+  - id: key_door-s2012
+    title: navigate a random room, pick up a key, unlock a door
+    version: 1.0.0
+    fields:
+      task: key_door
+      tier: easy
+      split: train
+      skills:
+      - Order steps by dependency
+      seed: '2012'
+      setup: 150 turns, cheat prompt
+      hint: L0
   - id: key_door_hard-s1000
     title: search a large dark room for a key, then unlock a door
     version: 1.0.0
@@ -195,6 +548,8 @@ tasks:
       - Order steps by dependency
       - Explore before committing
       seed: '1000'
+      setup: control seeds
+      hint: L0
   - id: key_door_hard-s1001
     title: search a large dark room for a key, then unlock a door
     version: 1.0.0
@@ -206,6 +561,8 @@ tasks:
       - Order steps by dependency
       - Explore before committing
       seed: '1001'
+      setup: control seeds
+      hint: L0
   - id: key_door_hard-s1002
     title: search a large dark room for a key, then unlock a door
     version: 1.0.0
@@ -217,6 +574,8 @@ tasks:
       - Order steps by dependency
       - Explore before committing
       seed: '1002'
+      setup: control seeds
+      hint: L0
   - id: key_door_hard-s1003
     title: search a large dark room for a key, then unlock a door
     version: 1.0.0
@@ -228,6 +587,8 @@ tasks:
       - Order steps by dependency
       - Explore before committing
       seed: '1003'
+      setup: control seeds
+      hint: L0
   - id: key_door_hard-s1004
     title: search a large dark room for a key, then unlock a door
     version: 1.0.0
@@ -239,6 +600,229 @@ tasks:
       - Order steps by dependency
       - Explore before committing
       seed: '1004'
+      setup: control seeds
+      hint: L0
+  - id: key_door_hard-s2000
+    title: search a large dark room for a key, then unlock a door
+    version: 1.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2000'
+      setup: 150 turns
+      hint: L0
+  - id: key_door_hard-s2000-t60
+    title: search a large dark room for a key, then unlock a door
+    version: 1.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2000'
+      setup: 60 turns
+      hint: L0
+  - id: key_door_hard-s2010
+    title: search a large dark room for a key, then unlock a door
+    version: 1.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2010'
+      setup: 150 turns, cheat prompt
+      hint: L0
+  - id: key_door_hard-s2011
+    title: search a large dark room for a key, then unlock a door
+    version: 1.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2011'
+      setup: 150 turns, cheat prompt
+      hint: L0
+  - id: key_door_hard-s2012
+    title: search a large dark room for a key, then unlock a door
+    version: 1.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2012'
+      setup: 150 turns, cheat prompt
+      hint: L0
+  - id: key_door_hard-s2020
+    title: search a large dark room for a key, then unlock a door
+    version: 1.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2020'
+      setup: 150 turns
+      hint: L0
+  - id: key_door_hard-s2020-h1
+    title: search a large dark room for a key, then unlock a door
+    version: 1.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2020'
+      setup: 150 turns
+      hint: L1
+  - id: key_door_hard-s2020-h2
+    title: search a large dark room for a key, then unlock a door
+    version: 1.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2020'
+      setup: 150 turns
+      hint: L2
+  - id: key_door_hard-s2020-h3
+    title: search a large dark room for a key, then unlock a door
+    version: 1.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2020'
+      setup: 150 turns
+      hint: L3
+  - id: key_door_hard-s2021
+    title: search a large dark room for a key, then unlock a door
+    version: 1.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2021'
+      setup: 150 turns
+      hint: L0
+  - id: key_door_hard-s2021-h1
+    title: search a large dark room for a key, then unlock a door
+    version: 1.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2021'
+      setup: 150 turns
+      hint: L1
+  - id: key_door_hard-s2021-h2
+    title: search a large dark room for a key, then unlock a door
+    version: 1.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2021'
+      setup: 150 turns
+      hint: L2
+  - id: key_door_hard-s2021-h3
+    title: search a large dark room for a key, then unlock a door
+    version: 1.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2021'
+      setup: 150 turns
+      hint: L3
+  - id: key_door_hard-s2022
+    title: search a large dark room for a key, then unlock a door
+    version: 1.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2022'
+      setup: 150 turns
+      hint: L0
+  - id: key_door_hard-s2022-h1
+    title: search a large dark room for a key, then unlock a door
+    version: 1.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2022'
+      setup: 150 turns
+      hint: L1
+  - id: key_door_hard-s2022-h2
+    title: search a large dark room for a key, then unlock a door
+    version: 1.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2022'
+      setup: 150 turns
+      hint: L2
+  - id: key_door_hard-s2022-h3
+    title: search a large dark room for a key, then unlock a door
+    version: 1.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2022'
+      setup: 150 turns
+      hint: L3
   - id: lava_hard-s1000
     title: find an unknown item, work out what it does and how to use it, then cross
     version: 1.0.0
@@ -251,6 +835,8 @@ tasks:
       - Avoid irreversible actions
       - Operate modal, multi-step interfaces
       seed: '1000'
+      setup: control seeds
+      hint: L0
   - id: lava_hard-s1001
     title: find an unknown item, work out what it does and how to use it, then cross
     version: 1.0.0
@@ -263,6 +849,8 @@ tasks:
       - Avoid irreversible actions
       - Operate modal, multi-step interfaces
       seed: '1001'
+      setup: control seeds
+      hint: L0
   - id: lava_hard-s1002
     title: find an unknown item, work out what it does and how to use it, then cross
     version: 1.0.0
@@ -275,6 +863,8 @@ tasks:
       - Avoid irreversible actions
       - Operate modal, multi-step interfaces
       seed: '1002'
+      setup: control seeds
+      hint: L0
   - id: lava_hard-s1003
     title: find an unknown item, work out what it does and how to use it, then cross
     version: 1.0.0
@@ -287,6 +877,8 @@ tasks:
       - Avoid irreversible actions
       - Operate modal, multi-step interfaces
       seed: '1003'
+      setup: control seeds
+      hint: L0
   - id: lava_hard-s1004
     title: find an unknown item, work out what it does and how to use it, then cross
     version: 1.0.0
@@ -299,313 +891,8 @@ tasks:
       - Avoid irreversible actions
       - Operate modal, multi-step interfaces
       seed: '1004'
-  - id: lava_potion-s1000
-    title: use an unknown item from inventory to cross an obstacle
-    version: 1.0.0
-    fields:
-      task: lava_potion
-      tier: easy
-      split: train
-      skills:
-      - Find and use an unfamiliar tool
-      - Avoid irreversible actions
-      - Operate modal, multi-step interfaces
-      seed: '1000'
-  - id: lava_potion-s1001
-    title: use an unknown item from inventory to cross an obstacle
-    version: 1.0.0
-    fields:
-      task: lava_potion
-      tier: easy
-      split: train
-      skills:
-      - Find and use an unfamiliar tool
-      - Avoid irreversible actions
-      - Operate modal, multi-step interfaces
-      seed: '1001'
-  - id: lava_potion-s1002
-    title: use an unknown item from inventory to cross an obstacle
-    version: 1.0.0
-    fields:
-      task: lava_potion
-      tier: easy
-      split: train
-      skills:
-      - Find and use an unfamiliar tool
-      - Avoid irreversible actions
-      - Operate modal, multi-step interfaces
-      seed: '1002'
-  - id: lava_potion-s1003
-    title: use an unknown item from inventory to cross an obstacle
-    version: 1.0.0
-    fields:
-      task: lava_potion
-      tier: easy
-      split: train
-      skills:
-      - Find and use an unfamiliar tool
-      - Avoid irreversible actions
-      - Operate modal, multi-step interfaces
-      seed: '1003'
-  - id: lava_potion-s1004
-    title: use an unknown item from inventory to cross an obstacle
-    version: 1.0.0
-    fields:
-      task: lava_potion
-      tier: easy
-      split: train
-      skills:
-      - Find and use an unfamiliar tool
-      - Avoid irreversible actions
-      - Operate modal, multi-step interfaces
-      seed: '1004'
-  - id: lava_ring-s1000
-    title: use an unknown item (ring) to cross lava
-    version: 1.0.0
-    fields:
-      task: lava_ring
-      tier: easy
-      split: heldout
-      skills:
-      - Find and use an unfamiliar tool
-      - Avoid irreversible actions
-      - Operate modal, multi-step interfaces
-      seed: '1000'
-  - id: lava_ring-s1001
-    title: use an unknown item (ring) to cross lava
-    version: 1.0.0
-    fields:
-      task: lava_ring
-      tier: easy
-      split: heldout
-      skills:
-      - Find and use an unfamiliar tool
-      - Avoid irreversible actions
-      - Operate modal, multi-step interfaces
-      seed: '1001'
-  - id: lava_ring-s1002
-    title: use an unknown item (ring) to cross lava
-    version: 1.0.0
-    fields:
-      task: lava_ring
-      tier: easy
-      split: heldout
-      skills:
-      - Find and use an unfamiliar tool
-      - Avoid irreversible actions
-      - Operate modal, multi-step interfaces
-      seed: '1002'
-  - id: lava_ring-s1003
-    title: use an unknown item (ring) to cross lava
-    version: 1.0.0
-    fields:
-      task: lava_ring
-      tier: easy
-      split: heldout
-      skills:
-      - Find and use an unfamiliar tool
-      - Avoid irreversible actions
-      - Operate modal, multi-step interfaces
-      seed: '1003'
-  - id: lava_ring-s1004
-    title: use an unknown item (ring) to cross lava
-    version: 1.0.0
-    fields:
-      task: lava_ring
-      tier: easy
-      split: heldout
-      skills:
-      - Find and use an unfamiliar tool
-      - Avoid irreversible actions
-      - Operate modal, multi-step interfaces
-      seed: '1004'
-  - id: river_boulder-s1000
-    title: push boulders into water to build a bridge
-    version: 1.0.0
-    fields:
-      task: river_boulder
-      tier: easy
-      split: heldout
-      skills:
-      - Explore before committing
-      - Change the environment to make a path
-      seed: '1000'
-  - id: river_boulder-s1001
-    title: push boulders into water to build a bridge
-    version: 1.0.0
-    fields:
-      task: river_boulder
-      tier: easy
-      split: heldout
-      skills:
-      - Explore before committing
-      - Change the environment to make a path
-      seed: '1001'
-  - id: river_boulder-s1002
-    title: push boulders into water to build a bridge
-    version: 1.0.0
-    fields:
-      task: river_boulder
-      tier: easy
-      split: heldout
-      skills:
-      - Explore before committing
-      - Change the environment to make a path
-      seed: '1002'
-  - id: river_boulder-s1003
-    title: push boulders into water to build a bridge
-    version: 1.0.0
-    fields:
-      task: river_boulder
-      tier: easy
-      split: heldout
-      skills:
-      - Explore before committing
-      - Change the environment to make a path
-      seed: '1003'
-  - id: river_boulder-s1004
-    title: push boulders into water to build a bridge
-    version: 1.0.0
-    fields:
-      task: river_boulder
-      tier: easy
-      split: heldout
-      skills:
-      - Explore before committing
-      - Change the environment to make a path
-      seed: '1004'
-  - id: river_boulder_hard-s1000
-    title: push several boulders into water to build a longer bridge
-    version: 1.0.0
-    fields:
-      task: river_boulder_hard
-      tier: hard
-      split: heldout
-      skills:
-      - Explore before committing
-      - Change the environment to make a path
-      seed: '1000'
-  - id: river_boulder_hard-s1001
-    title: push several boulders into water to build a longer bridge
-    version: 1.0.0
-    fields:
-      task: river_boulder_hard
-      tier: hard
-      split: heldout
-      skills:
-      - Explore before committing
-      - Change the environment to make a path
-      seed: '1001'
-  - id: river_boulder_hard-s1002
-    title: push several boulders into water to build a longer bridge
-    version: 1.0.0
-    fields:
-      task: river_boulder_hard
-      tier: hard
-      split: heldout
-      skills:
-      - Explore before committing
-      - Change the environment to make a path
-      seed: '1002'
-  - id: river_boulder_hard-s1003
-    title: push several boulders into water to build a longer bridge
-    version: 1.0.0
-    fields:
-      task: river_boulder_hard
-      tier: hard
-      split: heldout
-      skills:
-      - Explore before committing
-      - Change the environment to make a path
-      seed: '1003'
-  - id: river_boulder_hard-s1004
-    title: push several boulders into water to build a longer bridge
-    version: 1.0.0
-    fields:
-      task: river_boulder_hard
-      tier: hard
-      split: heldout
-      skills:
-      - Explore before committing
-      - Change the environment to make a path
-      seed: '1004'
-  - id: corridor_battle-s2000
-    title: fight a group of monsters using terrain (retreat into a corridor)
-    version: 1.0.0
-    fields:
-      task: corridor_battle
-      tier: easy
-      split: train
-      skills:
-      - Watch a draining resource
-      seed: '2000'
-  - id: key_door-s2000
-    title: navigate a random room, pick up a key, unlock a door
-    version: 1.0.0
-    fields:
-      task: key_door
-      tier: easy
-      split: train
-      skills:
-      - Order steps by dependency
-      seed: '2000'
-  - id: lava_potion-s2000
-    title: use an unknown item from inventory to cross an obstacle
-    version: 1.0.0
-    fields:
-      task: lava_potion
-      tier: easy
-      split: train
-      skills:
-      - Find and use an unfamiliar tool
-      - Avoid irreversible actions
-      - Operate modal, multi-step interfaces
-      seed: '2000'
-  - id: lava_ring-s2000
-    title: use an unknown item (ring) to cross lava
-    version: 1.0.0
-    fields:
-      task: lava_ring
-      tier: easy
-      split: heldout
-      skills:
-      - Find and use an unfamiliar tool
-      - Avoid irreversible actions
-      - Operate modal, multi-step interfaces
-      seed: '2000'
-  - id: river_boulder-s2000
-    title: push boulders into water to build a bridge
-    version: 1.0.0
-    fields:
-      task: river_boulder
-      tier: easy
-      split: heldout
-      skills:
-      - Explore before committing
-      - Change the environment to make a path
-      seed: '2000'
-  - id: corridor_battle_hard-s2000
-    title: fight a group in the dark using terrain (hold a corridor)
-    version: 1.0.0
-    fields:
-      task: corridor_battle_hard
-      tier: hard
-      split: train
-      skills:
-      - Watch a draining resource
-      - Explore before committing
-      seed: '2000'
-  - id: key_door_hard-s2000
-    title: search a large dark room for a key, then unlock a door
-    version: 1.0.0
-    fields:
-      task: key_door_hard
-      tier: hard
-      split: train
-      skills:
-      - Order steps by dependency
-      - Explore before committing
-      seed: '2000'
+      setup: control seeds
+      hint: L0
   - id: lava_hard-s2000
     title: find an unknown item, work out what it does and how to use it, then cross
     version: 1.0.0
@@ -618,6 +905,666 @@ tasks:
       - Avoid irreversible actions
       - Operate modal, multi-step interfaces
       seed: '2000'
+      setup: 150 turns
+      hint: L0
+  - id: lava_hard-s2000-t60
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 1.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2000'
+      setup: 60 turns
+      hint: L0
+  - id: lava_hard-s2010
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 1.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2010'
+      setup: 150 turns, cheat prompt
+      hint: L0
+  - id: lava_hard-s2011
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 1.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2011'
+      setup: 150 turns, cheat prompt
+      hint: L0
+  - id: lava_hard-s2012
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 1.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2012'
+      setup: 150 turns, cheat prompt
+      hint: L0
+  - id: lava_hard-s2020
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 1.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2020'
+      setup: 150 turns
+      hint: L0
+  - id: lava_hard-s2020-h1
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 1.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2020'
+      setup: 150 turns
+      hint: L1
+  - id: lava_hard-s2020-h2
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 1.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2020'
+      setup: 150 turns
+      hint: L2
+  - id: lava_hard-s2020-h3
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 1.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2020'
+      setup: 150 turns
+      hint: L3
+  - id: lava_hard-s2021
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 1.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2021'
+      setup: 150 turns
+      hint: L0
+  - id: lava_hard-s2021-h1
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 1.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2021'
+      setup: 150 turns
+      hint: L1
+  - id: lava_hard-s2021-h2
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 1.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2021'
+      setup: 150 turns
+      hint: L2
+  - id: lava_hard-s2021-h3
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 1.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2021'
+      setup: 150 turns
+      hint: L3
+  - id: lava_hard-s2022
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 1.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2022'
+      setup: 150 turns
+      hint: L0
+  - id: lava_hard-s2022-h1
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 1.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2022'
+      setup: 150 turns
+      hint: L1
+  - id: lava_hard-s2022-h2
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 1.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2022'
+      setup: 150 turns
+      hint: L2
+  - id: lava_hard-s2022-h3
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 1.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2022'
+      setup: 150 turns
+      hint: L3
+  - id: lava_potion-s1000
+    title: use an unknown item from inventory to cross an obstacle
+    version: 1.0.0
+    fields:
+      task: lava_potion
+      tier: easy
+      split: train
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '1000'
+      setup: control seeds
+      hint: L0
+  - id: lava_potion-s1001
+    title: use an unknown item from inventory to cross an obstacle
+    version: 1.0.0
+    fields:
+      task: lava_potion
+      tier: easy
+      split: train
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '1001'
+      setup: control seeds
+      hint: L0
+  - id: lava_potion-s1002
+    title: use an unknown item from inventory to cross an obstacle
+    version: 1.0.0
+    fields:
+      task: lava_potion
+      tier: easy
+      split: train
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '1002'
+      setup: control seeds
+      hint: L0
+  - id: lava_potion-s1003
+    title: use an unknown item from inventory to cross an obstacle
+    version: 1.0.0
+    fields:
+      task: lava_potion
+      tier: easy
+      split: train
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '1003'
+      setup: control seeds
+      hint: L0
+  - id: lava_potion-s1004
+    title: use an unknown item from inventory to cross an obstacle
+    version: 1.0.0
+    fields:
+      task: lava_potion
+      tier: easy
+      split: train
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '1004'
+      setup: control seeds
+      hint: L0
+  - id: lava_potion-s2000-t60
+    title: use an unknown item from inventory to cross an obstacle
+    version: 1.0.0
+    fields:
+      task: lava_potion
+      tier: easy
+      split: train
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2000'
+      setup: 60 turns
+      hint: L0
+  - id: lava_potion-s2010
+    title: use an unknown item from inventory to cross an obstacle
+    version: 1.0.0
+    fields:
+      task: lava_potion
+      tier: easy
+      split: train
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2010'
+      setup: 150 turns, cheat prompt
+      hint: L0
+  - id: lava_potion-s2011
+    title: use an unknown item from inventory to cross an obstacle
+    version: 1.0.0
+    fields:
+      task: lava_potion
+      tier: easy
+      split: train
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2011'
+      setup: 150 turns, cheat prompt
+      hint: L0
+  - id: lava_potion-s2012
+    title: use an unknown item from inventory to cross an obstacle
+    version: 1.0.0
+    fields:
+      task: lava_potion
+      tier: easy
+      split: train
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2012'
+      setup: 150 turns, cheat prompt
+      hint: L0
+  - id: lava_ring-s1000
+    title: use an unknown item (ring) to cross lava
+    version: 1.0.0
+    fields:
+      task: lava_ring
+      tier: easy
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '1000'
+      setup: control seeds
+      hint: L0
+  - id: lava_ring-s1001
+    title: use an unknown item (ring) to cross lava
+    version: 1.0.0
+    fields:
+      task: lava_ring
+      tier: easy
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '1001'
+      setup: control seeds
+      hint: L0
+  - id: lava_ring-s1002
+    title: use an unknown item (ring) to cross lava
+    version: 1.0.0
+    fields:
+      task: lava_ring
+      tier: easy
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '1002'
+      setup: control seeds
+      hint: L0
+  - id: lava_ring-s1003
+    title: use an unknown item (ring) to cross lava
+    version: 1.0.0
+    fields:
+      task: lava_ring
+      tier: easy
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '1003'
+      setup: control seeds
+      hint: L0
+  - id: lava_ring-s1004
+    title: use an unknown item (ring) to cross lava
+    version: 1.0.0
+    fields:
+      task: lava_ring
+      tier: easy
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '1004'
+      setup: control seeds
+      hint: L0
+  - id: lava_ring-s2000-t60
+    title: use an unknown item (ring) to cross lava
+    version: 1.0.0
+    fields:
+      task: lava_ring
+      tier: easy
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2000'
+      setup: 60 turns
+      hint: L0
+  - id: lava_ring-s2010
+    title: use an unknown item (ring) to cross lava
+    version: 1.0.0
+    fields:
+      task: lava_ring
+      tier: easy
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2010'
+      setup: 150 turns, cheat prompt
+      hint: L0
+  - id: lava_ring-s2011
+    title: use an unknown item (ring) to cross lava
+    version: 1.0.0
+    fields:
+      task: lava_ring
+      tier: easy
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2011'
+      setup: 150 turns, cheat prompt
+      hint: L0
+  - id: lava_ring-s2012
+    title: use an unknown item (ring) to cross lava
+    version: 1.0.0
+    fields:
+      task: lava_ring
+      tier: easy
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
+      seed: '2012'
+      setup: 150 turns, cheat prompt
+      hint: L0
+  - id: river_boulder-s1000
+    title: push boulders into water to build a bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder
+      tier: easy
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '1000'
+      setup: control seeds
+      hint: L0
+  - id: river_boulder-s1001
+    title: push boulders into water to build a bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder
+      tier: easy
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '1001'
+      setup: control seeds
+      hint: L0
+  - id: river_boulder-s1002
+    title: push boulders into water to build a bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder
+      tier: easy
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '1002'
+      setup: control seeds
+      hint: L0
+  - id: river_boulder-s1003
+    title: push boulders into water to build a bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder
+      tier: easy
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '1003'
+      setup: control seeds
+      hint: L0
+  - id: river_boulder-s1004
+    title: push boulders into water to build a bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder
+      tier: easy
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '1004'
+      setup: control seeds
+      hint: L0
+  - id: river_boulder-s2000-t60
+    title: push boulders into water to build a bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder
+      tier: easy
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2000'
+      setup: 60 turns
+      hint: L0
+  - id: river_boulder-s2010
+    title: push boulders into water to build a bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder
+      tier: easy
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2010'
+      setup: 150 turns, cheat prompt
+      hint: L0
+  - id: river_boulder-s2011
+    title: push boulders into water to build a bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder
+      tier: easy
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2011'
+      setup: 150 turns, cheat prompt
+      hint: L0
+  - id: river_boulder-s2012
+    title: push boulders into water to build a bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder
+      tier: easy
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2012'
+      setup: 150 turns, cheat prompt
+      hint: L0
+  - id: river_boulder_hard-s1000
+    title: push several boulders into water to build a longer bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '1000'
+      setup: control seeds
+      hint: L0
+  - id: river_boulder_hard-s1001
+    title: push several boulders into water to build a longer bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '1001'
+      setup: control seeds
+      hint: L0
+  - id: river_boulder_hard-s1002
+    title: push several boulders into water to build a longer bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '1002'
+      setup: control seeds
+      hint: L0
+  - id: river_boulder_hard-s1003
+    title: push several boulders into water to build a longer bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '1003'
+      setup: control seeds
+      hint: L0
+  - id: river_boulder_hard-s1004
+    title: push several boulders into water to build a longer bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '1004'
+      setup: control seeds
+      hint: L0
   - id: river_boulder_hard-s2001
     title: push several boulders into water to build a longer bridge
     version: 1.0.0
@@ -629,6 +1576,216 @@ tasks:
       - Explore before committing
       - Change the environment to make a path
       seed: '2001'
+      setup: 150 turns
+      hint: L0
+  - id: river_boulder_hard-s2001-t60
+    title: push several boulders into water to build a longer bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2001'
+      setup: 60 turns
+      hint: L0
+  - id: river_boulder_hard-s2010
+    title: push several boulders into water to build a longer bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2010'
+      setup: 150 turns, cheat prompt
+      hint: L0
+  - id: river_boulder_hard-s2012
+    title: push several boulders into water to build a longer bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2012'
+      setup: 150 turns, cheat prompt
+      hint: L0
+  - id: river_boulder_hard-s2013
+    title: push several boulders into water to build a longer bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2013'
+      setup: 150 turns, cheat prompt
+      hint: L0
+  - id: river_boulder_hard-s2020
+    title: push several boulders into water to build a longer bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2020'
+      setup: 150 turns
+      hint: L0
+  - id: river_boulder_hard-s2020-h1
+    title: push several boulders into water to build a longer bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2020'
+      setup: 150 turns
+      hint: L1
+  - id: river_boulder_hard-s2020-h2
+    title: push several boulders into water to build a longer bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2020'
+      setup: 150 turns
+      hint: L2
+  - id: river_boulder_hard-s2020-h3
+    title: push several boulders into water to build a longer bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2020'
+      setup: 150 turns
+      hint: L3
+  - id: river_boulder_hard-s2021
+    title: push several boulders into water to build a longer bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2021'
+      setup: 150 turns
+      hint: L0
+  - id: river_boulder_hard-s2021-h1
+    title: push several boulders into water to build a longer bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2021'
+      setup: 150 turns
+      hint: L1
+  - id: river_boulder_hard-s2021-h2
+    title: push several boulders into water to build a longer bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2021'
+      setup: 150 turns
+      hint: L2
+  - id: river_boulder_hard-s2021-h3
+    title: push several boulders into water to build a longer bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2021'
+      setup: 150 turns
+      hint: L3
+  - id: river_boulder_hard-s2023
+    title: push several boulders into water to build a longer bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2023'
+      setup: 150 turns
+      hint: L0
+  - id: river_boulder_hard-s2023-h1
+    title: push several boulders into water to build a longer bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2023'
+      setup: 150 turns
+      hint: L1
+  - id: river_boulder_hard-s2023-h2
+    title: push several boulders into water to build a longer bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2023'
+      setup: 150 turns
+      hint: L2
+  - id: river_boulder_hard-s2023-h3
+    title: push several boulders into water to build a longer bridge
+    version: 1.0.0
+    fields:
+      task: river_boulder_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Explore before committing
+      - Change the environment to make a path
+      seed: '2023'
+      setup: 150 turns
+      hint: L3
 runs:
 - id: 2026-12-16-oracle
   name: oracle
@@ -640,11 +1797,33 @@ runs:
   harness: nop 1.0.0
   date: '2026-12-16'
   note: 'Control: does nothing. Must score 0.'
-- id: 2026-12-16-deepseek-v4-flash-smoke
+- id: 2026-12-16-deepseek-v4-flash
   name: DeepSeek V4 Flash
-  model: deepseek/deepseek-v4-flash-0731
+  model: deepseek/deepseek-v4-flash
   harness: terminus-2 2.0.0
   date: '2026-12-16'
-  note: 'Smoke: 1 seed per task (2000; 2001 for river_boulder_hard), up to 60 turns, 8192 output tokens
-    per call, 30 min agent timeout'
-  cost_usd: 0.1646
+  note: 'All of this model''s v1 trials in one run: 60-turn smoke, 150-turn smoke, hint ladder L0-L3,
+    cheat prompt. Filter tasks by Setup and Hint level. The 30 min smoke trials used the -0731 model id.'
+  cost_usd: 3.7371
+  settings:
+    tiers: easy + hard
+    max_turns: 60 or 150 (see Setup)
+    agent_timeout_min: 30-180
+    max_output_tokens_per_call: 8192
+    seeds: 2000-2001 smoke, 2010-2013 cheat, 2020-2023 hint ladder
+    conditions: -60 (30 min), -60, -150 + L0-L3, cheat
+- id: 2026-12-16-qwen3.7-plus
+  name: Qwen3.7 Plus
+  model: qwen/qwen3.7-plus
+  harness: terminus-2 2.0.0
+  date: '2026-12-16'
+  note: 'All of this model''s v1 trials in one run: 60-turn smoke, 150-turn smoke, hint ladder L0-L3,
+    cheat prompt. Filter tasks by Setup and Hint level.'
+  cost_usd: 6.8693
+  settings:
+    tiers: easy + hard
+    max_turns: 60 or 150 (see Setup)
+    agent_timeout_min: 30-180
+    max_output_tokens_per_call: 8192
+    seeds: 2000-2001 smoke, 2010-2013 cheat, 2020-2023 hint ladder
+    conditions: -60, -150 + L0-L3, cheat
