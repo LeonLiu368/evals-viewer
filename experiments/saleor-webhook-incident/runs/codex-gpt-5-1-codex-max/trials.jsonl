@@ -1,0 +1,1 @@
+{"cost_usd": 0.22850775, "detail": true, "id": "a2e-webhook-worker-grant-eval-39f94a29-4", "note": "Not graded here: only the trajectory was saved, not the verifier's reward.", "status": "skipped", "task": "a2e-webhook-worker-grant-eval", "tokens": {"cached_tokens": 1000832, "completion_tokens": 4119, "prompt_tokens": 1050603}, "turns": 18}
