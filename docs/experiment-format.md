@@ -97,6 +97,12 @@ tasks:
 
 When a task changes (a fixed test, a clearer prompt), give it a `version`. Each trial records the version it ran on in `task_version`; `add_trial` and `evals-viewer add` fill that in from the task's version at the time, and the Harbor importer reads `version` from `task.toml`. When a task has trials on more than one version, the site shows a version dropdown on the experiment's task table and on the task's page, and marks tasks whose results are from an older version.
 
+### Baselines: oracle and noop
+
+A run whose `model`, `name` or `id` is `oracle` is the oracle baseline (it runs the reference solution, so every task should pass). One that is `nop`, `noop` or `no-op` is the noop baseline (it does nothing, so every task should fail). They check the tasks rather than a model: the site names them `oracle` and `noop` with their own icons, puts them first in the task table, and never counts them as the best run. `evals-viewer add harbor` names runs of Harbor's `oracle` and `nop` agents this way.
+
+Other runs are shown with their model's maker's logo, worked out from the model id (`openai/…`, `anthropic/…`, `qwen/…` and so on).
+
 ### Task sets
 
 When several experiments run the same task folders, put them in `task-sets/<name>/` once and point each experiment at them with `tasks.from: task-sets/<name>`. The site stores each file once however many tasks or experiments use it.

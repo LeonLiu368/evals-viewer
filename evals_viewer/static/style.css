@@ -396,13 +396,8 @@ td.wide { min-width: 200px; }
 /* Models: the maker's tile, then the model's id. */
 .model-name { display: inline-flex; align-items: center; gap: 7px; min-width: 0; vertical-align: middle; }
 .model-text { overflow-wrap: anywhere; }
-.model-tile { flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; font: 600 0.68rem/1 var(--sans);
-  background: hsl(var(--hue) 55% 40%); color: #fff; letter-spacing: 0; }
-.model-tile.plain { background: var(--sunk); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--rule-2); }
-:root[data-theme="dark"] .model-tile:not(.plain) { background: hsl(var(--hue) 45% 52%); color: #111; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .model-tile:not(.plain) { background: hsl(var(--hue) 45% 52%); color: #111; } }
-.chip.model .model-tile { width: 15px; height: 15px; font-size: 0.6rem; border-radius: 4px; }
-h2.model-name .model-tile { width: 22px; height: 22px; font-size: 0.8rem; }
+.model-tile { flex: none; display: inline-grid; place-items: center; font: 600 0.62rem/1 var(--sans); letter-spacing: 0;
+  background: var(--sunk); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--rule-2); }
 table.grid th.run-col { text-align: center; vertical-align: bottom; min-width: 150px; max-width: 240px; }
 table.grid th.run-col .model-name { justify-content: center; font-family: var(--mono); font-size: 0.8rem; }
 table.grid th.run-col a { color: var(--ink); font-weight: 500; }
@@ -429,3 +424,12 @@ table.grid td.center .cell { justify-content: center; }
 .box-body > :first-child { margin-top: 0; }
 .box-body > :last-child { margin-bottom: 0; }
 .panel .btn.more { justify-self: start; }
+
+.model-logo { flex: none; width: 16px; height: 16px; color: var(--ink); }
+.model-logo.baseline { stroke-width: 2; }
+.model-name.baseline .model-text { font-family: var(--sans); font-weight: 600; }
+.chip.model .model-logo { width: 13px; height: 13px; }
+h2.model-name .model-logo { width: 20px; height: 20px; }
+table.grid th.run-col.baseline { min-width: 90px; }
+.model-tile.plain { width: 16px; height: 16px; font-size: 0.62rem; border-radius: 4px; }
+.model-name .model-text { overflow-wrap: break-word; }

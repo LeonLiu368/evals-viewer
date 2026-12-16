@@ -156,6 +156,8 @@ const ICONS = {
   sun: "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4",
   moon: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",
   auto: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 3v18",
+  oracle: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.3 12.3l2.5 2.5 4.9-5.1",
+  noop: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.7 5.7l12.6 12.6",
 };
 function icon(name, cls = "") {
   return s("svg", { class: `icon ${cls}`, viewBox: "0 0 24 24", "aria-hidden": "true", fill: "none", stroke: "currentColor", "stroke-width": 1.8,
@@ -196,41 +198,52 @@ function avatar(name) {
   const hue = HUES[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % HUES.length];
   return h("span", { class: "who" }, h("span", { class: "avatar", style: `--hue:${hue}`, "aria-hidden": "true" }, name.charAt(0).toUpperCase()), name);
 }
-// Who made a model, from its id ("openai/gpt-5", "anthropic/claude-…", "qwen/qwen3-4b"), shown as a tile in that
-// maker's colour with its initial. Unknown makers get a grey tile with the model's own initial.
+// Who made a model, from its id ("openai/gpt-5", "anthropic/claude-…", "qwen/qwen3-4b"), shown as the maker's logo
+// (logos.js). A maker without a logo gets a small grey tile with the model's initial.
 const MAKERS = [
-  [/^openai\/|^(gpt|o[1-9]|codex|chatgpt)\b/i, "OpenAI", "O", 165],
-  [/^anthropic\/|claude/i, "Anthropic", "A", 22],
-  [/^google\/|gemini|gemma/i, "Google", "G", 215],
-  [/^(qwen|alibaba)\/|qwen|qwq/i, "Qwen", "Q", 262],
-  [/^meta(-llama)?\/|llama/i, "Meta", "M", 205],
-  [/^deepseek(-ai)?\/|deepseek/i, "DeepSeek", "D", 232],
-  [/^mistralai\/|mistral|mixtral|codestral|devstral/i, "Mistral", "M", 28],
-  [/^x-?ai\/|grok/i, "xAI", "X", null],
-  [/^(moonshotai|moonshot)\/|kimi/i, "Moonshot", "K", 280],
-  [/^(z-ai|zhipuai|thudm)\/|glm/i, "Zhipu", "Z", 190],
-  [/^nvidia\/|nemotron/i, "NVIDIA", "N", 95],
-  [/^microsoft\/|phi-?\d/i, "Microsoft", "M", 200],
+  [/^openai\/|^(gpt|o[1-9]|codex|chatgpt)\b/i, "OpenAI", "openai"],
+  [/^anthropic\/|claude/i, "Anthropic", "anthropic"],
+  [/gemini/i, "Google", "gemini"],
+  [/^google\/|gemma/i, "Google", "google"],
+  [/^(qwen|alibaba)\/|qwen|qwq/i, "Qwen", "qwen"],
+  [/^meta(-llama)?\/|llama/i, "Meta", "meta"],
+  [/^deepseek(-ai)?\/|deepseek/i, "DeepSeek", "deepseek"],
+  [/^mistralai\/|mistral|mixtral|codestral|devstral/i, "Mistral", "mistral"],
+  [/^x-?ai\/|grok/i, "xAI", "xai"],
+  [/kimi/i, "Moonshot", "kimi"],
+  [/^(moonshotai|moonshot)\//i, "Moonshot", "moonshot"],
+  [/^(z-ai|zhipuai|thudm)\/|glm/i, "Zhipu", "zhipu"],
+  [/^nvidia\/|nemotron/i, "NVIDIA", "nvidia"],
+  [/^microsoft\/|phi-?\d/i, "Microsoft", "microsoft"],
+  [/^cursor\/|composer/i, "Cursor", "cursor"],
+  [/^cohere\/|command-?[ra]/i, "Cohere", "cohere"],
 ];
 function maker(model) {
   const m = String(model || "");
   const hit = MAKERS.find(([re]) => re.test(m));
-  if (hit) return { name: hit[1], letter: hit[2], hue: hit[3] };
-  const base = m.split("/").pop() || "?";
-  return { name: m.includes("/") ? m.split("/")[0] : null, letter: base.charAt(0).toUpperCase(), hue: null };
+  if (hit && typeof LOGOS !== "undefined" && LOGOS[hit[2]]) return { name: hit[1], logo: LOGOS[hit[2]] };
+  return { name: hit ? hit[1] : m.includes("/") ? m.split("/")[0] : null, letter: (m.split("/").pop() || "?").charAt(0).toUpperCase() };
 }
 function modelTile(model, cls = "") {
   const mk = maker(model);
-  return h("span", { class: `model-tile ${mk.hue === null ? "plain" : ""} ${cls}`, style: mk.hue === null ? null : `--hue:${mk.hue}`,
-    title: mk.name || null, "aria-hidden": "true" }, mk.letter);
+  if (mk.logo) {
+    return s("svg", { class: `model-logo ${cls}`, viewBox: "0 0 24 24", fill: "currentColor", "fill-rule": "evenodd", role: "img", "aria-label": mk.name },
+      s("title", {}, mk.name), s("path", { d: mk.logo }));
+  }
+  return h("span", { class: `model-tile plain ${cls}`, title: mk.name || null, "aria-hidden": "true" }, mk.letter);
 }
-// A run's model with its maker's tile: the model id when there is one, else the run's name.
+// A run's icon: the oracle and noop baselines have their own, everything else its model's maker.
+const runIcon = (r, cls = "") => (r.baseline ? icon(r.baseline, `model-logo baseline ${cls}`) : modelTile(r.model || r.name, cls));
+// Long ids wrap after "/" and "-" rather than mid-word.
+const breakable = (text) => String(text).split(/(?<=[/-])/).flatMap((part, i) => (i ? [h("wbr", {}), part] : [part]));
+// A run's model with its icon: the model id when there is one, else the run's name.
 function modelName(r, { href, text } = {}) {
-  const label = text || r.model || r.name;
-  return h("span", { class: "model-name" }, modelTile(r.model || r.name), h(href ? "a" : "span", { class: "model-text", href, title: r.model || r.name }, label));
+  const label = text || (r.baseline ? r.name : r.model || r.name);
+  return h("span", { class: `model-name${r.baseline ? " baseline" : ""}` }, runIcon(r),
+    h(href ? "a" : "span", { class: "model-text", href, title: r.model || r.name }, breakable(label)));
 }
 // True when a run's name says nothing its model id doesn't ("qwen3-4b" for "local/qwen3-4b").
-const namesModel = (r) => !r.model || [r.model, r.model.split("/").pop()].some((m) => m.toLowerCase() === String(r.name || "").toLowerCase());
+const namesModel = (r) => !r.model || Boolean(r.baseline) || [r.model, r.model.split("/").pop()].some((m) => m.toLowerCase() === String(r.name || "").toLowerCase());
 const modelChip = (model) => h("span", { class: "chip model" }, modelTile(model), model);
 // "2" -> "v2"; a version that isn't a number is shown as it is.
 const vtag = (v) => (v === null || v === undefined ? "" : /^\d/.test(String(v)) ? `v${v}` : String(v));
@@ -390,7 +403,7 @@ async function viewHome(query) {
         h("td", { class: "mono-cell" }, trialsText(e.counts, e.finished, e.trials)),
         anyTok ? h("td", { class: "num mono-cell" }, big(e.tokens)) : null,
         anyCost ? h("td", { class: "num mono-cell" }, money(e.cost_usd)) : null,
-        h("td", { class: "num mono-cell" }, score(e.best_reward ?? e.reward)));
+        h("td", { class: "num mono-cell" }, score(e.best_reward)));
     }));
   }
   search.addEventListener("input", render);
@@ -438,14 +451,14 @@ async function viewExperiment(id, query) {
   const tokens = board.reduce((n, b) => n + (b.tokens || 0), 0);
   const dims = extraDims(board);
   const anyCost = board.some((b) => b.cost_usd);
-  const best = board[0];
+  const best = board.find((b) => !b.baseline && b.reward !== null) || null;
   show(
     pageHead({ crumbs: [h("a", { href: "#/" }, "Experiments")], title: x.title,
       chips: [chip(TYPES[x.type]?.name || x.type, "type"), x.source ? chip(x.source.name || x.source.url, "source", "source", x.source.url) : null,
         x.draft ? chip("draft", "draft", "pr", x.origin?.draft?.url) : null],
       meta: originMeta(x.origin), lede: x.description }),
     cards(
-      card("Best score", "score", score(x.best_reward ?? x.reward), best ? label(best) : null, best?.pass_rate !== null && best ? `${pct(best.pass_rate)} pass` : null),
+      card("Best score", "score", score(x.best_reward), best ? label(best) : board.length ? "baselines only" : null, best?.pass_rate !== null && best ? `${pct(best.pass_rate)} pass` : null),
       card("Trials", "trials", x.finished.toLocaleString(), x.finished !== x.trials ? `of ${x.trials.toLocaleString()} · ${(x.trials - x.finished).toLocaleString()} not run` : "all ran", resultsBar(x.counts)),
       card("Tasks", "tasks", x.task_count.toLocaleString(), plural(board.length, "run"), x.attempts > 1 ? `up to ${x.attempts} attempts` : null),
       tokens ? card("Tokens", "tokens", big(tokens), x.median_turns !== null ? `median ${x.median_turns} steps` : null, x.median_seconds ? `median ${dur(x.median_seconds)}` : null) : null,
@@ -456,7 +469,7 @@ async function viewExperiment(id, query) {
         h("th", { class: "num" }, "Pass"), dims.map((d) => h("th", { class: "num" }, d)), tokens ? h("th", { class: "num" }, "Tokens") : null, anyCost ? h("th", { class: "num" }, "Cost") : null,
         h("th", {}, "Date"), h("th", { class: "num" }, "Score"))),
         h("tbody", {}, board.map((b) => h("tr", {},
-          h("td", { class: "wide" }, h("span", { class: "model-name" }, modelTile(b.model || b.name), h("a", { class: "name", href: runURL(x.id, b.id) }, b.name)), b.note ? h("span", { class: "quiet small" }, ` ${b.note}`) : null,
+          h("td", { class: "wide" }, h("span", { class: "model-name" }, runIcon(b), h("a", { class: "name", href: runURL(x.id, b.id) }, b.name)), b.note ? h("span", { class: "quiet small" }, ` ${b.note}`) : null,
             namesModel(b) ? null : h("div", { class: "sub mono" }, b.model)),
           h("td", { class: "nowrap" }, b.harness || "–"),
           h("td", { class: "mono-cell" }, trialsText(b.counts, b.finished, b.trials)),
@@ -493,7 +506,9 @@ function filtersMenu(selects, onclear) {
   return { menu, update };
 }
 
-function gridSection(x, board, query) {
+function gridSection(x, allRuns, query) {
+  const rank = (b) => (b.baseline === "noop" ? 0 : b.baseline === "oracle" ? 1 : 2);
+  const board = [...allRuns].sort((a, b) => rank(a) - rank(b));
   const defs = x.fields || [], keys = defs.map((f) => f.key);
   const label = runLabels(board);
   const search = h("input", { type: "search", class: "search", value: query.get("q") || "", placeholder: "Search tasks", "aria-label": "Search tasks" });
@@ -525,7 +540,7 @@ function gridSection(x, board, query) {
   const colLabel = h("span", {});
   const columns = board.length > 1 ? h("details", { class: "menu" }, h("summary", { class: "btn" }, colLabel),
     h("div", { class: "menu-body" }, board.map((b) => h("label", { class: "check" }, h("input", { type: "checkbox", checked: true,
-      onchange: (e) => { if (e.target.checked) cols.add(b.id); else cols.delete(b.id); render(); } }), modelTile(b.model || b.name), label(b))))) : null;
+      onchange: (e) => { if (e.target.checked) cols.add(b.id); else cols.delete(b.id); render(); } }), runIcon(b), label(b))))) : null;
   const count = h("p", { class: "panel-sub", "aria-live": "polite" });
   const copy = h("button", { type: "button", class: "btn" }, "Copy as TSV");
   const head = h("thead"), body = h("tbody");
@@ -561,6 +576,7 @@ function gridSection(x, board, query) {
     const who = (o) => `${o.model || o.name}|${o.harness || ""}|${namesModel(o) ? "" : o.name}`;
     const twin = runs.filter((o) => who(o) === who(b)).length > 1;
     const sub = [b.harness, namesModel(b) ? null : b.name, twin ? b.note || day(b.date) : null].filter(Boolean);
+    if (b.baseline) return h("th", { class: "run-col baseline", title: `${b.name}${b.harness ? ` · ${b.harness}` : ""}${b.note ? ` · ${b.note}` : ""}` }, modelName(b, { href: runURL(x.id, b.id) }));
     return h("th", { class: "run-col", title: label(b) }, modelName(b, { href: runURL(x.id, b.id) }),
       sub.length ? h("div", { class: "sub" }, sub.join(" · ")) : null);
   }
@@ -893,7 +909,7 @@ async function trialPane(t, cur, tab) {
       d.agent ? h("p", { class: "quiet small" }, [d.agent.name, d.agent.version, d.agent.model_info?.name].filter(Boolean).join(" · ")) : null);
   }
   if (cur.task_version) numbers.append(h("span", { class: "version-tag" }, `task ${vtag(cur.task_version)}`));
-  return h("section", { class: "pane" }, h("div", { class: "pane-head" }, h("h2", { class: "model-name" }, modelTile(cur.model || cur.runName), cur.runName), numbers), d ? tabs : null, h("div", { class: "trial-body" }, body));
+  return h("section", { class: "pane" }, h("div", { class: "pane-head" }, h("h2", { class: "model-name" }, runIcon({ model: cur.model, name: cur.runName, baseline: cur.baseline }), cur.runName), numbers), d ? tabs : null, h("div", { class: "trial-body" }, body));
 }
 
 // One card per run: its name and numbers on one line, then a square for each of its trials on this task.
@@ -905,7 +921,7 @@ function runCard(t, r, list, cur, tab, versions) {
   const stat = (k, v) => h("span", {}, h("span", { class: "quiet" }, k, " "), v);
   return h("article", { class: `run-card${cur && cur.run === r.id ? " current" : ""}` },
     h("div", { class: "run-card-head" },
-      h("span", { class: "model-name" }, modelTile(r.model || r.name), h("a", { class: "name", href: runURL(t.experiment, r.id) }, list[0].runName)),
+      h("span", { class: "model-name" }, runIcon(r), h("a", { class: "name", href: runURL(t.experiment, r.id) }, list[0].runName)),
       namesModel(r) ? null : h("span", { class: "quiet small mono" }, r.model),
       r.harness ? h("span", { class: "quiet small" }, r.harness) : null,
       versions ? h("span", { class: "version-tag" }, [...new Set(list.map((tr) => tr.task_version).filter(Boolean))].sort(natural).map(vtag).join(", ") || "–") : null,
@@ -923,7 +939,7 @@ async function viewTask(exp, id, runId, trialId, tab) {
   if (fileState.key !== `${exp}/${id}`) { fileState.key = `${exp}/${id}`; fileState.path = undefined; }
   const runs = (await Promise.all(x.leaderboard.map((b) => getJSON(`data/e/${enc(exp)}/r/${enc(b.id)}.json`).catch(() => null)))).filter(Boolean);
   const label = runLabels(runs);
-  const every = runs.map((r) => [r, r.trial_rows.filter((tr) => tr.task === id).map((tr) => ({ ...tr, run: r.id, runName: label(r), model: r.model }))]);
+  const every = runs.map((r) => [r, r.trial_rows.filter((tr) => tr.task === id).map((tr) => ({ ...tr, run: r.id, runName: label(r), model: r.model, baseline: r.baseline }))]);
   // Which version of the task to show results for, when its trials ran on more than one.
   const current = t.version !== undefined && t.version !== null ? String(t.version) : null;
   const versions = [...new Set([current, ...every.flatMap(([, l]) => l.map((tr) => tr.task_version))].filter((v) => v !== undefined && v !== null).map(String))].sort(natural).reverse();
@@ -940,7 +956,7 @@ async function viewTask(exp, id, runId, trialId, tab) {
   const scored = trials.filter((tr) => typeof tr.reward === "number" && tr.status !== "skipped" && tr.status !== "error");
   const secs = trials.map((tr) => tr.seconds).filter((v) => typeof v === "number").sort((a, b) => a - b);
   const tok = trials.reduce((n, tr) => n + (tr.tokens ? (tr.tokens.input || 0) + (tr.tokens.output || 0) : 0), 0);
-  const bestRun = byRun.map(([r, l]) => { const sc = l.filter((tr) => typeof tr.reward === "number" && tr.status !== "error");
+  const bestRun = byRun.filter(([r]) => !r.baseline).map(([r, l]) => { const sc = l.filter((tr) => typeof tr.reward === "number" && tr.status !== "error");
     return [l[0].runName, sc.length ? sc.reduce((a, tr) => a + tr.reward, 0) / sc.length : null]; }).filter(([, v]) => v !== null).sort((a, b) => b[1] - a[1])[0];
   const defs = x.fields || [];
   const fieldChips = defs.flatMap((f) => [].concat(t.fields?.[f.key] ?? []).map(String).filter(Boolean)
@@ -972,7 +988,7 @@ async function viewRuns() {
       h("th", {}, "Trials"), h("th", { class: "num" }, "Pass"), h("th", { class: "num" }, "Avg steps"), anyTok ? h("th", { class: "num" }, "Tokens") : null,
       anyCost ? h("th", { class: "num" }, "Cost") : null, h("th", {}, "Date"), h("th", { class: "num" }, "Score"))),
       h("tbody", {}, runs.map((r) => h("tr", {},
-        h("td", { class: "wide" }, h("span", { class: "model-name" }, modelTile(r.model || r.name), h("a", { class: "name", href: runURL(r.experiment, r.id) }, labels[r.experiment]?.(r) || r.name)),
+        h("td", { class: "wide" }, h("span", { class: "model-name" }, runIcon(r), h("a", { class: "name", href: runURL(r.experiment, r.id) }, labels[r.experiment]?.(r) || r.name)),
           namesModel(r) ? null : h("div", { class: "sub mono" }, r.model)),
         h("td", { class: "clip" }, h("a", { href: expURL(r.experiment), title: expTitle(r.experiment) }, expTitle(r.experiment))),
         h("td", { class: "nowrap" }, r.harness || "–"),

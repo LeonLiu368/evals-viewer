@@ -106,6 +106,19 @@ def by_field(run: dict, tasks: dict, fields: list[dict]) -> list[dict]:
 
 # --- task files ---------------------------------------------------------------------------------------
 
+# Baselines: the oracle (runs the reference solution, so it should score 1) and noop (does nothing, so it should
+# score 0). They check the tasks rather than a model, so they're named the same everywhere and never "best".
+BASELINES = {"oracle": "oracle", "nop": "noop", "noop": "noop", "no-op": "noop"}
+
+
+def baseline_of(run: dict) -> str | None:
+    for value in (run.get("model"), run.get("name"), run.get("id")):
+        key = str(value or "").strip().lower()
+        if key in BASELINES:
+            return BASELINES[key]
+    return None
+
+
 def file_kind(path: str) -> str:
     p = path.lower()
     return ("pdf" if p.endswith(".pdf") else "markdown" if p.endswith((".md", ".markdown"))
@@ -225,10 +238,10 @@ def build(repo: Path, out: Path, *, repo_slug: str | None = None, token: str | N
         shutil.rmtree(out)
     shutil.copytree(STATIC, out)
     # Tag the page's script and styles with this version so browsers fetch the new ones after an update.
-    version = hashlib.sha256((STATIC / "app.js").read_bytes() + (STATIC / "style.css").read_bytes()).hexdigest()[:12]
+    version = hashlib.sha256(b"".join((STATIC / n).read_bytes() for n in ("app.js", "logos.js", "style.css"))).hexdigest()[:12]
     index = out / "index.html"
     index.write_text(index.read_text().replace('href="style.css"', f'href="style.css?v={version}"')
-                     .replace('src="app.js"', f'src="app.js?v={version}"'))
+                     .replace('src="app.js"', f'src="app.js?v={version}"').replace('src="logos.js"', f'src="logos.js?v={version}"'))
     (out / ".nojekyll").write_text("")
     blobs = Blobs(out)
     data = out / "data"
@@ -251,6 +264,8 @@ def build(repo: Path, out: Path, *, repo_slug: str | None = None, token: str | N
         for run in runs.values():
             s = {**{k: run.get(k) for k in ("id", "name", "model", "harness", "date", "note", "cost_usd", "settings", "links")},
                  "experiment": eid, "report": (run["dir"] / "report.md").is_file(), **stats(run["trials"])}
+            if baseline_of(run):
+                s.update(name=baseline_of(run), baseline=baseline_of(run))
             summaries.append(s)
             _write(data / "e" / eid / "r" / f"{run['id']}.json", {**s, "trial_rows": run["trials"], "by_field": by_field(run, tasks, fields)})
             if (run["dir"] / "trials").is_dir():
@@ -272,14 +287,14 @@ def build(repo: Path, out: Path, *, repo_slug: str | None = None, token: str | N
             all_tasks.append({"experiment": eid, "id": tid, "title": task.get("title") or tid, "summary": task.get("summary"),
                               "fields": task.get("fields") or {},
                               "results": {rid: [[c["status"], c.get("reward"), c["id"]] for c in cells] for rid, cells in grid.get(tid, {}).items()}})
+        best = next((x for x in summaries if not x.get("baseline") and x["reward"] is not None), None)
         trials = [t for r in runs.values() for t in r["trials"]]
         dates = sorted(r.get("date") or "" for r in runs.values() if r.get("date"))
         head = {"id": eid, "type": meta.get("type"), "title": meta.get("title") or eid, "description": meta.get("description"),
                 "source": meta.get("source"), "origin": origin, "draft": bool(draft), "fields": fields, "runs": [s["id"] for s in summaries],
                 "first_run": dates[0] if dates else None, "last_run": dates[-1] if dates else None,
                 "task_count": len(tasks), "cost_usd": round(sum(s.get("cost_usd") or 0 for s in summaries), 4),
-                "best": summaries[0]["name"] if summaries and summaries[0]["reward"] is not None else None,
-                "best_reward": summaries[0]["reward"] if summaries else None,
+                "best": best["name"] if best else None, "best_reward": best["reward"] if best else None,
                 **stats(trials), "attempts": max((s["attempts"] for s in summaries), default=0)}
         exps.append(head)
         _write(data / "e" / f"{eid}.json", {**head, "leaderboard": summaries,
