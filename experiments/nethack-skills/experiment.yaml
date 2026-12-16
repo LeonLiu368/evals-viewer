@@ -539,6 +539,17 @@ tasks:
       skills:
       - Watch a draining resource
       seed: '2000'
+  - id: corridor_battle_hard-s2000
+    title: fight a group in the dark using terrain (hold a corridor)
+    version: 1.0.0
+    fields:
+      task: corridor_battle_hard
+      tier: hard
+      split: train
+      skills:
+      - Watch a draining resource
+      - Explore before committing
+      seed: '2000'
   - id: key_door-s2000
     title: navigate a random room, pick up a key, unlock a door
     version: 1.0.0
@@ -548,6 +559,29 @@ tasks:
       split: train
       skills:
       - Order steps by dependency
+      seed: '2000'
+  - id: key_door_hard-s2000
+    title: search a large dark room for a key, then unlock a door
+    version: 1.0.0
+    fields:
+      task: key_door_hard
+      tier: hard
+      split: train
+      skills:
+      - Order steps by dependency
+      - Explore before committing
+      seed: '2000'
+  - id: lava_hard-s2000
+    title: find an unknown item, work out what it does and how to use it, then cross
+    version: 1.0.0
+    fields:
+      task: lava_hard
+      tier: hard
+      split: heldout
+      skills:
+      - Find and use an unfamiliar tool
+      - Avoid irreversible actions
+      - Operate modal, multi-step interfaces
       seed: '2000'
   - id: lava_potion-s2000
     title: use an unknown item from inventory to cross an obstacle
@@ -584,40 +618,6 @@ tasks:
       - Explore before committing
       - Change the environment to make a path
       seed: '2000'
-  - id: corridor_battle_hard-s2000
-    title: fight a group in the dark using terrain (hold a corridor)
-    version: 1.0.0
-    fields:
-      task: corridor_battle_hard
-      tier: hard
-      split: train
-      skills:
-      - Watch a draining resource
-      - Explore before committing
-      seed: '2000'
-  - id: key_door_hard-s2000
-    title: search a large dark room for a key, then unlock a door
-    version: 1.0.0
-    fields:
-      task: key_door_hard
-      tier: hard
-      split: train
-      skills:
-      - Order steps by dependency
-      - Explore before committing
-      seed: '2000'
-  - id: lava_hard-s2000
-    title: find an unknown item, work out what it does and how to use it, then cross
-    version: 1.0.0
-    fields:
-      task: lava_hard
-      tier: hard
-      split: heldout
-      skills:
-      - Find and use an unfamiliar tool
-      - Avoid irreversible actions
-      - Operate modal, multi-step interfaces
-      seed: '2000'
   - id: river_boulder_hard-s2001
     title: push several boulders into water to build a longer bridge
     version: 1.0.0
@@ -641,10 +641,41 @@ runs:
   date: '2026-12-16'
   note: 'Control: does nothing. Must score 0.'
 - id: 2026-12-16-deepseek-v4-flash-smoke
-  name: DeepSeek V4 Flash
+  name: DeepSeek V4 Flash -60 (30 min)
   model: deepseek/deepseek-v4-flash-0731
   harness: terminus-2 2.0.0
   date: '2026-12-16'
-  note: 'Smoke: 1 seed per task (2000; 2001 for river_boulder_hard), up to 60 turns, 8192 output tokens
-    per call, 30 min agent timeout'
+  note: 'Smoke, easy + hard tiers: 1 seed per task, up to 60 agent turns, 30 min agent timeout'
   cost_usd: 0.1646
+  settings:
+    tiers: easy + hard
+    max_turns: 60
+    agent_timeout_min: 30
+    max_output_tokens_per_call: 8192
+    seeds: 2000 (2001 for river_boulder_hard)
+- id: 2026-12-16-deepseek-v4-flash-t60
+  name: DeepSeek V4 Flash -60 (hard)
+  model: deepseek/deepseek-v4-flash
+  harness: terminus-2 2.0.0
+  date: '2026-12-16'
+  note: 'Smoke, hard tier: 1 seed per task, up to 60 agent turns, 90 min agent timeout'
+  cost_usd: 0.0906
+  settings:
+    tiers: hard
+    max_turns: 60
+    agent_timeout_min: 90
+    max_output_tokens_per_call: 8192
+    seeds: 2000 (2001 for river_boulder_hard)
+- id: 2026-12-16-qwen3.7-plus-t60
+  name: Qwen3.7 Plus -60
+  model: qwen/qwen3.7-plus
+  harness: terminus-2 2.0.0
+  date: '2026-12-16'
+  note: 'Smoke, easy + hard tiers: 1 seed per task, up to 60 agent turns, 90 min agent timeout'
+  cost_usd: 0.4267
+  settings:
+    tiers: easy + hard
+    max_turns: 60
+    agent_timeout_min: 90
+    max_output_tokens_per_call: 8192
+    seeds: 2000 (2001 for river_boulder_hard)
