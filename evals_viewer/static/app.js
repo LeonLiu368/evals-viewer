@@ -304,8 +304,13 @@ function passCurve(outcomes) {
 // Percentages to one decimal below 10%, so 1.3% and 0.4% don't both read "1%".
 const pctFine = (v) => (v === null || v === undefined ? "–" : v > 0 && v < 0.1 ? `${(v * 100).toFixed(1)}%` : `${Math.round(v * 100)}%`);
 // One series per model: runs of the same model, harness and settings are attempts at the same tasks, so they
-// pool (Oddish-style); a run without a model is its own series. The oracle and nop baselines are left out.
-function passSeries(runs, rows, label) {
+// pool (Oddish-style); a run without a model is its own series. When the tasks have a `seed` field, the seeds of
+// one task (every other field the same) are attempts at it too. The oracle and nop baselines are left out.
+const seedless = (defs) => (defs || []).some((f) => f.key === "seed")
+  ? (row) => JSON.stringify(Object.entries(row.fields || {}).filter(([k]) => k !== "seed").sort(([a], [b]) => (a < b ? -1 : 1)))
+  : (row) => row.task;
+function passSeries(runs, rows, label, defs) {
+  const problem = seedless(defs);
   const groups = new Map();
   for (const r of runs.filter((b) => !b.baseline)) {
     const key = r.model ? `${r.model}|${r.harness || ""}|${JSON.stringify(r.settings || {})}` : `run:${r.id}`;
@@ -315,20 +320,20 @@ function passSeries(runs, rows, label) {
   for (const g of groups.values()) {
     for (const row of rows) {
       const tries = g.runs.flatMap((r) => (row.cells?.[r.id] || [])).filter((c) => c.status !== "skipped").map((c) => c.status === "pass");
-      if (tries.length) g.outcomes.set(row.task, tries);
+      if (tries.length) g.outcomes.set(problem(row), [...(g.outcomes.get(problem(row)) || []), ...tries]);
     }
   }
-  return [...groups.values()].map((g, i) => ({ run: g.runs[0], runs: g.runs, color: SERIES[i % SERIES.length],
+  return [...groups.values()].map((g, i) => ({ run: g.runs[0], runs: g.runs, color: SERIES[i % SERIES.length], dashed: i >= SERIES.length,
     name: g.runs.length > 1 ? g.runs[0].model.split("/").pop() : label(g.runs[0]), points: passCurve(g.outcomes) }))
     .filter((sr) => sr.points.length);
 }
-function passAtK(series, { curveOnly = false } = {}) {
+function passAtK(series, { curveOnly = false, seeds = false } = {}) {
   if (!series.length) return null;
   const K = Math.max(...series.map((sr) => sr.points.length));
   if (K === 1 && curveOnly) return null;
   const legend = h("div", { class: "pk-legend" }, series.map((sr) => {
     const first = sr.points[0], last = sr.points[sr.points.length - 1];
-    return h("div", { class: "pk-item", "data-series": sr.color }, h("i", { style: `background:${sr.color}` }), runIcon(sr.run),
+    return h("div", { class: "pk-item", "data-series": sr.name }, h("i", { class: sr.dashed ? "dashed" : null, style: `background:${sr.color};color:${sr.color}` }), runIcon(sr.run),
       h("span", { class: "pk-name", title: sr.runs.map((r) => r.name).join(", ") }, sr.name,
         sr.runs.length > 1 ? h("span", { class: "quiet" }, ` · ${sr.runs.length} runs`) : null),
       h("span", { class: "pk-vals mono-cell" }, `${pctFine(first.value)}`, last.k > 1 ? h("span", { class: "quiet" }, ` → ${pctFine(last.value)} @${last.k}`) : null));
@@ -357,7 +362,8 @@ function passAtK(series, { curveOnly = false } = {}) {
     cross,
     series.map((sr) => {
       const pts = sr.points.map((p) => [x(p.k), y(p.value)]);
-      return s("g", { "data-series": sr.color }, s("polyline", { points: pts.map((pt) => pt.join(",")).join(" "), fill: "none", stroke: sr.color, "stroke-width": 2.2, "stroke-linejoin": "round" }),
+      return s("g", { "data-series": sr.name }, s("polyline", { points: pts.map((pt) => pt.join(",")).join(" "), fill: "none", stroke: sr.color, "stroke-width": 2.2, "stroke-linejoin": "round",
+        "stroke-dasharray": sr.dashed ? "6 4" : null }),
         pts.map(([px, py]) => s("circle", { cx: px, cy: py, r: 3.6, fill: sr.color, class: "pk-dot" })));
     }));
   const plot = h("div", { class: "pk-plot" }, svg, tip, h("div", { class: "pk-axis quiet small" }, "k attempts"));
@@ -384,7 +390,7 @@ function passAtK(series, { curveOnly = false } = {}) {
   });
   legend.addEventListener("pointerleave", () => svg.querySelectorAll("g.dim").forEach((g) => g.classList.remove("dim")));
   plot.addEventListener("pointerleave", () => { tip.hidden = true; cross.setAttribute("x1", -10); cross.setAttribute("x2", -10); });
-  return panelBox(h("h2", {}, "Pass@k"), null, h("p", { class: "panel-sub" }, `Chance at least one of k attempts passes, each model over its tasks with ${series.every((sr) => sr.points.length === K) ? `${K} attempts` : "its most attempts"}${series.some((sr) => sr.points[0].tasks < sr.points[0].of) ? ` (${series.map((sr) => `${sr.points[0].tasks} of ${sr.points[0].of}`).join(", ")})` : ""}.`),
+  return panelBox(h("h2", {}, "Pass@k"), null, h("p", { class: "panel-sub" }, `Chance at least one of k attempts passes${seeds ? " (a task's seeds count as attempts)" : ""}, each model over its tasks with ${series.every((sr) => sr.points.length === K) ? `${K} attempts` : "its most attempts"}${series.some((sr) => sr.points[0].tasks < sr.points[0].of) ? ` (${series.map((sr) => `${sr.points[0].tasks} of ${sr.points[0].of}`).join(", ")})` : ""}.`),
     h("div", { class: "pk" }, plot, legend));
 }
 
@@ -571,7 +577,7 @@ async function viewExperiment(id, query) {
           h("td", { class: "small nowrap" }, day(b.date)),
           h("td", { class: "num mono-cell" }, score(b.reward)))))))),
       null),
-    passAtK(passSeries(board, x.rows, label)),
+    passAtK(passSeries(board, x.rows, label, x.fields), { seeds: (x.fields || []).some((f) => f.key === "seed") }),
     gridSection(x, board, query));
 }
 
