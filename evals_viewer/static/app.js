@@ -138,6 +138,8 @@ function key(counts) {
 }
 // Line icons, 24×24, drawn with the current text colour.
 const ICONS = {
+  expand: "M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6",
+  collapse: "M9 4v5H4M15 20v-5h5M4 4l5 5M20 20l-5-5",
   experiment: "M9 3h6M10 3v6l-5.5 9.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3M7.5 14h9",
   tasks: "M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01",
   runs: "M7 4.5v15l12-7.5z",
@@ -165,6 +167,7 @@ const ICONS = {
   oracle: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.3 12.3l2.5 2.5 4.9-5.1",
   nop: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.7 5.7l12.6 12.6",
 };
+const GITHUB_MARK = "M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z";
 function icon(name, cls = "") {
   return s("svg", { class: `icon ${cls}`, viewBox: "0 0 24 24", "aria-hidden": "true", fill: "none", stroke: "currentColor", "stroke-width": 1.8,
     "stroke-linecap": "round", "stroke-linejoin": "round" }, s("path", { d: ICONS[name] || "" }));
@@ -1123,6 +1126,48 @@ function slideIn(pane, key, trialIndex, tabIndex) {
   for (const el of pane.querySelectorAll(whole ? ".pane-head, .tabs, .trial-body" : ".trial-body")) el.classList.add(dir > 0 ? "slide-next" : "slide-prev");
 }
 
+// The workspace remembers, for this viewer, how wide the files pane is and whether the trial is expanded.
+const LAYOUT_KEY = "evals-viewer:workspace";
+const layout = (() => { try { return { split: 46, expanded: false, ...JSON.parse(localStorage.getItem(LAYOUT_KEY) || "{}") }; } catch { return { split: 46, expanded: false }; } })();
+const saveLayout = () => { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout)); } catch { /* private window: forget it */ } };
+const clampSplit = (v) => Math.min(75, Math.max(20, v));
+
+// A bar between the panes: drag it (or focus it and use ← →) to share the width; double-click puts it back.
+function splitHandle(ws) {
+  const handle = h("div", { class: "ws-handle", role: "separator", "aria-orientation": "vertical", "aria-label": "Resize the files and trial panes",
+    tabindex: "0", "aria-valuemin": "20", "aria-valuemax": "75", title: "Drag to resize · double-click to reset" });
+  const set = (v) => { layout.split = clampSplit(v); ws.style.setProperty("--split", `${layout.split}%`); handle.setAttribute("aria-valuenow", String(Math.round(layout.split))); };
+  set(layout.split);
+  handle.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); handle.setPointerCapture(e.pointerId); ws.classList.add("resizing");
+    const r = ws.getBoundingClientRect();
+    const move = (ev) => set(((ev.clientX - r.left) / r.width) * 100);
+    const up = () => { handle.removeEventListener("pointermove", move); ws.classList.remove("resizing"); saveLayout(); };
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", up, { once: true });
+    handle.addEventListener("pointercancel", up, { once: true });
+  });
+  handle.addEventListener("keydown", (e) => {
+    const d = e.key === "ArrowLeft" ? -2 : e.key === "ArrowRight" ? 2 : 0;
+    if (d) { e.preventDefault(); set(layout.split + d); saveLayout(); }
+  });
+  handle.addEventListener("dblclick", () => { set(46); saveLayout(); });
+  return handle;
+}
+// A button on the trial that gives it the workspace's whole width, and back.
+function expandButton(ws) {
+  const btn = h("button", { type: "button", class: "btn icon-btn ws-expand" });
+  const draw = () => {
+    ws.classList.toggle("expanded", layout.expanded);
+    btn.replaceChildren(icon(layout.expanded ? "collapse" : "expand"));
+    const label = layout.expanded ? "Show the files beside the trial" : "Expand the trial to full width";
+    btn.setAttribute("aria-label", label); btn.title = label; btn.setAttribute("aria-pressed", String(layout.expanded));
+  };
+  btn.addEventListener("click", () => { layout.expanded = !layout.expanded; saveLayout(); draw(); });
+  draw();
+  return btn;
+}
+
 // The task's files stay as they were (open file, scroll) while you move between its trials.
 const filesKeep = { key: null, el: null };
 function keptFiles(t) {
@@ -1190,6 +1235,12 @@ async function viewTask(exp, id, runId, trialId, tab) {
   const tok = trials.reduce((n, tr) => n + (tr.tokens ? (tr.tokens.input || 0) + (tr.tokens.output || 0) : 0), 0);
   const bestRun = byRun.filter(([r]) => !r.baseline).map(([r, l]) => { const sc = l.filter((tr) => typeof tr.reward === "number" && tr.status !== "error");
     return [l[0].runName, sc.length ? sc.reduce((a, tr) => a + tr.reward, 0) / sc.length : null]; }).filter(([, v]) => v !== null).sort((a, b) => b[1] - a[1])[0];
+  // The files and the trial side by side, each scrolling on its own; the page opens on them for a trajectory.
+  const workspace = h("div", { class: `workspace${t.files.length ? "" : " solo"}`, "data-focus": right.dataset.tab === "steps" ? "trajectory" : null });
+  if (t.files.length) {
+    workspace.append(keptFiles(t), splitHandle(workspace), right);
+    right.querySelector(".pane-title")?.append(expandButton(workspace));
+  } else workspace.append(right);
   const defs = x.fields || [];
   const fieldChips = defs.flatMap((f) => [].concat(t.fields?.[f.key] ?? []).map(String).filter(Boolean)
     .map((v) => chip(bare(v) && !f.many ? `${lowerFirst(f.name)} ${v}` : v, "field", null)));
@@ -1206,9 +1257,7 @@ async function viewTask(exp, id, runId, trialId, tab) {
     byRun.length || versionSel ? h("section", {}, h("div", { class: "section-head" }, h("h2", {}, "Runs"), h("span", { class: "count" }, `${plural(byRun.length, "run")} · ${plural(trials.length, "trial")}`),
       versionSel ? h("div", { class: "toolbar end" }, versionSel) : null),
       h("div", { class: "run-cards" }, byRun.map(([r, l]) => runCard(t, r, l, cur, tab, Boolean(versionSel))))) : null,
-    // The files and the trial side by side, each scrolling on its own; the page opens on them for a trajectory.
-    h("div", { class: `workspace${t.files.length ? "" : " solo"}`, "data-focus": right.dataset.tab === "steps" ? "trajectory" : null },
-      t.files.length ? keptFiles(t) : null, right));
+    workspace);
   restoreFiles();
 }
 
@@ -1338,10 +1387,11 @@ async function navigate() {
   }
   document.title = SITE.title;
   document.getElementById("site-title").textContent = SITE.title;
-  const links = [...(SITE.links || [])];
-  if (SITE.repo) links.push({ label: "GitHub", url: `https://github.com/${SITE.repo}` });
-  document.getElementById("site-links").replaceChildren(...links.map((l) => h("a", { href: l.url }, l.label)));
-  document.getElementById("colophon").replaceChildren(`Built ${day(SITE.generated)}`);
+  document.getElementById("site-links").replaceChildren(...(SITE.links || []).map((l) => h("a", { href: l.url }, l.label)));
+  // Footer: just the GitHub mark, linking to the repository the site is built from.
+  document.getElementById("colophon").replaceChildren(...(SITE.repo ? [h("a", { class: "gh-mark", href: `https://github.com/${SITE.repo}`,
+    "aria-label": `${SITE.repo} on GitHub`, title: `${SITE.repo} on GitHub` },
+    s("svg", { viewBox: "0 0 16 16", "aria-hidden": "true", fill: "currentColor" }, s("path", { d: GITHUB_MARK })))] : []));
   // Theme: auto (follow the OS), light or dark; the choice is kept in this browser only.
   const THEMES = [["auto", "Auto", "auto"], ["light", "Light", "sun"], ["dark", "Dark", "moon"]];
   const themeBtn = document.getElementById("theme");

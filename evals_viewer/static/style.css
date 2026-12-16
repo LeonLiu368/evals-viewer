@@ -88,7 +88,11 @@ main { display: grid; gap: 30px; padding-block: 24px 56px; }
 main:focus { outline: none; }
 main > *, section > * { min-width: 0; }
 section { display: grid; gap: 10px; }
-.colophon { padding-block: 22px 44px; border-top: 1px solid var(--rule); color: var(--quiet); font-size: 0.84rem; }
+.colophon { padding-block: 22px 44px; border-top: 1px solid var(--rule); color: var(--quiet); font-size: 0.84rem; display: flex; justify-content: center; }
+.colophon:empty { display: none; }
+.gh-mark { display: inline-flex; padding: 6px; border-radius: 999px; color: var(--quiet); }
+.gh-mark:hover, .gh-mark:focus-visible { color: var(--ink); }
+.gh-mark svg { width: 22px; height: 22px; display: block; }
 
 .crumbs { font-size: 0.88rem; color: var(--quiet); }
 .crumbs a { color: var(--ink-2); }
@@ -197,13 +201,25 @@ details.menu .menu-body { position: absolute; z-index: 20; top: calc(100% + 4px)
 /* ---- one task: its files beside a trial -------------------------------------------------------- */
 
 /* The files and a trial side by side, wider than the page, one screen tall, each pane scrolling on its own. */
-.workspace { --ws: min(calc(100vw - 48px), 1760px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 14px;
+.workspace { --ws: min(calc(100vw - 48px), 1760px); --split: 46%; display: grid; grid-template-columns: minmax(0, var(--split)) 14px minmax(0, 1fr); gap: 0;
   width: var(--ws); margin-left: calc((100% - var(--ws)) / 2); height: calc(100vh - 28px); min-height: 520px; scroll-margin-top: 14px; }
 .workspace > .pane { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .workspace .files { flex: 1; min-height: 0; }
 .workspace .file-list, .workspace .viewer { overflow: auto; min-height: 0; }
 .workspace .trial-body { flex: 1; min-height: 0; overflow: auto; align-content: start; overscroll-behavior: contain; }
 .workspace.solo { grid-template-columns: minmax(0, 1fr); width: auto; margin-left: 0; height: auto; min-height: 0; }
+/* The bar between the panes, and the trial on its own. */
+.ws-handle { position: relative; cursor: col-resize; touch-action: none; outline: none; }
+.ws-handle::before { content: ""; position: absolute; top: 50%; left: 50%; width: 4px; height: 40px; margin: -20px 0 0 -2px; border-radius: 2px; background: var(--rule-2); transition: background 0.15s, height 0.15s; }
+.ws-handle:hover::before, .ws-handle:focus-visible::before, .workspace.resizing .ws-handle::before { background: var(--ink-2); height: 64px; margin-top: -32px; }
+.workspace.resizing { cursor: col-resize; user-select: none; }
+.workspace.resizing iframe, .workspace.resizing canvas { pointer-events: none; }
+.workspace.expanded { grid-template-columns: minmax(0, 1fr); }
+.workspace.expanded > .pane:first-child, .workspace.expanded > .ws-handle { display: none; }
+.btn.icon-btn { width: 28px; height: 28px; padding: 0; display: inline-grid; place-items: center; flex: none; }
+.btn.icon-btn .icon { width: 15px; height: 15px; }
+.pane-title .ws-expand { margin-left: 4px; }
+.pane-title:not(:has(.trial-stepper)) .ws-expand { margin-left: auto; }
 .workspace.solo > .pane { overflow: visible; }
 .workspace.solo .trial-body { overflow: visible; }
 .workspace .traj-top { position: sticky; top: -16px; z-index: 3; margin: -16px -16px 0; padding: 16px 16px 4px; background: var(--paper-2); border-bottom: 1px solid var(--rule); }
@@ -296,6 +312,8 @@ details > summary { cursor: pointer; color: var(--ink-2); font-size: 0.88rem; }
 @media (max-width: 1050px) {
   .two { grid-template-columns: minmax(0, 1fr); }
   .workspace { grid-template-columns: minmax(0, 1fr); width: auto; margin-left: 0; height: auto; min-height: 0; gap: 28px; }
+  .ws-handle, .workspace .btn.ws-expand { display: none; }
+  .workspace.expanded > .pane:first-child { display: flex; }
   .workspace > .pane { overflow: visible; }
   .workspace .file-list, .workspace .viewer, .workspace .trial-body { overflow: visible; }
   .workspace .files { min-height: 60vh; }
